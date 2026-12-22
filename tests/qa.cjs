@@ -1,0 +1,31 @@
+require('fs').mkdirSync('test-results',{recursive:true})
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
+;(async()=>{let b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+try{
+let p=await b.newPage({viewport:{width:1366,height:768}})
+let errs=[];p.on('pageerror',e=>errs.push(e.message))
+await p.setContent(fs.readFileSync('index.html','utf8'))
+await p.waitForSelector('#start:enabled',{timeout:4000})
+await p.click('#start');await p.waitForTimeout(600)
+console.log(await p.evaluate(()=>[score.currentTime,score.duration,score.paused,score.error?.message,audio.state]))
+await p.keyboard.press('p');assert(await p.evaluate(()=>score.paused))
+await p.keyboard.press('p');await p.waitForTimeout(100)
+await p.evaluate(()=>{window.requestAnimationFrame=()=>0})
+await p.waitForTimeout(100)
+for(let c of [0,1,2])for(let [key,m] of [['f','airPunch'],['d','airKick']]){
+await p.evaluate(c=>{choice=c;rival=(c+1)%3;initialize();show('fight');think=20;players[1].x=970},c)
+await p.keyboard.down('ArrowRight');await p.keyboard.press('ArrowUp')
+await p.evaluate(()=>{for(let j=0;j<49;j++)tick(1/120)})
+await p.keyboard.up('ArrowRight');await p.keyboard.press(key)
+let a=await p.evaluate(()=>{for(let j=0;j<15;j++)tick(1/120);render();return [players[0].act?.move,players[0].y,players[0].x,players[1].hp]})
+console.log(a);assert(a[0]===m&&a[1]>0&&a[2]>500&&a[3]<100)
+await p.screenshot({path:'test-results/fight'+c+key+'.png'})
+}
+for(let [key,m] of [['a','power'],['f','jab'],['d','kick']]){
+await p.evaluate(()=>{initialize();show('fight');think=30})
+await p.keyboard.press(key)
+let act=await p.evaluate(()=>{tick(1/120);return players[0].act?.move})
+console.log(key,act);assert(act===m)}
+console.log(await p.evaluate(()=>{for(let i=0;i<11000&&scene!=='result';i++)tick(1/120);return [scene,win]}))
+console.log(errs);assert(!errs.length)
+}finally{await b.close()}})()

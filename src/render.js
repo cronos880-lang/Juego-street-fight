@@ -28,8 +28,8 @@ function originalSprite(i,k,x,y,a=1,reflect=false){
 function petals(t,fore){
  for(let j=fore?0:16;j<(fore?16:87);j++){
  let a=r(j+80),x=((r(j)*2020+t*(45+123*a)+sin(t*2+j)*40)%2020)-200,y=(r(j+90)*1100+t*(36+a*62)+23*sin(t+j))%1100-90
- let v=(fore?10:4)*(a+.48)
- g.save();g.translate(x,y);g.rotate(j+t*(a+1));g.scale(v,v*(.16+.66*abs(sin(t*4+j))));g.beginPath();g.moveTo(-1,0);g.bezierCurveTo(-.3,-1.2,1,-1.3,1,0);g.bezierCurveTo(.8,.96,-.3,1,-1,0);g.fillStyle=j%3?'#ffabcce0':'#ffecfaed';g.fill();g.restore()
+ let v=(fore?10:4)*(a+.48)*([1,.57,.45,1,1,.95,.45,.64][choice])
+ g.save();g.translate(x,y);g.rotate(j+t*(a+1));g.scale(v,v*(.16+.66*abs(sin(t*4+j))));g.beginPath();g.moveTo(-1,0);g.bezierCurveTo(-.3,-1.2,1,-1.3,1,0);g.bezierCurveTo(.8,.96,-.3,1,-1,0);g.fillStyle=j%3?['#ffabcce0','#61ebffca','#ce74ffca','#ffabcce0','#87d433e0','#ffd338ee','#58baffe0','#fafbffff'][choice]:'#ffecfaed';g.fill();g.restore()
  }}
 function spark(x,y,z,c,big,block,dir){
  let power=big?1.25:.81

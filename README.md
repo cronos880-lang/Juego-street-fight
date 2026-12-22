@@ -1,6 +1,9 @@
 # Duelo al ocaso
 
-Juego de lucha 2D para un jugador contra la máquina. Elige a Kaíro, Naya, Roko o Rin, selecciona a tu rival y juega un asalto de 60 segundos en dificultad fácil, normal o difícil.
+Juego de lucha 2D con ocho personajes, ocho escenarios y ocho temas musicales. El personaje del jugador 1 determina el escenario y la música. Cada asalto dura hasta 60 segundos.
+
+- **Contra CPU** permite elegir entre dificultad fácil, normal o difícil.
+- **2 jugadores** permite jugar en la misma pantalla. Elige a J1 en la cuadrícula y pulsa el botón Jugador 2 para recorrer los rivales. No incluye partidas por Internet.
 
 **[Descargar el juego completo en ZIP](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-jugable.zip)** · [Vídeo de demostración](demo/Combate.mp4)
 
@@ -8,7 +11,25 @@ Descomprime el ZIP y abre **Duelo-jugable.html** con Chrome, Edge o Firefox. Fun
 
 ![Kaíro y Naya en el escenario del juego](demo/Duelo.jpg)
 
-## Controles
+## Mandos y teclado
+
+Conecta el DualShock 4 mediante USB o mantén pulsados SHARE y PS hasta que parpadee y empareja Wireless Controller por Bluetooth. Pulsa un botón en la ventana del juego y abre **Controles** para verificar la asignación del navegador. Se recomienda Chrome o Edge con el mapa estándar.
+
+Contra la CPU, el mando controla a J1. En versus local, un solo mando controla a J2 y J1 usa el teclado. Con dos mandos, el primero controla a J1 y el segundo a J2. También podéis compartir teclado.
+
+| Acción | J1 | J2 | DualShock 4 |
+| --- | --- | --- | --- |
+| Mover | ← → | J L | Cruceta o stick izquierdo |
+| Salto | ↑ | I | Arriba |
+| Guardia | ↓ | K | Abajo o círculo |
+| Puño | F | U | Cuadrado |
+| Patada | D | O | Cruz |
+| Poder | A | H | Triángulo |
+| Pausa | P | Esc | Options |
+
+En el menú, L1 cambia de modo, R1 cambia de rival y Options inicia la partida. Si el navegador bloquea el audio, haz clic en la página antes de jugar.
+
+## Técnicas del jugador 1
 
 | Tecla | Acción |
 | --- | --- |
@@ -36,6 +57,10 @@ Pulsa **A** o toca **Poder** con los pies en el suelo y al menos 40 de energía.
 | Naya | Rayo azul avanza a toda velocidad y golpea a media distancia. | Salta, bloquea o mantente fuera de su alcance. |
 | Roko | Falla sísmica recorre el suelo y rompe la guardia. | Salta cuando se acerque la onda. |
 | Rin | Flor carmesí marca la posición del rival y estalla medio segundo después. | Sal del círculo antes del impacto. |
+| Zhen | Vendaval levanta un ciclón que alcanza al rival en el aire. | Bloquea en el suelo. |
+| Sol | Disco solar rebota en el extremo de la pantalla. | Salta y vigila el regreso. |
+| Nexo | Pulso láser cruza la arena a gran velocidad. | Anticipa el salto o bloquea. |
+| Ira | Cometa polar cae sobre la posición inicial del rival. | Muévete en cuanto aparezca la marca. |
 
 ## Desarrollo
 
@@ -58,8 +83,8 @@ npm test
 Puedes indicar la ruta de un navegador ya instalado mediante la variable de entorno `CHROMIUM_PATH`.
 
 - `src/` contiene la pantalla del juego, el motor de combate, el dibujo y los efectos de sonido.
-- `assets/art/` contiene los dibujos originales de los personajes y el escenario.
-- `assets/audio/` contiene la pista musical y el programa que genera el audio WAV con NumPy y SciPy.
+- `assets/art/` contiene los dibujos originales de los personajes y los escenarios.
+- `assets/audio/` contiene las ocho pistas. Para regenerar los siete temas nuevos ejecuta `python assets/audio/themes.py` con NumPy, SciPy y FFmpeg.
 - `scripts/` contiene el generador del HTML y el ZIP.
 - `tests/` incluye pruebas de controles, ataques y enfrentamientos.
 - `demo/` conserva la simulación inicial de 30 segundos entre Kaíro y Naya, anterior a la incorporación de Roko. La partida real se decide con los controles y la IA.

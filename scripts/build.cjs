@@ -5,18 +5,19 @@ const read = p => fs.readFileSync(p,'utf8')
 async function build(){
   fs.mkdirSync('build',{recursive:true})
   const assets = []
-  for(const name of ['escenario','kairo','naya','kairo-extra','naya-extra','aereos','roko','roko-extra','rin','rin-extra']){
+  for(const name of ['escenario','kairo','naya','kairo-extra','naya-extra','aereos','roko','roko-extra','rin','rin-extra','zhen','sol','nexo','ira',...Array.from({length:7},(_,i)=>'stage'+(i+1))]){
     const image = await loadImage('assets/art/'+name+'.png')
     const canvas = createCanvas(image.width,image.height)
     canvas.getContext('2d').drawImage(image,0,0)
-    assets.push('data:image/webp;base64,'+canvas.toBuffer('image/webp',94).toString('base64'))
+    assets.push('data:image/webp;base64,'+canvas.toBuffer('image/webp',name.startsWith('stage')?87:94).toString('base64'))
   }
-  const game = read('src/game.js').replace('TRACK_DATA',fs.readFileSync('assets/audio/track.mp3').toString('base64'))
-  const html = read('src/layout.html')+'<script>\n'+read('src/render.js')+read('src/powers.js')+game+'\nboot('+JSON.stringify(assets)+')\n</script></body></html>'
+  const music=Array.from({length:8},(_,i)=>'data:audio/mpeg;base64,'+fs.readFileSync('assets/audio/'+(i?'theme'+i:'track')+'.mp3').toString('base64'))
+  const game=read('src/game.js').replace('TRACK_DATA',JSON.stringify(music))
+  const html = read('src/layout.html')+'<script>\n'+read('src/render.js')+read('src/powers.js') +read('src/roster.js')+game+read('src/input.js')+'\nboot('+JSON.stringify(assets)+')\n</script></body></html>'
   fs.writeFileSync('build/Duelo-jugable.html',html)
   execFileSync(process.platform==='win32'?'python':'python3',['-m','zipfile','-c','Duelo-jugable.zip','build/Duelo-jugable.html'])
 let link='<a download="Duelo-jugable.zip" href="./Duelo-jugable.zip" style="margin-top:1cqw;padding:7px 14px;background:#100e26e8;color:#fff4d7;border-radius:4px;font-size:clamp(12px,1.3cqw,20px)">Descargar juego · ZIP ('+(fs.statSync('Duelo-jugable.zip').size/1e6).toFixed(1).replace('.',',')+' MB)</a>'
-let s=html.replace('</section></div>',link+'</section></div>').replace('</style>', '@media(orientation:portrait) and (max-width:1010px){#panel a{padding:3px!important;font-size:11px!important}#panel:not(.compact) h1{font-size:4.7cqw!important}#panel:not(.compact) #options button{padding:.71cqw 0}}\n</style>')
+let s=html.replace('</section></div>',link+'</section></div>')
 fs.writeFileSync('index.html',s)
 
 }

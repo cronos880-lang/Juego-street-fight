@@ -24,10 +24,32 @@ Contra la CPU, el mando controla a J1. En versus local, un solo mando controla a
 | Guardia | ↓ | K | Abajo o círculo |
 | Puño | F | U | Cuadrado |
 | Patada | D | O | Cruz |
+| Patada única | E | Y | R2 |
 | Poder | A | H | Triángulo |
-| Pausa | P | Esc | Options |
+| Pausa | P | Retroceso | Options |
 
 En el menú, L1 cambia de modo, R1 cambia de rival y Options inicia la partida. Si el navegador bloquea el audio, haz clic en la página antes de jugar.
+
+## Personalización
+
+Abre **Controles** y elige el jugador y la pestaña **Teclado** o **Mandos**. Pulsa una asignación y luego la tecla, el botón o el eje que quieras usar. Si ya estaba asignado se intercambia con el anterior. Esc cancela la captura. El navegador guarda los cambios automáticamente si permite almacenamiento local. Para probarlos, pulsa los botones sin seleccionar ninguna asignación.
+
+En **Mandos**, el desplegable permite asignar cada dispositivo, usar el reparto automático o dejar al jugador sin mando. Pulsa un botón de cada mando para que el navegador lo detecte. Los dispositivos sin distribución estándar pueden necesitar una asignación manual. Dos mandos idénticos se distinguen por el orden en que los presenta el navegador.
+
+## Patadas únicas
+
+Pulsa **E** (J1), **Y** (J2), **R2** o **Única** en la pantalla táctil. Se inician en el suelo y no consumen energía. La patada normal, el barrido y el rodillazo mantienen sus controles.
+
+| Personaje | Patada | Efecto |
+| --- | --- | --- |
+| Kaíro | Mortal de fuego | Golpea y retrocede con una voltereta. |
+| Naya | Remolino azul | Salta hacia delante girando en el aire. |
+| Roko | Talón sísmico | Levanta la pierna y golpea al descender. |
+| Rin | Luna roja | Hace un mortal hacia delante antes de extender la pierna. |
+| Zhen | Grulla ascendente | Lanza al rival hacia arriba. |
+| Sol | Rueda solar | Enlaza un golpe bajo y un giro. |
+| Nexo | Tijera fugaz | Atraviesa rápidamente la distancia con un salto bajo. |
+| Ira | Avalancha | Se eleva y cae en diagonal sobre el rival. |
 
 ## Técnicas del jugador 1
 

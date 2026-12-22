@@ -76,25 +76,44 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
  #panel.compact button{width:43cqw;font-size:3.5cqw;padding:2cqw 0}
  #bar{gap:4px}#bar button{font-size:11px;padding:0 6px}
 }
+#touch button[data-key=skill]{border-color:#e29aff;color:#ffcaff}
+#keyhelp{gap:9px}
+#controls{width:560px;max-width:96vw;padding:clamp(12px,3vw,22px);font-size:14px}
+#controls header,#controls footer,.tabs,.binding{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#controls button,#device{padding:7px 10px;color:white;background:#242342;border:1px solid #49466a;font:inherit;border-radius:5px}
+#controls button:hover,#controls .lit{border-color:#5ce9e6;color:#5ce9e6}
+#controls [aria-pressed=true],#controls .waiting,#controls #done{background:#ffcf56;color:#16132d}
+.tabs button{flex:1}
+.tabs,#device,#bindings{margin-top:10px}
+#device{width:100%}
+#bindings{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
+.binding{font-size:13px;border-bottom:1px solid #ffffff14;padding:2px 0}
+.binding button{min-width:42%;max-width:60%;overflow-wrap:anywhere}
+#padStatus{margin:10px 0;border-radius:6px;min-height:44px;overflow-wrap:anywhere}
+#tip{font-weight:400;color:#cccce7;font-size:13px}
+#saved{font-size:12px;color:#90f3c6}
+@media(max-width:500px){#bindings{gap:4px 8px}.binding{font-size:12px;gap:3px}#controls button{padding:7px 5px}}
+@media(max-width:1110px){#keyhelp{display:none}}
 </style></head>
 <body><main id="box"><div id="arena"><canvas width="1600" height="900" aria-label="Duelo al ocaso"></canvas>
 <section id="panel"><div id="tag">ARCADE &nbsp; / &nbsp; 1 JUGADOR</div><h1 id="banner">DUELO<span>AL OCASO</span></h1>
 <div id="options"><div id="setup">
 <div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">2 jugadores</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button></fieldset><button id="rival">Rival · Roko</button>
-<div id="second" hidden>J1 · Flechas y F D A<br>J2 · I J K L y U O H</div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
+<div id="second" hidden></div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
 <button id="start" disabled>CARGANDO…</button><button id="menu" hidden>Volver al menú</button></div><div id="moves"><div id="location"></div><div id="powerInfo"></div></div></section></div>
-<div id="touch" hidden><div><button data-key="up">↑</button><button data-key="left">←</button><button data-key="right">→</button></div><div><button data-key="guard">Cubrir</button><button data-key="super">Poder</button><button data-key="punch">Puño</button><button data-key="kick">Patada</button></div></div>
-<div id="bar"><div id="keyhelp"><span><kbd>←</kbd> <kbd>→</kbd> Mover</span><span><kbd>↑</kbd> Salto</span><span><kbd>↓</kbd> Cubrir</span><span><kbd>F</kbd> Puño</span><span><kbd>D</kbd> Patada</span><span><kbd>A</kbd> Poder</span></div>
-<span id="vshelp" hidden>J1 · Flechas + F D A &nbsp; / &nbsp; J2 · I J K L + U O H</span><button id="help">Controles</button><button id="pause" hidden>Pausa</button><button id="sound">Sonido · Sí</button><button id="full">Pantalla completa</button></div>
-<dialog id="controls">
-<h2>Controles</h2>
-<p>J1 · ← → para moverte, ↑ para saltar y ↓ para cubrirte. F puño, D patada, A poder.</p>
-<p>J2 · J y L para moverte, I para saltar y K para cubrirte. U puño, O patada, H poder.</p>
-<p>Gancho con guardia + puño, barrido con guardia + patada y rodillazo con avance + patada. También puedes atacar en el aire. El poder consume 40 de energía.</p>
-<h2>DualShock 4</h2>
-<p>Usa USB o Bluetooth. En modo local, un mando controla a J2. Con dos mandos, el primero controla a J1.</p>
-<p>Cruceta o stick izquierdo · □ Puño · ✕ Patada · △ Poder · ○ Guardia · Options para jugar o pausar. P pausa la partida.</p>
-<p>En el menú, ← → cambia de luchador, L1 cambia de modo y R1 de rival. En pausa, ○ vuelve al menú.</p>
+<div id="touch" hidden><div><button data-key="up">↑</button><button data-key="left">←</button><button data-key="right">→</button></div><div><button data-key="skill">Única</button><button data-key="guard">Cubrir</button><button data-key="super">Poder</button><button data-key="punch">Puño</button><button data-key="kick">Patada</button></div></div>
+<div id="bar"><div id="keyhelp"></div>
+<span id="vshelp" hidden></span><button id="help">Controles</button><button id="pause" hidden>Pausa</button><button id="sound">Sonido · Sí</button><button id="full">Pantalla completa</button></div>
+<dialog id="controls" aria-labelledby="configTitle">
+<header><h2 id="configTitle">Controles</h2><button id="done">Cerrar</button></header>
+<div id="persons" class="tabs"><button>Jugador 1</button><button>Jugador 2</button></div>
+<div id="sources" class="tabs"><button>Teclado</button><button>Mandos</button></div>
+<select id="device" aria-label="Asignar mando"></select>
+<div id="bindings"></div>
 <div id="padStatus"></div>
-<form method="dialog"><button>Cerrar</button></form>
+<p id="tip"></p>
+<details><summary>Técnicas y atajos</summary>
+<p>Desde el suelo, pulsa Única para la patada de tu luchador. Guardia + puño hace un gancho, guardia + patada un barrido y avance + patada un rodillazo. En el aire puedes usar puño o patada. Poder consume 40 de energía.</p>
+<p>Esc pausa o cancela una asignación. En el menú, L1 cambia de modo y R1 cambia de rival en mandos estándar. En pausa, Guardia vuelve al menú.</p></details>
+<footer><span id="saved"></span><button id="resetControls">Restablecer todo</button></footer>
 </dialog></main>

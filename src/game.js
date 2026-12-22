@@ -96,7 +96,7 @@ function impact(block,m,x){
   tone(171,65,.11,.31,'triangle')
   return
  }
- const power=m==='power',heavy=['upper','knee','airKick','kick','sweep','cross'].includes(m)
+ const power=m==='power',heavy=['skill','upper','knee','airKick','kick','sweep','cross'].includes(m)
  tone(power?120:heavy?168:236,power?27:heavy?43:67,power?.71:heavy?.33:.19,.74)
  tone(heavy?102:156,54,.164,.3,'triangle')
  burst(.12,5300,440,.83,pan)
@@ -105,7 +105,7 @@ function impact(block,m,x){
  if(heavy)burst(.14,2140,310,.4,-pan,.065)
 }
 function swing(m,i){
- let kick=['knee','airKick','kick','sweep'].includes(m),air=m.startsWith('air')
+ let kick=['skill','knee','airKick','kick','sweep'].includes(m),air=m.startsWith('air')
  burst(kick?.34:.21,kick?490:1050,air?4800:3300,kick?.55:.41,i?.33:-.33,0,kick?.102:.053)
  if(air)burst(.26,3400,510,.29,i?-.4:.4,.056)
 }
@@ -148,7 +148,7 @@ function syncRival(){
  $('vshelp').hidden=!local
  $('choose').querySelector('legend').textContent=local?'Jugador 1':'Elige tu luchador'
 
- $('powerInfo').textContent='A · '+powers[choice].name+' — '+powers[choice].hint
+ hints()
  $('rival').textContent=(local?'Jugador 2 · ':'Rival · ')+names[rival]+'  ⟳'
  $('rival').setAttribute('aria-label','Cambiar rival. Ahora '+names[rival])
 }
@@ -168,6 +168,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)onblur()})
 // Wind-up, active time, recovery, reach and damage
 const moveset={upper:[.155,.145,.32,274,15],knee:[.216,.123,.305,260,12],jab:[.098,.089,.133,294,6],cross:[.15,.095,.203,345,10],kick:[.212,.102,.26,399,13],sweep:[.19,.1,.3,389,11],airPunch:[.058,.164,.089,344,9],airKick:[.109,.202,.121,402,14],power:[.31,.11,.32,0,19]}
 function begin(p,move){
+ if(move==='skill'){p.airDir=0;burst(.38,300,3700,.41);tone(175,510,.2,.11,'triangle')}
  if(move==='power'&&p.y>0)return; if(move==='power'&&p.mana<40){p.warning=.63;return}
  if(move==='power'){p.mana-=40;tone(140,920,.34,.23,'triangle')}
  if(move==='upper'||move==='knee')burst(.28,290,2450,.56,p.i?.31:-.31,.05,.106)
@@ -185,6 +186,7 @@ function cpu(dt){
  else if(threat?.id===2&&rand()<skill)v.jump=true
  else if(danger&&rand()<skill){v.guard=true;if(a.act?.move==='sweep'&&rand()<.52){v.guard=false;v.jump=true}}
  else if(rest>0){v.walk=d>400?-1:d<268&&rest>.28?1:0}
+ else if(!b.y&&d<410&&rand()<skill*.36)v.attack='skill'
  else if(!b.y&&d>364&&d<490&&rand()<skill*.56)v.attack='knee'
  else if(!b.y&&d<271&&(a.y>0||rand()<skill*.44))v.attack='upper'
  else if(d>440){
@@ -203,6 +205,7 @@ function advance(p,cmd,dt){
  if(!p.chain)p.combo=0
  p.lag=max(p.hp,p.lag-23*dt);p.mana=min(100,p.mana+2.7*dt)
  p.x+=p.knock*dt;p.knock*=exp(-10*dt)
+ if(p.act?.move!=='skill'){
  const airborne=p.y>0;p.vy-=1950*dt;p.y=max(0,p.y+p.vy*dt);if(!p.y){
   if(airborne){
    if(p.act?.move.startsWith('air'))p.act=null
@@ -211,13 +214,15 @@ function advance(p,cmd,dt){
   }
   p.vy=0
  }
+ }
  p.dust=max(0,(p.dust||0)-dt)
  p.guard=false;p.dx=0
  if(p.stun>0)return
  if(p.act){
  p.act.t+=dt
- let {move,t}=p.act,[w,a,b]=moveset[move]
- if(t>=w+a+b)p.act=null
+ let {move,t}=p.act,[w,a,b]=technique(p,move)
+ if(move==='skill')stepKick(p,dt)
+ else if(t>=w+a+b)p.act=null
  else if(move==='power'&&p.act.dashing&&!p.act.connected&&t<.56)p.x+=dir(p.i)*2100*dt
  else if(move==='knee'&&t<.299)p.x+=dir(p.i)*787*dt
  else if(move==='upper'&&t<.17)p.x+=dir(p.i)*243*dt
@@ -237,14 +242,14 @@ function advance(p,cmd,dt){
  begin(p,m);inputs[p.i].queued=''
  }
  }
- if(!p.guard&&(!p.act||p.y>0)){
+ if(!p.guard&&p.act?.move!=='skill'&&(!p.act||p.y>0)){
  if(p.y&&cmd.walk)p.airDir=cmd.walk
  p.dx=(p.y?(p.airDir||0):cmd.walk||0)*(p.i&&!local?[302,375,444][level]:475)
  p.x+=p.dx*dt
  }
 }
 function strike(a,b,m,x,y){
- let block=b.guard||b.block>0,d=moveset[m][4],low=m==='sweep'
+ let block=b.guard||b.block>0,d=technique(a,m)[4],low=m==='sweep'
  if(m==='power')d=powers[who(a.i)].damage
  if(block&&(low||(m==='power'&&who(a.i)===2)))block=false
  if(block)d=m==='power'?3:0
@@ -253,7 +258,8 @@ function strike(a,b,m,x,y){
  if(block)b.block=.14
  else{
  b.act=null;b.airDir=0;b.guard=false;b.stun=m==='upper'?.52:m==='power'?.47:low?.4:.238
- if(m==='upper'){b.vy=559;b.knock=dir(a.i)*1350}
+ if(m==='skill'){b.vy=kicks[who(a.i)].lift?620:270;b.knock=dir(a.i)*1230;b.stun=.38}
+ else if(m==='upper'){b.vy=559;b.knock=dir(a.i)*1350}
  else if(m==='knee')b.knock=dir(a.i)*1550
  else if(low||m==='power')b.vy=low?318:443
  a.combo++;a.chain=.82;b.chain=0;b.combo=0
@@ -277,10 +283,10 @@ function combat(dt){
  act.connected=true;hits.push([p,q,'power',q.x-dir(p.i)*65,F-240])
  }
  if(!act||act.used)continue
- let {move,t}=act,[w,d,,range]=moveset[move]
+ let {move,t}=act,[w,d,,range]=technique(p,move)
  if(t<w||t>w+d)continue
  if(move==='power'){castPower(p,q);act.used=true;continue}
- let h=move==='upper'?397:move==='knee'?272:move==='sweep'?79:move==='airPunch'?159:move==='airKick'?79:move==='cross'?304:356
+ let h=move==='skill'?kicks[who(p.i)].hit:move==='upper'?397:move==='knee'?272:move==='sweep'?79:move==='airPunch'?159:move==='airKick'?79:move==='cross'?304:356
  let height=p.y+h-q.y
  if(abs(p.x-q.x)<=range&&height>15&&height<454){
  act.used=true;hits.push([p,q,move,q.x-dir(p.i)*65,F-p.y-h])
@@ -304,7 +310,8 @@ function pose(p){
  if(p.stun>0)return y>8?21:p.stun>.145?8:20
  if(p.guard||p.block)return 2
  if(act){
- let {move,t}=act,[w,d]=moveset[move]
+ let {move,t}=act,[w,d]=technique(p,move)
+ if(move==='skill')return kickPose(p)
  if(move==='upper')return t<.082?3:t<.13?16:t<.363?7:2
  if(move==='knee')return t<.104?15:t<.174?18:t<.429?9:12
  if(move==='power'){
@@ -328,7 +335,7 @@ function drawPlayer(p){
  let cID=who(p.i)
  if(p.act?.move==='upper'&&k===7)y-=64*sin(PI*lim((p.act.t-.13)/.233))
  if(p.act?.move==='knee'&&k===9)y-=84*sin(PI*lim((p.act.t-.174)/.255))
- g.save();g.translate(x,0);if((cID===1)!==!!p.i)g.scale(-1,1)
+ g.save();g.translate(x,0);if(p.act?.move==='skill'&&scene!=='finish'&&scene!=='result')kickArt(p);if((cID===1)!==!!p.i)g.scale(-1,1)
  if(cID>=4){
  if(y>F-22)fighter(cID,k,F,true)
  fighter(cID,k,y)
@@ -351,7 +358,7 @@ function drawPlayer(p){
  specialFX(p,k)
  drawDash(p)
  if(p.dust>0)op(p.dust/.19,()=>{for(let n=0;n<10;n++)glow(p.x+(n%2?1:-1)*(90+(.19-p.dust)*(245+r(n)*414)),F-16*r(n),43,11,'#ffecdb57')})
- if(k===24||k===25){
+ if((k===24||k===25)&&p.act.move!=='skill'){
   let d=dir(p.i),kick=k===25,t=p.act.t
   op(.82*lim((kick?.32:.22)-t)*5,()=>{g.save();g.translate(p.x,y);g.scale(d,1);g.globalCompositeOperation='lighter'
    let c=color(p.i)
@@ -386,6 +393,7 @@ function drawHud(){
  label(names[who(i)],x,45,38,white,align,6)
  label(local?'J'+(i+1):i?'CPU':'TÚ',x,136,25,c,align,5)
  label(p.warning?'FALTA ENERGÍA':mana>=40?powers[who(i)].name.toUpperCase():'ENERGÍA',i?1541:59,791,21,p.warning?'#ffa34d':white,align,5)
+ if(p.act?.move==='skill')label(kicks[who(i)].name.toUpperCase(),x,179,27,white,align,6)
  if(p.combo>=2&&p.chain>0)label(p.combo+' GOLPES',i?1500:100,239,41,c,align,8)
  if(p.block>.01)label('BLOQUEO',i?1488:112,292,29,white,align,6)
  }

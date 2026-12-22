@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+build/
+*.log
+.DS_Store
+demo/*.wav
+demo/still*.jpg
+demo/moves.json

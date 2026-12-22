@@ -56,13 +56,14 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 #moves{display:block;color:white;text-shadow:0 2px 6px black;font-size:1.1cqw;margin:1.06cqw auto 0;background:#110d28cd;padding:.56cqw 1.16cqw}
 #panel.compact #moves{display:none}
 @media (orientation:portrait) and (max-width:1010px){#panel:not(.compact) #options button{padding:.86cqw 0;font-size:2.68cqw}#moves{font-size:2.05cqw;margin:.7cqw auto}#panel:not(.compact) h1{font-size:5.7cqw!important;margin-bottom:1.25cqw}}
+#powerInfo{color:#ffd56f;margin-bottom:.3em}#choose button{min-width:0}#moves{max-width:41cqw}@media(orientation:portrait){#moves{max-width:72cqw}#powerInfo{margin:0}}
 </style></head>
 <body><main id="box"><div id="arena"><canvas width="1600" height="900" aria-label="Combate contra la máquina"></canvas>
 <section id="panel"><div id="tag">ARCADE &nbsp; / &nbsp; 1 JUGADOR</div><h1 id="banner">DUELO<span>AL OCASO</span></h1>
 <div id="options"><div id="setup">
-<fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button></fieldset><button id="rival">Rival · Roko</button>
+<fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button></fieldset><button id="rival">Rival · Roko</button>
 <fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
-<button id="start" disabled>CARGANDO…</button><button id="menu" hidden>Volver al menú</button></div><div id="moves">↓ + F · Gancho &nbsp;&nbsp; → + D · Rodillazo</div></section></div>
+<button id="start" disabled>CARGANDO…</button><button id="menu" hidden>Volver al menú</button></div><div id="moves"><div id="powerInfo"></div>↓ + F · Gancho &nbsp;&nbsp; → + D · Rodillazo</div></section></div>
 <div id="touch" hidden><div><button data-key="up">↑</button><button data-key="left">←</button><button data-key="right">→</button></div><div><button data-key="guard">Cubrir</button><button data-key="super">Poder</button><button data-key="punch">Puño</button><button data-key="kick">Patada</button></div></div>
 <div id="bar"><div id="keyhelp"><span><kbd>←</kbd> <kbd>→</kbd> Mover</span><span><kbd>↑</kbd> Salto</span><span><kbd>↓</kbd> Cubrir</span><span><kbd>F</kbd> Puño</span><span><kbd>D</kbd> Patada</span><span><kbd>A</kbd> Poder</span></div>
 <button id="pause" hidden>Pausa</button><button id="sound">Sonido · Sí</button><button id="full">Pantalla completa</button></div>

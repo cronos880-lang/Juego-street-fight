@@ -1,5 +1,5 @@
-names.push('ROKO')
-colors.push('#d680ff')
+names.push('ROKO','RIN')
+colors.push('#d680ff','#ff5286')
 const centers=[183,549,933,1324,166,520,894,1330,189,521,907,1326,178,518,886,1310,164,543,901,1242,177,529,908,1309]
 function roko(k,y,reflection=false){
  if(k===13)k=0
@@ -57,7 +57,7 @@ function specialFX(p,k){
  })
 }
 const $=s=>document.getElementById(s),keys=new Set(),pointers=new Map(),rand=Math.random
-let rival=2,choice=0,level=1,scene='menu',time=0,clock=60,age=0,freeze=0,shake=0,flash=0,win=-1,players=[],shots=[],fx=[],rest=0,think=0,decision={},queued='',queueTime=0,jump=false,previous='',audio,master,enabled=true,beat=0,nextBeat=0
+let rival=3,choice=0,level=1,scene='menu',time=0,clock=60,age=0,freeze=0,shake=0,flash=0,win=-1,players=[],shots=[],fx=[],rest=0,think=0,decision={},queued='',queueTime=0,jump=false,previous='',audio,master,enabled=true,beat=0,nextBeat=0
 const dir=i=>i?-1:1,who=i=>i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
 function tone(a,b,d,v,type='sine',delay=0){
  if(!audio||!enabled)return
@@ -136,10 +136,11 @@ for(let group of ['choose','level'])Array.from($(group).querySelectorAll('button
  if(group==='choose'){if(n===rival)rival=choice;choice=n;syncRival()}else level=n
 })
 function syncRival(){
+ $('powerInfo').textContent='A · '+powers[choice].name+' — '+powers[choice].hint
  $('rival').textContent='Rival · '+names[rival]+'  ⟳'
  $('rival').setAttribute('aria-label','Cambiar rival. Ahora '+names[rival])
 }
-$('rival').onclick=()=>{do{rival=(rival+1)%3}while(rival===choice);syncRival()}
+$('rival').onclick=()=>{do{rival=(rival+1)%names.length}while(rival===choice);syncRival()}
 const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'guard',KeyS:'guard',KeyF:'punch',KeyD:'kick',KeyA:'super',Space:'guard'}
 function press(k){
  if(scene!=='fight'&&scene!=='intro')return
@@ -179,13 +180,16 @@ function cpu(dt){
  think=[.36,.218,.14][level]*(.82+rand()*.45)
  let v={walk:0}
  let danger=(a.act&&d<420)||shots.some(s=>s.i===0&&b.x-s.x<480)
- if(danger&&rand()<skill){v.guard=true;if(a.act?.move==='sweep'&&rand()<.52){v.guard=false;v.jump=true}}
+ let threat=shots.find(s=>!s.i&&abs(b.x-s.x)<(s.id===3?150:380))
+ if(threat?.id===3&&!threat.bloom&&rand()<skill)v.walk=b.x<1240?1:-1
+ else if(threat?.id===2&&rand()<skill)v.jump=true
+ else if(danger&&rand()<skill){v.guard=true;if(a.act?.move==='sweep'&&rand()<.52){v.guard=false;v.jump=true}}
  else if(rest>0){v.walk=d>400?-1:d<268&&rest>.28?1:0}
  else if(!b.y&&d>364&&d<490&&rand()<skill*.56)v.attack='knee'
  else if(!b.y&&d<271&&(a.y>0||rand()<skill*.44))v.attack='upper'
  else if(d>440){
  v.walk=-1
- if(b.mana>=40&&rand()<skill*.43)v.attack='power'
+ if(b.mana>=40&&(rival!==1||d<742)&&rand()<skill*.43)v.attack='power'
  else if(d<645&&rand()<.16)v.jump=true
  }else if(rand()<[.43,.68,.89][level]){
  if(d>366)v.walk=-1
@@ -214,6 +218,7 @@ function advance(p,cmd,dt){
  p.act.t+=dt
  let {move,t}=p.act,[w,a,b]=moveset[move]
  if(t>=w+a+b)p.act=null
+ else if(move==='power'&&p.act.dashing&&!p.act.connected&&t<.56)p.x+=dir(p.i)*2100*dt
  else if(move==='knee'&&t<.299)p.x+=dir(p.i)*787*dt
  else if(move==='upper'&&t<.17)p.x+=dir(p.i)*243*dt
  else if(move==='cross'&&t<w)p.x+=dir(p.i)*226*dt
@@ -240,7 +245,8 @@ function advance(p,cmd,dt){
 }
 function strike(a,b,m,x,y){
  let block=b.guard||b.block>0,d=moveset[m][4],low=m==='sweep'
- if(block&&low)block=false
+ if(m==='power')d=powers[who(a.i)].damage
+ if(block&&(low||(m==='power'&&who(a.i)===2)))block=false
  if(block)d=m==='power'?3:0
  b.hp=max(0,b.hp-d)
  b.knock=dir(a.i)*(block?388:m==='power'?1700:low?1140:m==='jab'?413:853)
@@ -266,23 +272,20 @@ function combat(dt){
  if(b.x-a.x<220){a.x=clamp((a.x+b.x-220)/2,185,1195);b.x=a.x+220}
  for(let p of players){
  let q=players[1-p.i],act=p.act
+ if(act?.dashing&&!act.connected&&act.t<=.56&&abs(p.x-q.x)<267&&q.y<178){
+ act.connected=true;strike(p,q,'power',q.x-dir(p.i)*65,F-240)
+ }
  if(!act||act.used)continue
  let {move,t}=act,[w,d,,range]=moveset[move]
  if(t<w||t>w+d)continue
- if(move==='power'){
- shots.push({i:p.i,x:p.x+dir(p.i)*196,y:F-294});act.used=true;tone(760,89,.54,.32,'triangle');burst(.52,3800,290,.76,p.i?.41:-.41);continue
- }
+ if(move==='power'){castPower(p,q);act.used=true;continue}
  let h=move==='upper'?397:move==='knee'?272:move==='sweep'?79:move==='airPunch'?159:move==='airKick'?79:move==='cross'?304:356
  let height=p.y+h-q.y
  if(abs(p.x-q.x)<=range&&height>15&&height<454){
  act.used=true;strike(p,q,move,q.x-dir(p.i)*65,F-p.y-h)
  }
  }
- shots=shots.filter(s=>{
- let p=players[s.i],q=players[1-s.i];s.x+=dir(s.i)*1020*dt
- if(abs(q.x-s.x)<111&&q.y<207){strike(p,q,'power',s.x,s.y);return false}
- return s.x>0&&s.x<1600
- })
+ updatePowers(dt)
  if(!a.hp||!b.hp||clock===0){
  win=a.hp===b.hp?-1:+(a.hp<b.hp)
  show('finish');shots=[];freeze=0
@@ -302,7 +305,12 @@ function pose(p){
  let {move,t}=act,[w,d]=moveset[move]
  if(move==='upper')return t<.082?3:t<.13?16:t<.363?7:2
  if(move==='knee')return t<.104?15:t<.174?18:t<.429?9:12
- if(move==='power')return t<w?22:t<w+d+.16?10:17
+ if(move==='power'){
+  if(t<w)return 22
+  if(who(i)===1)return t<.58?5:12
+  if(who(i)===2)return t<.56?3:12
+  return t<w+d+.16?10:17
+ }
  if(move==='sweep')return t<w||t>w+d+.035?3:19
  if(move==='airPunch'||move==='airKick')return t<w*.68?18:t<w+d+.028?(move==='airPunch'?24:25):9
  if(move==='kick')return t<w*.28?12:t<w?18:t<w+d+.05?6:18
@@ -319,7 +327,10 @@ function drawPlayer(p){
  if(p.act?.move==='upper'&&k===7)y-=64*sin(PI*lim((p.act.t-.13)/.233))
  if(p.act?.move==='knee'&&k===9)y-=84*sin(PI*lim((p.act.t-.174)/.255))
  g.save();g.translate(x,0);if((cID===1)!==!!p.i)g.scale(-1,1)
- if(cID===2){
+ if(cID===3){
+ if(y>F-22)rin(k,F,true)
+ rin(k,y)
+ }else if(cID===2){
  if(y>F-22)roko(k,F,true)
  roko(k,y)
  }else{
@@ -333,6 +344,7 @@ function drawPlayer(p){
  }
  g.restore()
  specialFX(p,k)
+ drawDash(p)
  if(p.dust>0)op(p.dust/.19,()=>{for(let n=0;n<10;n++)glow(p.x+(n%2?1:-1)*(90+(.19-p.dust)*(245+r(n)*414)),F-16*r(n),43,11,'#ffecdb57')})
  if(k===24||k===25){
   let d=dir(p.i),kick=k===25,t=p.act.t
@@ -356,7 +368,7 @@ function drawHud(){
  poly('#eeeaff',64,56,724,56,705,97,88,97)
  g.save();path(71,60,717,60,701,93,91,93);g.clip()
  rect('#28203d',65,60,658,35);rect('#fc3c5a',717-lag*6.49,60,lag*6.49,35)
- rect(grad(0,59,0,95,white,c,who(i)===2?'#8f17d4':who(i)?'#008cce':'#ff421c'),717-hp*6.49,60,hp*6.49,35)
+ rect(grad(0,59,0,95,white,c,who(i)===3?'#bf1045':who(i)===2?'#8f17d4':who(i)?'#008cce':'#ff421c'),717-hp*6.49,60,hp*6.49,35)
  for(let j=1;j<10;j++)rect('#0808195e',717-j*64.9,61,2,34)
  g.restore()
  poly(ink,52,805,356,805,340,844,37,844)
@@ -368,7 +380,7 @@ function drawHud(){
  let align=i?'right':'left',x=i?1517:83
  label(names[who(i)],x,45,38,white,align,6)
  label(i?'CPU':'TÚ',x,136,25,c,align,5)
- label(p.warning?'FALTA ENERGÍA':mana>=40?'PODER LISTO':'ENERGÍA',i?1541:59,791,21,p.warning?'#ffa34d':white,align,5)
+ label(p.warning?'FALTA ENERGÍA':mana>=40?powers[who(i)].name.toUpperCase():'ENERGÍA',i?1541:59,791,21,p.warning?'#ffa34d':white,align,5)
  if(p.combo>=2&&p.chain>0)label(p.combo+' GOLPES',i?1500:100,239,41,c,align,8)
  if(p.block>.01)label('BLOQUEO',i?1488:112,292,29,white,align,6)
  }
@@ -390,7 +402,7 @@ function render(){
  drawPlayer(p)
  if(home){g.restore();label(names[who(p.i)],p.x,839,56,color(p.i),'center',10)}
  }
- for(let s of shots)orb(s.x,s.y,color(s.i),1,time,dir(s.i))
+ for(let s of shots)drawPower(s)
  for(let a of fx)spark(a.x,a.y,a.age,a.block?'#86caff':color(a.i),a.big,a.block,dir(a.i))
  petals(time,true);g.restore()
  if(flash>0)op(flash,()=>rect(white,0,0,W,H))

@@ -20,8 +20,8 @@ await p.evaluate(()=>{
  window.grid=c.toDataURL()
 })
 fs.writeFileSync('test-results/roko.png',Buffer.from((await p.evaluate(()=>grid)).split(',')[1],'base64'))
-for(let c of [0,1,2])for(let [mod,key,m] of [['ArrowDown','f','upper'],['ArrowRight','d','knee']]){
- await p.evaluate(([c,m])=>{choice=c;rival=(c+1)%3;initialize();show('fight');think=50;players[1].x=m==='upper'?704:856},[c,m])
+for(let c of [0,1,2,3])for(let [mod,key,m] of [['ArrowDown','f','upper'],['ArrowRight','d','knee']]){
+ await p.evaluate(([c,m])=>{choice=c;rival=(c+1)%4;initialize();show('fight');think=50;players[1].x=m==='upper'?704:856},[c,m])
  await p.keyboard.down(mod);await p.keyboard.press(key)
  let x=await p.evaluate(()=>{for(let j=0;j<37;j++)tick(1/120);render();return [players[0].act?.move,players[1].hp,players[1].vy]})
  console.log(c,x);assert(x[0]===m&&x[1]<100)

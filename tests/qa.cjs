@@ -12,8 +12,8 @@ await p.keyboard.press('p');assert(await p.evaluate(()=>score.paused))
 await p.keyboard.press('p');await p.waitForTimeout(100)
 await p.evaluate(()=>{window.requestAnimationFrame=()=>0})
 await p.waitForTimeout(100)
-for(let c of [0,1,2])for(let [key,m] of [['f','airPunch'],['d','airKick']]){
-await p.evaluate(c=>{choice=c;rival=(c+1)%3;initialize();show('fight');think=20;players[1].x=970},c)
+for(let c of [0,1,2,3])for(let [key,m] of [['f','airPunch'],['d','airKick']]){
+await p.evaluate(c=>{choice=c;rival=(c+1)%4;initialize();show('fight');think=20;players[1].x=970},c)
 await p.keyboard.down('ArrowRight');await p.keyboard.press('ArrowUp')
 await p.evaluate(()=>{for(let j=0;j<49;j++)tick(1/120)})
 await p.keyboard.up('ArrowRight');await p.keyboard.press(key)

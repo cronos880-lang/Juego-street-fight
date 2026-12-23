@@ -1,0 +1,9 @@
+Duelo al ocaso 8.0 para Windows x64
+
+1. Extrae todos los archivos del ZIP en una carpeta nueva.
+2. Haz doble clic en Preparar-instalador.cmd. Une las dos partes y comprueba el SHA-256.
+3. Cuando veas el aviso de que está listo, abre Duelo-Escritorio-x64.exe.
+
+El instalador incluye Electron y no necesita Edge. No lleva firma digital.
+SHA-256 del instalador
+9dd6fab792a0a73a2a57e20d703ed212ca1984feecafa48d3f37f368d2ad8023

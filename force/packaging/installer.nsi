@@ -6,10 +6,10 @@ InstallDir "$LOCALAPPDATA\Programs\1942 Force"
 RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor /SOLID lzma
-VIProductVersion "1.0.0.0"
+VIProductVersion "2.0.0.0"
 VIAddVersionKey "ProductName" "1942 Force"
 VIAddVersionKey "FileDescription" "Instalador de 1942 Force"
-VIAddVersionKey "FileVersion" "1.0.0"
+VIAddVersionKey "FileVersion" "2.0.0"
 VIAddVersionKey "LegalCopyright" "© 1942 Force"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Force1942"
 !define MUI_ICON "force.ico"
@@ -32,7 +32,7 @@ Section
   CreateShortcut "$SMPROGRAMS\1942 Force.lnk" "$INSTDIR\Force.exe"
   CreateShortcut "$DESKTOP\1942 Force.lnk" "$INSTDIR\Force.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "1942 Force"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "2.0.0"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Force.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
@@ -56,6 +56,8 @@ Section "Uninstall"
   Delete "$INSTDIR\manifest.webmanifest"
   Delete "$INSTDIR\planes.png"
   Delete "$INSTDIR\sea.png"
+  Delete "$INSTDIR\fort.png"
+  Delete "$INSTDIR\targets.png"
   Delete "$INSTDIR\sw.js"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"

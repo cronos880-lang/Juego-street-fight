@@ -76,3 +76,9 @@ footer{letter-spacing:.08em}
 #hud{width:100%}
 }
 @media(max-height:500px) and (orientation:landscape){header,footer{font-size:10px}#hud{font-size:10px}.data{padding-top:4px}#actions{bottom:4px}#actions button{min-width:5em}.card{font-size:13px}}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:.26em}
+#levels button{padding:.67em .22em;font-size:.81em}
+#levels [aria-pressed=true]{color:#102336;background:#ffe4a2;border-color:#ffc35c}
+#bomb:not(:disabled){color:#ffe28c;border-color:#ffcd50}
+article{font-size:min(1.63vw,2.29vh)}
+@media(max-aspect-ratio:1/1){article{font-size:min(4.5vw,1.87vh)}#levels button{font-size:.92em}}

@@ -2,7 +2,13 @@
 
 ![Pantalla de inicio](force/captures/menu1280.jpg)
 
-Arcade aéreo vertical original. Cinco misiones, oleadas de cazas y bombarderos, cinco enfrentamientos con fortalezas y mejoras que se recogen en vuelo. El progreso y el récord se guardan en cada dispositivo si permite almacenamiento local.
+Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez enfrentamientos con fortalezas y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
+
+## Versión 2.0
+
+Elige Fácil, Normal o Difícil antes de despegar. Empiezas con cinco, cuatro o tres vidas respectivamente. También cambian la resistencia enemiga, la frecuencia de disparo y la velocidad de los proyectiles. El disparo automático alterna seis sonidos de cañón de tono grave.
+
+Después de Cabo Nocturno te esperan Costa de Ceniza, Arrecife Rojo, Canal del Viento, Tormenta Negra y Último Bastión. Al reiniciar una de estas misiones, el avión lleva el cañón triple. Para actualizar en Android, instala el nuevo APK sobre la versión anterior.
 
 ## Descargas
 
@@ -17,14 +23,16 @@ El avión dispara automáticamente. El punto azul del centro de la cabina indica
 
 | Acción | Teclado | Mando estándar | Pantalla |
 | --- | --- | --- | --- |
-| Despegar | Intro | Botón inferior | Despegar |
+| Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
+| Despegar | Intro | Botón inferior | Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
+| Despegar |
 | Volar | Flechas o WASD | Stick izquierdo o cruceta | Arrastrar |
 | Tonel evasivo | Espacio | Botón inferior | Tonel |
 | Bomba | X | Botón derecho | Bomba |
 | Pausa | P o Esc | Start | II |
 | Precisión | Mayús izquierda | Inclinar ligeramente el stick | Arrastrar despacio |
 
-El tonel protege durante 0,85 segundos y vuelve a estar disponible a los cuatro segundos. La bomba elimina proyectiles y daña enemigos. Recoge P para mejorar el cañón, ✦ para añadir escoltas, B para reponer bombas y + para reparar el avión. Usa F para pantalla completa y M para sonido.
+El tonel protege durante 0,85 segundos y vuelve a estar disponible a los cuatro segundos. Las bombas se reservan para destructores y baterías costeras. Acércate al objetivo para mover la mira amarilla y pulsa X. La explosión despeja los proyectiles cercanos. Si no hay blanco, no gastas munición. Cada dos objetivos destruidos se suelta una recarga B que debes recoger. Recoge P para mejorar el cañón, ✦ para añadir escoltas, B para reponer bombas y + para reparar el avión. Usa F para pantalla completa y M para sonido.
 
 ![Combate](force/captures/mission1280.jpg)
 

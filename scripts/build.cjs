@@ -5,13 +5,13 @@ const read = p => fs.readFileSync(p,'utf8')
 async function build(){
   fs.mkdirSync('build',{recursive:true})
   const assets = []
-  for(const name of ['escenario','kairo','naya','kairo-extra','naya-extra','aereos','roko','roko-extra','rin','rin-extra','zhen','sol','nexo','ira',...Array.from({length:7},(_,i)=>'stage'+(i+1))]){
+  for(const name of ['escenario','kairo','naya','kairo-extra','naya-extra','aereos','roko','roko-extra','rin','rin-extra','zhen','sol','nexo','ira','zahra','mako',...Array.from({length:9},(_,i)=>'stage'+(i+1))]){
     const image = await loadImage('assets/art/'+name+'.png')
     const canvas = createCanvas(image.width,image.height)
     canvas.getContext('2d').drawImage(image,0,0)
     assets.push('data:image/webp;base64,'+canvas.toBuffer('image/webp',name.startsWith('stage')?87:94).toString('base64'))
   }
-  const music=Array.from({length:8},(_,i)=>'data:audio/mpeg;base64,'+fs.readFileSync('assets/audio/'+(i?'theme'+i:'track')+'.mp3').toString('base64'))
+  const music=Array.from({length:10},(_,i)=>'data:audio/mpeg;base64,'+fs.readFileSync('assets/audio/'+(i?'theme'+i:'track')+'.mp3').toString('base64'))
   const game=read('src/game.js').replace('TRACK_DATA',JSON.stringify(music))
   const html = read('src/layout.html')+'<script>\n'+read('src/render.js')+read('src/powers.js') +read('src/roster.js')+game+read('src/league.js')+read('src/kicks.js')+read('src/input.js')+'\nboot('+JSON.stringify(assets)+')\n</script></body></html>'
   fs.writeFileSync('build/Duelo-jugable.html',html)

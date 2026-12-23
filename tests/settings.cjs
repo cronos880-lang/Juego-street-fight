@@ -40,12 +40,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.evaluate(()=>{initialize();show('fight')})
  await p.keyboard.press('y');await p.keyboard.press('e')
  assert.deepEqual(await p.evaluate(()=>{tick(1/120);return players.map(p=>p.act?.move)}),['skill','skill'])
- for(let id=0;id<8;id++){
+ for(let id=0;id<10;id++){
   const result=await p.evaluate(id=>{
-   choice=id;rival=(id+1)%8
+   choice=id;rival=(id+1)%10
    const values=[]
    for(const i of [1,0]){
-    choice=i?(id+1)%8:id;rival=i?id:(id+1)%8
+    choice=i?(id+1)%10:id;rival=i?id:(id+1)%10
     initialize();show('fight');players[0].x=660;players[1].x=935;press('skill',i)
     for(let n=0;n<190;n++){
      tick(1/120)
@@ -59,6 +59,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.screenshot({path:'test-results/skill'+id+'.jpg'})
  }
  assert.deepEqual(errors,[])
- console.log('Configuración y 16 ataques exclusivos OK')
+ console.log('Configuración y 20 ataques exclusivos OK')
  }finally{await b.close()}
 })()

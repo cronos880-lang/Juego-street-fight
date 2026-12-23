@@ -26,10 +26,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  }
  const count=await p.evaluate(()=>{
   let n=0
-  for(choice=0;choice<8;choice++)for(rival=0;rival<8;rival++){
+  for(choice=0;choice<10;choice++)for(rival=0;rival<10;rival++){
    if(choice===rival)continue
    league=[];pending=null
-   for(let day=0;day<7;day++){
+   for(let day=0;day<9;day++){
     const pairs=fixtures(day)
     for(const partial of pairs[0][1]===rival?[false]:[true,false]){
      pending=partial?[100,0]:null
@@ -47,8 +47,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   return n
  })
- assert.equal(count,728)
+ assert.equal(count,1530)
  assert.deepEqual(errors,[])
- console.log('56 parejas, 728 clasificaciones y cuatro tamaños de pantalla OK')
+ console.log('90 parejas, 1530 clasificaciones y cuatro tamaños de pantalla OK')
  }finally{await b.close()}
 })()

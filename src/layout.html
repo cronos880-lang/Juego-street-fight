@@ -44,7 +44,7 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 #panel:not(.compact) h1{font-size:4.7cqw;margin-bottom:1.55cqw}
 #options{width:34cqw;padding:1.1cqw 2cqw;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%)}
 #mode,#choose{display:grid;grid-template-columns:repeat(2,1fr);gap:.45cqw;margin-bottom:.8cqw}
-#choose{grid-template-columns:repeat(4,1fr)}
+#choose{grid-template-columns:repeat(5,1fr)}
 #mode button,#rival,fieldset button{padding:.52cqw 0;font-size:1.27cqw}
 #mode button[aria-pressed=true]{background:#ffd057;color:#131229}
 #rival{width:100%;margin-bottom:.82cqw;background:#262145;color:#ffd776}
@@ -166,6 +166,14 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
  background:radial-gradient(circle,#181329 59%,transparent 61%),conic-gradient(#ffcf56 var(--charge,0%),#397087 0);
  color:white;filter:none;border-color:#ffc957
 }
+#board th,#board td{padding:.37cqw .38cqw}
+#scores div{padding:.43cqw .35cqw}
+@media(orientation:portrait) and (max-width:1010px){
+ #board td,#board th{padding:1cqw .4cqw}
+ #scores div{padding:.75cqw 0}
+ #panel:not(.compact) #options #choose button{font-size:3.26cqw}
+ #arena:has(#panel.league){height:min(185vw,100dvh - 54px)}
+}
 </style></head>
 <body><main id="box"><div id="arena"><canvas width="1600" height="900" aria-label="Duelo al ocaso"></canvas>
 <section id="panel"><div id="tag">ARCADE &nbsp; / &nbsp; 1 JUGADOR</div><h1 id="banner">DUELO<span>AL OCASO</span></h1>
@@ -175,7 +183,7 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 <aside><strong>Jornada · Vida restante</strong><div id="scores"></div><div id="duelDay" hidden></div><div id="nextMatch"></div></aside>
 <div id="rules">Gana quien sume más victorias. Desempate por diferencia de vida y después por daño causado.</div>
 </div><div id="options"><div id="setup">
-<div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">Campeonato 1J</button><button aria-pressed="false">Campeonato 2J</button><button aria-pressed="false">Duelo 2J</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button></fieldset><div id="leagueInfo" hidden></div><button id="rival">Rival · Roko</button>
+<div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">Campeonato 1J</button><button aria-pressed="false">Campeonato 2J</button><button aria-pressed="false">Duelo 2J</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button><button aria-pressed="false">Zahra</button><button aria-pressed="false">Mako</button></fieldset><div id="leagueInfo" hidden></div><button id="rival">Rival · Roko</button>
 <div id="second" hidden></div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
 <button id="start" disabled>CARGANDO…</button><button id="menu" hidden>Volver al menú</button></div><div id="moves"><div id="location"></div><div id="powerInfo"></div></div></section></div>
 <div id="touch" hidden><div><button data-key="up">↑</button><button data-key="left">←</button><button data-key="right">→</button></div><div><button data-key="skill">Única</button><button data-key="guard">Cubrir</button><button data-key="super">Poder</button><button data-key="punch">Puño</button><button data-key="kick">Patada</button></div></div>

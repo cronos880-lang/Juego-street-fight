@@ -7,7 +7,9 @@ const kicks=[
  {name:'Grulla ascendente',stats:[.19,.18,.43,312,15],height:146,travel:74,lift:true,hit:270},
  {name:'Rueda solar',stats:[.32,.19,.41,397,16],height:83,travel:178,wheel:true,hit:126},
  {name:'Tijera fugaz',stats:[.23,.14,.41,360,14],height:58,travel:268,dash:true,hit:173},
- {name:'Avalancha',stats:[.48,.21,.33,375,18],height:247,travel:226,dive:true,hit:90}
+ {name:'Avalancha',stats:[.48,.21,.33,375,18],height:247,travel:226,dive:true,hit:90},
+ {name:'Media luna',stats:[.27,.17,.35,365,15],height:106,travel:139,crescent:true,hit:201},
+ {name:'Ancla',stats:[.39,.16,.41,344,18],height:98,travel:115,anchor:true,hit:85}
 ]
 function technique(p,m){return m==='skill'?kicks[who(p.i)].stats:moveset[m]}
 function kickPhase(p){
@@ -28,6 +30,8 @@ function stepKick(p,dt){
 function kickPose(p){
  const {k,t,u}=kickPhase(p),[w,a]=k.stats
  if(t<.085||u>=1)return 3
+ if(k.anchor)return t<w-.08?9:t<w+a?19:3
+ if(k.crescent)return t<w-.07?18:t<w+.09?25:t<w+a?6:18
  if(t<w-.06)return k.slam?6:k.dash?19:k.wheel?3:18
  if(k.wheel&&t>w+.09&&t<w+a+.03)return 6
  if(t>w+a+.04)return k.slam||k.dive?3:18
@@ -41,7 +45,15 @@ function kickArt(p){
  g.save();g.translate(0,pivot);g.scale(d,1)
  g.globalCompositeOperation='lighter'
  g.globalAlpha=lim((t-w+.12)*9)*lim((w+a+.18-t)*6)
- if(k.spin||k.wheel||k.turn||k.lift){
+ if(k.crescent){
+  for(let j=0;j<8;j++)arc(22,-12,298-6*j,-1.47+.06*j,1.08-.04*j,j%2?'#ffe174':'#38deb6',4)
+ }else if(k.anchor){
+  glow(221,106,131,75,'#448affd8')
+  for(let j=0;j<8;j++){
+   let x=236-j*32,y=120+j*3
+   poly(j%2?'#79e5ff':'#fff',x,y,x-42,y-22,x-35,y-30,x-90,y-61,x-23,y-34,x-29,y-23)
+  }
+ }else if(k.spin||k.wheel||k.turn||k.lift){
   for(let n=0;n<6;n++){
    g.save()
    if(k.spin){g.translate(0,n*31-37);g.scale(1,.23)}

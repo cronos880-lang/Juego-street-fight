@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  }
  await p.evaluate(()=>{initialize();show('menu')})
  const rivals=new Set(),backgrounds=new Set()
- for(let day=0;day<7;day++){
+ for(let day=0;day<9;day++){
   const result=await p.evaluate(day=>{
    start();show('fight')
    players[1].hp=0;combat(1/120);tick(2);render()
@@ -43,10 +43,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await p.evaluate(()=>$('menu').click())
    assert.equal(await p.evaluate(()=>league.length),1)
   }
-  if(day===3||day===6)await p.screenshot({path:'test-results/day'+day+'.jpg'})
+  if(day===3||day===8)await p.screenshot({path:'test-results/day'+day+'.jpg'})
  }
- assert.equal(rivals.size,7);assert.equal(backgrounds.size,7)
- assert.deepEqual(await p.evaluate(()=>[standings()[0].id,standings()[0].w,resumeLeague().length,new Set(names.slice(1).flatMap((_,i)=>fixtures(i).map(pair=>pair.sort().join('-')))).size]),[3,7,0,28])
+ assert.equal(rivals.size,9);assert.equal(backgrounds.size,9)
+ assert.deepEqual(await p.evaluate(()=>[standings()[0].id,standings()[0].w,resumeLeague().length,new Set(names.slice(1).flatMap((_,i)=>fixtures(i).map(pair=>pair.sort().join('-')))).size]),[3,9,0,45])
  await p.setViewportSize({width:390,height:844})
  await p.screenshot({path:'test-results/day-mobile.jpg'})
  await p.evaluate(()=>{start();show('fight');players[0].hp=0;combat(1/120);tick(2)})

@@ -29,8 +29,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert(await p.evaluate(()=>{steps(2);return shots.length===1&&!shots[0].charged}))
  const data=await p.evaluate(()=>{
   const result=[]
-  for(let id=0;id<8;id++){
-   choice=id;rival=(choice+1)%8;initialize();show('fight')
+  for(let id=0;id<10;id++){
+   choice=id;rival=(choice+1)%10;initialize();show('fight')
    players[0].x=490;players[1].x=1110
    keys.add('super');press('super');steps(119)
    if(players[0].act.used||shots.length)throw Error('Disparo prematuro')

@@ -26,6 +26,20 @@ function originalSprite(i,k,x,y,a=1,reflect=false){
  g.restore()
 }
 function petals(t,fore){
+ const location=stageId()
+ if(location>=8){
+  const rain=location===9
+  g.save()
+  g.globalAlpha=fore?.48:.29
+  for(let n=0;n<(fore?46:135);n++){
+   const j=n+(fore?200:0),v=r(j+73),speed=fore?1.4:1
+   const x=(r(j)*1900+(rain?-210:318)*speed*t+1900*(1+floor(t)))%1900-140
+   const y=rain?(r(j+7)*1020+t*(760+v*310)*speed)%1020-90:F-410*v*v+32*sin(j+t*3)
+   if(rain)poly('#c5efff',x,y,x+1.6,y,x-5*speed,y+24*speed)
+   else rect(n%2?'#ffcd70':'#fff4c2',x,y,3+v*9,2*speed)
+  }
+  g.restore();return
+ }
  for(let j=fore?0:16;j<(fore?16:87);j++){
  let a=r(j+80),x=((r(j)*2020+t*(45+123*a)+sin(t*2+j)*40)%2020)-200,y=(r(j+90)*1100+t*(36+a*62)+23*sin(t+j))%1100-90
  let v=(fore?10:4)*(a+.48)*([1,.57,.45,1,1,.95,.45,.64][stageId()])

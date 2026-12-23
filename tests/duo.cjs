@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await open()
  await p.screenshot({path:'test-results/duo-menu.jpg'})
  const games=[]
- for(let n=0;n<13;n++){
+ for(let n=0;n<17;n++){
   const pair=await p.evaluate(()=>{start();show('fight');return [who(0),who(1)]})
   games.push(pair)
   assert(pair[0]===0||pair[1]===4)
@@ -37,9 +37,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
  }
  assert.equal(games.filter(([a,b])=>a===0&&b===4).length,1)
- assert.equal(new Set(games.flatMap(([a,b])=>a===0?[b]:[])).size,7)
- assert.equal(new Set(games.flatMap(([a,b])=>b===4?[a]:[])).size,7)
- assert.deepEqual(await p.evaluate(()=>[league.length,standings()[0].id,standings()[0].w,standings().every(r=>r.w+r.d+r.l===7),localStorage.getItem(seasonKey())]),[7,4,7,true,null])
+ assert.equal(new Set(games.flatMap(([a,b])=>a===0?[b]:[])).size,9)
+ assert.equal(new Set(games.flatMap(([a,b])=>b===4?[a]:[])).size,9)
+ assert.deepEqual(await p.evaluate(()=>[league.length,standings()[0].id,standings()[0].w,standings().every(r=>r.w+r.d+r.l===9),localStorage.getItem(seasonKey())]),[9,4,9,true,null])
  await p.screenshot({path:'test-results/duo-final.jpg'})
  assert.deepEqual(errors,[])
  console.log('Liga 2J completa',games)

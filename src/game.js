@@ -1,5 +1,5 @@
-names.push('ROKO','RIN','ZHEN','SOL','NEXO','IRA')
-colors.push('#d680ff','#ff5286','#65ffa3','#ffd542','#90baff','#ff714b')
+names.push('ROKO','RIN','ZHEN','SOL','NEXO','IRA','ZAHRA','MAKO')
+colors.push('#d680ff','#ff5286','#65ffa3','#ffd542','#90baff','#ff714b','#35f1be','#ff985e')
 const centers=[183,549,933,1324,166,520,894,1330,189,521,907,1326,178,518,886,1310,164,543,901,1242,177,529,908,1309]
 function roko(k,y,reflection=false){
  if(k===13)k=0
@@ -463,7 +463,7 @@ function render(){
  let home=scene==='menu'
  g.translate(shake*sin(time*245),shake*cos(time*322))
  const stage=stageId()
- g.drawImage(stage?sheets[12+stage]:bg,-24,-23,1648,928)
+ g.drawImage(stage?sheets[4+names.length+stage]:bg,-24,-23,1648,928)
  glow(430,361,238,156,'#ffb05d38');petals(time,false)
  for(let p of players){
  if(home){p.x=p.i?1320:280;p.y=0}
@@ -479,7 +479,7 @@ function render(){
  petals(time,true);g.restore()
  if(flash>0)op(flash,()=>rect(white,0,0,W,H))
  if(!home)drawHud()
- if(scene==='intro')title(age<.75?(duo()?turnLabel(activePair):championship?'JORNADA  '+(league.length+1)+' / 7':'ASALTO  1'):'¡LUCHA!',419,age<.75?98:140,lim((1.44-age)*5),age<.75?colors[1]:colors[0])
+ if(scene==='intro')title(age<.75?(duo()?turnLabel(activePair):championship?'JORNADA  '+(league.length+1)+' / '+rounds:'ASALTO  1'):'¡LUCHA!',419,age<.75?98:140,lim((1.44-age)*5),age<.75?colors[1]:colors[0])
  if(scene==='finish'&&age<1.38)title(clock<=0?'TIEMPO':'K.O.',403,clock<=0?108:168,lim((1.38-age)*4),win<0?white:color(win))
 }
 function tick(dt){

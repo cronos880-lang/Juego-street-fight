@@ -1,9 +1,9 @@
 # Duelo al ocaso
 
-Juego de lucha 2D con ocho personajes, ocho escenarios y ocho temas musicales. La música depende del personaje de J1. También determina el escenario salvo en Campeonato. Cada asalto dura hasta 60 segundos.
+Juego de lucha 2D con diez personajes, diez escenarios y diez temas musicales. La música depende del personaje de J1. También determina el escenario salvo en Campeonato. Cada asalto dura hasta 60 segundos.
 
 - **Contra CPU** permite elegir entre dificultad fácil, normal o difícil.
-- **Campeonato 1J** enfrenta a los ocho luchadores en una liga de siete jornadas.
+- **Campeonato 1J** enfrenta a los diez luchadores en una liga de nueve jornadas.
 - **Campeonato 2J** permite disputar la liga por turnos y jugar directamente uno contra otro cuando coincidan los dos jugadores.
 - **Duelo 2J** permite jugar en la misma pantalla. Elige a J1 en la cuadrícula y pulsa el botón Jugador 2 para recorrer los rivales. No incluye partidas por Internet.
 
@@ -13,17 +13,24 @@ Descomprime el ZIP y abre **Duelo-jugable.html** con Chrome, Edge o Firefox. Fun
 
 ![Kaíro y Naya en el escenario del juego](demo/Duelo.jpg)
 
+## Nuevos luchadores
+
+- **Zahra** combate en la Terraza del Nilo, con arena en movimiento y el tema instrumental *Danza de las dunas*.
+- **Mako** combate bajo la lluvia en el Puerto de la tormenta, con el tema instrumental *Acero y trueno*.
+
+Los campeonatos de diez participantes tienen su propio guardado. Para terminar una liga de ocho, utiliza la versión 5.5 en el mismo navegador y origen.
+
 ## Campeonato
 
-Elige personaje y dificultad. Te enfrentas una vez a cada uno de los otros siete luchadores. Se sortean siete escenarios distintos para la liga. El motor simula los encuentros entre rivales controlados por la máquina. Perder un combate no te elimina.
+Elige personaje y dificultad. Te enfrentas una vez a cada uno de los otros nueve luchadores. Se sortean nueve escenarios distintos para la liga. El motor simula los encuentros entre rivales controlados por la máquina. Perder un combate no te elimina.
 
-En **Campeonato 2J**, elige a J1 en la cuadrícula y pulsa **Jugador 2** hasta elegir al segundo luchador. J1 juega a la izquierda y J2 a la derecha, cada uno con sus controles. En seis jornadas juega primero J1 contra la máquina y después J2 contra la máquina. En la jornada en que coinciden, ambos juegan a la vez. Cada participante disputa siete combates y ambos comparten clasificación.
+En **Campeonato 2J**, elige a J1 en la cuadrícula y pulsa **Jugador 2** hasta elegir al segundo luchador. J1 juega a la izquierda y J2 a la derecha, cada uno con sus controles. En ocho jornadas juega primero J1 contra la máquina y después J2 contra la máquina. En la jornada en que coinciden, ambos juegan a la vez. Cada participante disputa nueve combates y ambos comparten clasificación.
 
 Los controles táctiles pasan al jugador que tenga el turno. Para el enfrentamiento directo podéis utilizar un teclado compartido, dos mandos o la pantalla táctil de J1 y un mando para J2.
 
 En la clasificación, las fichas de J1 (dorado) y J2 (turquesa) permanecen arriba y coinciden con sus filas. Quien todavía no ha jugado aparece sin puesto. El panel de la jornada indica a quién le toca luchar y cuándo se enfrentan J1 y J2. Tras ese duelo muestra el resultado.
 
-Después de cada jornada verás los cuatro resultados con la vida restante y la clasificación por victorias (V), empates (E), derrotas (D) y diferencia de vida. Gana quien acumule más victorias. En caso de empate se compara la suma de vida propia menos la del rival en cada combate y luego el daño total causado. Si todo coincide, se comparte el título.
+Después de cada jornada verás los cinco resultados con la vida restante y la clasificación por victorias (V), empates (E), derrotas (D) y diferencia de vida. Gana quien acumule más victorias. En caso de empate se compara la suma de vida propia menos la del rival en cada combate y luego el daño total causado. Si todo coincide, se comparte el título.
 
 Para continuar elige el mismo modo, personajes en el mismo orden y dificultad en el mismo navegador. Se guarda cada combate terminado hasta completar la liga, incluso entre los turnos de J1 y J2. Si el navegador bloquea el almacenamiento local, el progreso solo dura mientras mantengas la página abierta.
 
@@ -66,6 +73,8 @@ Pulsa **E** (J1), **Y** (J2), **R2** o **Única** en la pantalla táctil. Se ini
 | Sol | Rueda solar | Enlaza un golpe bajo y un giro. |
 | Nexo | Tijera fugaz | Atraviesa rápidamente la distancia con un salto bajo. |
 | Ira | Avalancha | Se eleva y cae en diagonal sobre el rival. |
+| Zahra | Media luna | Gira la pierna desde abajo y remata en alto con un arco dorado. |
+| Mako | Ancla | Recoge la rodilla y baja con una patada eléctrica. |
 
 ## Técnicas del jugador 1
 
@@ -99,6 +108,8 @@ Pulsa **A** (J1), **H** (J2), **Triángulo** o **Poder** en la pantalla táctil 
 | Sol | Disco solar rebota en el extremo de la pantalla. | Salta y vigila el regreso. |
 | Nexo | Pulso láser cruza la arena a gran velocidad. | Anticipa el salto o bloquea. |
 | Ira | Cometa polar cae sobre la posición inicial del rival. | Muévete en cuanto aparezca la marca. |
+| Zahra | Cobra de arena se desliza por el suelo y acelera. | Salta cuando se acerque o bloquea. |
+| Mako | Trueno gemelo marca el suelo y descarga dos rayos. | Sal de la zona marcada o bloquea. |
 
 ## Desarrollo
 
@@ -122,7 +133,7 @@ Puedes indicar la ruta de un navegador ya instalado mediante la variable de ento
 
 - `src/` contiene la pantalla del juego, el motor de combate, el dibujo y los efectos de sonido.
 - `assets/art/` contiene los dibujos originales de los personajes y los escenarios.
-- `assets/audio/` contiene las ocho pistas. Para regenerar los siete temas nuevos ejecuta `python assets/audio/themes.py` con NumPy, SciPy y FFmpeg.
+- `assets/audio/` contiene las diez pistas. Para regenerar los temas 1 a 7 ejecuta `python assets/audio/themes.py` con NumPy, SciPy y FFmpeg.
 - `scripts/` contiene el generador del HTML y el ZIP.
 - `tests/` incluye pruebas de controles, ataques y enfrentamientos.
 - `demo/` conserva la simulación inicial de 30 segundos entre Kaíro y Naya, anterior a la incorporación de Roko. La partida real se decide con los controles y la IA.

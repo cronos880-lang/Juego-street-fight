@@ -9,10 +9,10 @@ const fs=require('fs'),assert=require('node:assert/strict'),{chromium}=require('
  await p.waitForSelector('#start:enabled')
  await p.click('#mode button:last-child')
  assert(await p.evaluate(()=>local))
- for(let i=0;i<8;i++){
+ for(let i=0;i<10;i++){
   await p.click('#choose button:nth-of-type('+(i+1)+')')
   await p.waitForFunction(()=>score.currentTime>0&&!score.paused)
-  assert(await p.evaluate(i=>song===i&&choice===i&&rival!==i&&new Set(tracks).size===8,i))
+  assert(await p.evaluate(i=>song===i&&choice===i&&rival!==i&&new Set(tracks).size===10,i))
   await p.screenshot({path:'test-results/local'+i+'.jpg',quality:82})
  }
  await p.click('#start')
@@ -31,14 +31,14 @@ const fs=require('fs'),assert=require('node:assert/strict'),{chromium}=require('
  }),[94,94])
  const results=await p.evaluate(()=>{
   let results=[]
-  for(let id=4;id<8;id++){
+  for(let id=4;id<10;id++){
    choice=id;rival=0;initialize();show('fight');press('super')
    for(let j=0;j<250;j++){tick(1/120);if(j%35===0)render()}
    results.push(players[1].hp)
   }
   return results
  })
- assert.deepEqual(results,[84,82,85,76])
+ assert.deepEqual(results,[84,82,85,76,80,78])
  const pads=await p.evaluate(()=>{
   initialize();show('fight')
   const pad=(index,...keys)=>({index,mapping:'standard',axes:[0,0],buttons:Array.from({length:16},(_,i)=>({pressed:keys.includes(i)}))})
@@ -57,6 +57,6 @@ const fs=require('fs'),assert=require('node:assert/strict'),{chromium}=require('
  })
  assert.deepEqual(pads,[[undefined,'jab'],['power','airKick'],'pause','jab'])
  assert.deepEqual(errors,[])
- console.log('8 temas, especiales, teclado local, mando único, dos mandos y desconexión OK')
+ console.log('10 temas, especiales, teclado local, mando único, dos mandos y desconexión OK')
  }finally{await b.close()}
 })()

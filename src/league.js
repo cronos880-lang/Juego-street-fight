@@ -26,7 +26,7 @@ function selectStage(){
  }
  leagueStage=order[league.length]
 }
-const seasonKey=()=>duo()?'duelo.liga.2.'+[choice,rival,level].join('.'):'duelo.liga.1.'+choice+'.'+level
+const seasonKey=()=>'roster'+names.length+'.'+(duo()?'duelo.liga.2.'+[choice,rival,level].join('.'):'duelo.liga.1.'+choice+'.'+level)
 const rounds=names.length-1
 // Circle schedule. The human stays in slot zero, the others rotate.
 function fixtures(day){
@@ -47,7 +47,7 @@ function resumeLeague(){
  try{
   const saved=sessionLeagues.get(key)??JSON.parse(localStorage.getItem(key))
   const days=duo()?saved?.days:saved
-  if(Array.isArray(days)&&days.length<rounds&&days.every(day=>Array.isArray(day)&&day.length===4&&day.every(valid))){
+  if(Array.isArray(days)&&days.length<rounds&&days.every(day=>Array.isArray(day)&&day.length===names.length/2&&day.every(valid))){
    if(duo()&&valid(saved.pending)&&fixtures(days.length)[0][1]!==rival)pending=saved.pending
    return days
   }
@@ -67,7 +67,7 @@ function saveLeague(){
 function previewLeague(){
  league=resumeLeague();selectStage()
  if(!duo())rival=fixtures(league.length)[0][1]
- $('leagueInfo').textContent='Jornada '+(league.length+1)+' de 7   ·   '+(duo()?nextLabel(nextPair()):'vs. '+names[rival]+'   ·   Liga de 8')
+ $('leagueInfo').textContent='Jornada '+(league.length+1)+' de '+rounds+'   ·   '+(duo()?nextLabel(nextPair()):'vs. '+names[rival]+'   ·   Liga de '+names.length)
  $('start').textContent=league.length||pending?'SEGUIR LIGA':'EMPEZAR LIGA'
 }
 // Run the same combat and collision code offscreen, with a CPU on each side.
@@ -167,7 +167,7 @@ function board(visible){
  }).join('')
  const upcoming=final?null:nextPair()
  const turn=final?'LIGA COMPLETADA':duo()?turnLabel(upcoming):'PRÓXIMO COMBATE'
- $('nextMatch').innerHTML='<small>'+turn+'</small><b>'+(final?'7 de 7 jornadas':upcoming.map(id=>names[id]).join(' vs. '))+'</b>'
+ $('nextMatch').innerHTML='<small>'+turn+'</small><b>'+(final?rounds+' de '+rounds+' jornadas':upcoming.map(id=>names[id]).join(' vs. '))+'</b>'
  $('start').textContent=final?'NUEVA LIGA':duo()?'JUGAR · '+nextLabel(upcoming):'LUCHAR VS. '+names[upcoming[1]]
  if(final)for(const [n,f] of [392,494,587,784].entries())tone(f,f,.6,.18,'triangle',n*.14)
 }

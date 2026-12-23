@@ -97,3 +97,29 @@ article{font-size:min(1.63vw,2.29vh)}
 #pads button:disabled{opacity:.52}
 #pads button:hover{border-color:var(--gold)}
 #padRead{color:var(--gold);font-size:16px}
+#mission{display:flex;align-items:center;justify-content:space-between;gap:.45em;letter-spacing:.035em;background:#072139ec}
+#mission b{color:var(--gold);white-space:nowrap;font-size:.92em}
+#mission:hover{border-color:var(--gold)}
+#sorties{width:min(94vw,880px);max-height:94vh;padding:clamp(12px,2.4vh,24px);background:linear-gradient(125deg,#113951,#051828);border:1px solid #477a89;border-top:4px solid var(--gold);color:var(--pale);font:clamp(15px,2.3vh,20px) Radio;overflow:auto}
+#sorties,#sorties *{touch-action:pan-y}
+#sorties::backdrop{background:#00121ce8}
+.mapTitle,#modes{display:flex;align-items:center;justify-content:space-between;gap:.4em}
+#cancelMap{font-size:.77em;padding:.48em .74em}
+#modes{margin-top:.7em}
+#modes button{flex:1;padding:.55em .2em}
+#modes [aria-pressed=true]{background:var(--gold);color:#082239;border-color:transparent}
+#hint{font-size:.94em;margin:.48em 0;color:#cee4ed}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.44em}
+#grid button{position:relative;isolation:isolate;text-align:left;overflow:hidden;padding:.45em .78em;letter-spacing:.02em;background:#0b3141;border:1px solid #638498;min-height:clamp(69px,11vh,120px)}
+#grid button:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#021323f5,#041b2cb8 44%,#041b2c14),var(--map) var(--side) 44%/204% auto}
+#grid small,#grid span{display:block;color:#ffcb60;font-size:.76em;letter-spacing:.08em}
+#grid b{display:block;font:1.28em/1.1 Force;text-transform:uppercase;text-shadow:0 2px 6px black}
+#grid span{color:#e2f1f5;font-size:.9em;letter-spacing:.025em}
+#grid [aria-disabled=true]:before{filter:grayscale(.85);opacity:.65}
+#grid [aria-disabled=true] small{color:#c3d2db}
+#grid button:focus,#grid button:hover{border-color:#ffbf46;box-shadow:inset 0 0 0 2px #ffbf46;outline:0}
+.mapKeys{font-size:.82em;letter-spacing:.08em;color:#aac6d5;text-align:center;margin-top:.7em}
+@media(max-width:600px){#grid button{padding:.52em;font-size:clamp(12px,3.55vw,16px)}#grid span{letter-spacing:0}.mapKeys{display:none}#hint{min-height:2.2em}#grid{gap:6px}#sorties{padding:10px}}
+#modeLabel{width:max-content;max-width:100%;padding:.4em .65em;letter-spacing:.13em;background:#03182be6;border-radius:3px}
+#mission b{flex-shrink:0}
+#current{line-height:1.04}

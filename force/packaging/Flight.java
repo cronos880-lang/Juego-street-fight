@@ -35,7 +35,7 @@ public final class Flight extends Activity {
  }
  @Override protected void onResume(){super.onResume();game.onResume();}
  @Override public void onBackPressed(){
-  game.evaluateJavascript("typeof settings!=='undefined'&&settings.open ? (settings.close(),false) : typeof state==='undefined'||state==='home' ? true : (state==='play'?pause():home(),false)",
+  game.evaluateJavascript("typeof sorties!=='undefined'&&sorties.open ? (sorties.close(),false) : typeof settings!=='undefined'&&settings.open ? (settings.close(),false) : typeof state==='undefined'||state==='home' ? true : (state==='play'?pause():home(),false)",
    new ValueCallback<String>(){ public void onReceiveValue(String v){if("true".equals(v))finish();}});
  }
 }

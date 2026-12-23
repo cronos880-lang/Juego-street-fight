@@ -17,6 +17,23 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.goto(url);await p.waitForFunction(()=>ready)
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   await p.screenshot({path:'build/menu'+width+'.jpg',scale:'css',quality:92})
+  await p.click('#mission')
+  assert.equal(await p.locator('#grid button').count(),10)
+  assert.equal(await p.locator('#grid [aria-disabled=true]').count(),9)
+  await p.screenshot({path:'build/grid'+width+'.jpg',scale:'css',quality:94})
+  await p.keyboard.press('x')
+  await p.click('#grid button:last-child')
+  assert(await p.evaluate(()=>mode===1&&stage===9))
+  await p.click('#play')
+  assert(await p.evaluate(()=>{finish(false);home();return openStage===0&&read('stage',0)===0}))
+  await p.click('#mission')
+  await p.click('#modes button:last-child')
+  await p.click('#grid button:first-child')
+  await p.click('#play')
+  assert(await p.evaluate(()=>{const ok=mode===2&&boss.model.type==='sea'&&!events.length&&!deck;finish(false);home();return ok&&!openStage}))
+  await p.click('#mission')
+  await p.click('#modes button:first-child')
+  await p.click('#grid button:first-child')
   await p.click('#levels button:last-child')
   assert.equal(await p.evaluate(()=>level),2)
   await p.keyboard.press('ArrowUp')
@@ -63,6 +80,17 @@ server.listen(0,'127.0.0.1',async()=>{
    const before=bombs
    bomb()
    if(bombs!==before||destroyed!==2)throw Error('Empty target')
+   for(const kind of ['battery','ship','convoy','depot']){
+    stage=kind==='convoy'?2:0;deploy();events=[];plane.inv=55
+    const u=surface.find(x=>x.kind===kind);surface=[u]
+    u.start=350;u.fraction=.48
+    const stock=bombs
+    for(let i=0;i<600&&!u.dead;i++){plane.x=u.x;step(1)}
+    if(!u.dead||destroyed!==1||bombs!==stock)throw Error('Strafe '+kind)
+   }
+   stage=0;deploy();events=[];plane.x=surface[0].x;surface[0].hp=1
+   bomb();step(90)
+   if(destroyed!==1||!surface[0].dead||score!==650)throw Error('Duplicate score')
    return variants
   })
   for(let n=1;n<3;n++)assert(combat[n][0]<combat[n-1][0]&&combat[n].slice(1).every((v,i)=>v>combat[n-1][i+1]))

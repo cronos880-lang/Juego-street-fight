@@ -1,7 +1,7 @@
 const bossArt=imageFile('bosses.png')
 // Sprite size, horizontal weak spots, height of the sight, movement and firing cadence.
 const commanders=[
- ['Bombardero Gavilán','air',278,[0],38,300,146,.88,.85],
+ ['Portaaviones Gavilán','sea',342,[0],35,300,35,.48,1.08],
  ['Destructor Barracuda','sea',316,[0],40,314,45,.51,.92],
  ['Torreta Atlas','land',264,[0],-24,300,0,0,.79],
  ['Ala volante Ciclón','air',308,[-53,53],-18,300,139,1.3,.57],
@@ -33,7 +33,8 @@ function bossContact(e,x,y){
  if(u>.5||abs(v)>.5)return 0
  let inside=false
  switch(m.id){
-  case 0:case 6:inside=u<.075||abs(v+.03)<.1||v<-.28&&u<.21||u<.31&&abs(v)<.17;break
+  case 0:inside=u<.138&&abs(v)<.47;break
+  case 6:inside=u<.075||abs(v+.03)<.1||v<-.28&&u<.21||u<.31&&abs(v)<.17;break
   case 1:case 4:inside=u<(m.id===1?.146:.23)*Math.sqrt(1-4*v*v);break
   case 2:inside=Math.hypot(u,v+.06)<.418||u<.11&&v>0;break
   case 3:inside=v>-.26-u*.13&&v<.37-u*1.12;break
@@ -54,7 +55,10 @@ function planVolley(e){
  }
  const side=p%2?1:-1
  switch(m.id){
-  case 0:fan(0,68,7,.25,.23*sin(p));break
+  case 0:
+   fan(38*side,72,5,.24,.25*sin(p))
+   if(p%3===2)fan(-38*side,30,3,.28)
+   break
   case 1:
    for(const s of [-1,1])fan(s*32,12,4,.21,s*.6)
    if(p%2)fan(0,85,3,.18)
@@ -119,10 +123,15 @@ function drawBoss(e){
   }
  }
  if(e.hp>0)g.globalAlpha=1
- if(n<0)aircraft(3,0,0,w,0,0,e.hit)
+ if(n<0){
+  g.drawImage(carrier,-w/6,-w/2,w/3,w)
+  for(const side of [-1,1]){
+   disc(38*side,72,10,'#253444');disc(38*side,72,5,'#ff612b')
+  }
+ }
  else{
   g.drawImage(bossArt,n%3*418+2,Math.floor(n/3)*418+2,414,414,-w/2,-w/2,w,w)
-  if(e.hit&&e.hp>0)glow(0,0,w*.35,'#ffd99188')
+  if(e.hit&&e.hp>0)glow(0,0,w*.12,'#ffd99140')
  }
  if(e.hp<=0){g.restore();return}
  for(const x of m.spots){

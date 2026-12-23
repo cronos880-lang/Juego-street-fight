@@ -25,9 +25,9 @@ const save=(k,v)=>{try{localStorage.setItem('f42.'+k,String(v))}catch{}}
 function read(k,d){try{return Number(localStorage.getItem('f42.'+k)??d)}catch{return d}}
 let level=clip(read('level',1),0,2)
 let high=read(scoreKey(),0),openStage=clip(read('stage',0),0,lastStage),muted=!!read('mute',0)
-let stage=0,state='home',score=0,lives=3,bombs=3,chain=0,streak=0,bonus=1,kills=0
+let stage=openStage,state='home',score=0,lives=3,bombs=3,chain=0,streak=0,bonus=1,kills=0
 let plane,enemies=[],shots=[],hazards=[],drops=[],effects=[],events=[],boss=null
-let t=0,mapY=0,last=0,acc=0,shake=0,flash=0,toast=0,winTimer=0,ready=false
+let t=0,mapY=0,last=0,acc=0,toast=0,winTimer=0,ready=false
 let viewW,viewH,scale,left,topY,ratio,drag=null,stickX=0,stickY=0,padId=null,prev=[],keys=new Set()
 const targetArt=imageFile('targets.png'),sea=imageFile('sea.png'),sprites=imageFile('planes.png')
 const number=x=>String(x).padStart(6,'0')
@@ -36,7 +36,9 @@ function resize(){
  viewW=innerWidth;viewH=innerHeight;ratio=devicePixelRatio||1
  const limit=Math.sqrt(16588800/(viewW*viewH))
  ratio=min(ratio,limit)
- sky.width=Math.round(viewW*ratio);sky.height=Math.round(viewH*ratio)
+ const width=Math.round(viewW*ratio),height=Math.round(viewH*ratio)
+ if(sky.width!==width)sky.width=width
+ if(sky.height!==height)sky.height=height
  scale=min(viewW/W,viewH/H);left=(viewW-W*scale)/2;topY=(viewH-H*scale)/2
  g.imageSmoothingQuality='high'
  $('hud').style.width=W*scale+'px'
@@ -98,7 +100,6 @@ function note(from,to,len,vol,kind='sine',at=0){
  env.connect(master);src.start(now);src.stop(now+len+.01)
 }
 function boom(x,y,size){
- shake=max(shake,min(size*.15,11))
  note(125,29,.26+size*.003,.47);note(3200,90,.32+size*.005,.65,'noise')
  effects.push({x,y,life:.36,ttl:.36,vx:0,vy:40,r:size,ring:true})
  for(let i=0;i<min(size,45);i++){
@@ -107,10 +108,13 @@ function boom(x,y,size){
  }
 }
 function notify(text,duration=1.6){write('alert',text);toast=duration}
-function record(){high=max(high,score);save(scoreKey(),high);write('record',number(high));write('best',number(high))}
+function record(){if(mode)return;high=max(high,score);save(scoreKey(),high);write('record',number(high));write('best',number(high))}
+const modes=['CAMPAÑA','LIBRE','JEFES']
+let mode=0,finished=!!read('victory',0)
 function select(){
- write('mission',missionNo()+'    /    '+missions[stage].toUpperCase()+'     ›')
- $('mission').title='Cambiar de misión desbloqueada'
+ write('modeLabel',modes[mode]+'   /   '+(mode===0?(finished?10:openStage)+' DE 10 COMPLETADAS':mode===1?'10 MISIONES':'COMBATE DIRECTO'))
+ write('current',missionNo()+'   '+(mode===2?commanders[stage].name:missions[stage]).toUpperCase())
+ $('mission').title='Elegir misión o modo de juego'
 }
 function home(){
  deck=0;returning=false;state='home';drag=null;keys.clear();record();select()
@@ -124,7 +128,7 @@ function panel(mode,tag,title,copy,button){
 }
 function guide(){
  panel('guide','MANUAL DE VUELO','A LOS MANDOS',
- '<p><b>Disparo automático.</b> Mueve el avión con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
+ '<p><b>Disparo automático.</b> El cañón también destruye torretas, barcos, convoyes y hangares. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
 }
 function pause(){
  if(state!=='play')return
@@ -141,7 +145,7 @@ function deploy(fresh=true){
  const upgrade=fresh?(stage>=5?2:1):plane.power
  plane={x:300,y:744,vx:0,vy:0,cd:0,inv:2,roll:0,wait:0,power:upgrade,wing:fresh?0:plane.wing}
  keys.clear();drag=null;events=[];enemies=[];shots=[];hazards=[];drops=[];effects=[];boss=null
- t=mapY=shake=flash=chain=streak=winTimer=beat=nextBeat=0;bonus=1
+ t=mapY=chain=streak=winTimer=beat=nextBeat=0;bonus=1
  placeTargets()
  const waves=waveCount()
  for(let j=0;j<waves;j++){
@@ -158,9 +162,13 @@ function deploy(fresh=true){
  note(330,660,.36,.25,'triangle');note(660,990,.45,.18,'triangle',.2)
 }
 function accept(){
- if(!ready||settings.open)return
- if(state==='home'||state==='guide'||state==='lost'){deploy();launchDeck(false)}
+ if(!ready||settings.open||$('sorties').open)return
+ if(state==='home'||state==='guide'||state==='lost'){deploy()
+  if(mode===2){
+   surface=[];events=[];mapY=mapHeight-H-140;plane.power=3;fortress()
+  }else launchDeck(false)}
  else if(state==='pause')resume()
+ else if(state==='practice'){home();cycle()}
  else if(state==='clear'){stage++;deploy(false);launchDeck(false)}
  else if(state==='won'){stage=0;deploy();launchDeck(false)}
 }
@@ -169,6 +177,11 @@ function finish(dead){
  if(dead){
   panel('lost','MISIÓN '+missionNo()+'  /  '+missions[stage].toUpperCase(),'DERRIBADO','<p><b>'+number(score)+' puntos</b> · '+kills+' derribos · '+destroyed+' blancos de superficie</p><p>Vuelve a despegar desde esta misión con '+rules().lives+' vidas.</p>','REINTENTAR')
  }else{
+  if(mode){
+   panel('practice',modes[mode]+'  /  '+missionNo(),'VICTORIA','<p>'+commanders[stage].name+' · '+number(score)+' puntos</p><p>El progreso de campaña se conserva.</p>','ELEGIR OTRO COMBATE')
+   return
+  }
+  if(stage===lastStage){finished=true;save('victory',1)}
   openStage=max(openStage,min(lastStage,stage+1));save('stage',openStage)
   panel(stage===lastStage?'won':'clear','VICTORIA SOBRE '+commanders[stage].name.toUpperCase(),stage===lastStage?'CIELO LIBRE':'MISIÓN CUMPLIDA','<p><b>'+number(score)+' puntos</b> · '+kills+' derribos · '+destroyed+' blancos de superficie</p><p>'+(stage===lastStage?'El archipiélago está a salvo.':'Rumbo a '+missions[stage+1]+'. Recibes una reparación y tres bombas.')+'</p>',stage===lastStage?'NUEVA CAMPAÑA':'SIGUIENTE MISIÓN')
  }
@@ -200,7 +213,7 @@ function damage(e,d){
  score+=(e.big?5000:e.heavy?420:110)*bonus
  boom(e.x,e.y,e.big?132:e.heavy?64:36)
  if(e.big){
-  payload=null;winTimer=2.45;hazards=[];shots=[];flash=.4;notify('OBJETIVO DESTRUIDO',2)
+  payload=null;winTimer=2.45;hazards=[];shots=[];notify('OBJETIVO DESTRUIDO',2)
   navigator.vibrate?.([50,30,110])
  }else if(kills%6===0||e.heavy&&Math.random()<.42){
   const type=['P','P','✦','B','+','P','✦','B'][Math.floor(kills/6-1+8)%8]
@@ -210,7 +223,7 @@ function damage(e,d){
 function hurt(){
  if(plane.inv>0||plane.roll>0||winTimer)return
  lives--;plane.inv=2.15;plane.power=max(1,plane.power-1);plane.wing=max(0,plane.wing-1)
- boom(plane.x,plane.y,59);flash=.22;chain=streak=0;bonus=1
+ boom(plane.x,plane.y,59);chain=streak=0;bonus=1
  hazards=hazards.filter(b=>hypot(b.x-plane.x,b.y-plane.y)>138)
  buzz(180,.76);navigator.vibrate?.(60)
  if(lives<=0)finish(true)
@@ -260,13 +273,19 @@ function updateSurface(dt){
   damage(u,Math.ceil(u.max*.13))
   return
  }
+ destroySurface(u,true)
+}
+function destroySurface(u,byBomb){
+ if(u.dead)return
  u.dead=true;destroyed++
  const pts=(u.ship?950:650)*bonus
- score+=pts;flash=.2
+ score+=pts
  if(destroyed%2===0)drops.push({x:u.x,y:u.y,type:'B'})
- boom(u.x,u.y,u.ship?92:72)
+ boom(u.x,u.y,byBomb?85:53)
+ if(byBomb){
  hazards=hazards.filter(b=>hypot(b.x-u.x,b.y-u.y)>216)
  buzz(170,.78)
+ }
  notify(({ship:stage===9?'PORTAAVIONES':'DESTRUCTOR',battery:'BATERÍA',depot:'HANGAR',convoy:'CONVOY'})[u.kind]+'   +'+pts,1.05)
 }
 function drawSurface(){
@@ -283,7 +302,11 @@ function drawSurface(){
    g.restore();continue
   }
   g.save();drawTarget(u);g.restore()
-  if(u.fire<.38)glow(0,0,32,'#ff5222ec')
+  if(u.hp<u.max){
+   g.fillStyle='#061322';g.fillRect(-24,-44,48,6)
+   g.fillStyle='#ffb940';g.fillRect(-23,-43,46*u.hp/u.max,4)
+  }
+  if(!boss&&u.fire<.38&&u.y<plane.y-125)glow(0,0,32,'#ff5222ec')
   if(u===lock&&u.y>0&&(bombs||payload)){
    const r=(u.ship?36:39)+2*sin(t*7)
    for(const [color,width] of [['#29190e',5],['#ffda55',2.5]]){
@@ -323,7 +346,7 @@ function update(dt){
   return
  }
  t+=dt;mapY+=dt*(boss?(mapHeight-H-mapY)*.06:scrollSpeed());music()
- shake*=Math.exp(-11*dt);flash=max(0,flash-dt);toast-=dt
+ toast-=dt
  if(toast<0)write('alert','')
  for(const f of effects){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}
  effects=effects.filter(f=>f.life>0)
@@ -372,13 +395,23 @@ function update(dt){
  for(const s of shots){
   s.x+=s.vx*dt;s.y+=s.vy*dt
   for(const e of enemies){
-   if(e.hp<=0||e.y<0)continue
+   if(e.hp<=0||e.y<(e.big?150:0))continue
    const hit=e.big?bossContact(e,s.x,s.y):Number(abs(e.x-s.x)<e.r+2&&abs(e.y-s.y)<e.r*.62+6)
    if(hit){
     s.used=true;damage(e,hit)
     effects.push({x:s.x,y:s.y,vx:random(-90,90),vy:110,r:5,life:.115,ttl:.115})
     break
    }
+  }
+  if(s.used||winTimer)continue
+  for(const u of surface){
+   if(u.dead||u.y<55||payload?.mark===u)continue
+   const w=u.ship?20:u.kind==='convoy'?17:32,h=u.ship?67:u.kind==='convoy'?21:32
+   if(abs(s.x-u.x)>w||abs(s.y-u.y)>h)continue
+   s.used=true
+   effects.push({x:s.x,y:s.y,vx:random(-55,55),vy:55,r:5,life:.15,ttl:.15})
+   if(--u.hp<=0)destroySurface(u,false)
+   break
   }
  }
  shots=shots.filter(s=>!s.used&&s.y>0)
@@ -418,17 +451,16 @@ function aircraft(id,x,y,width,tilt=0,turn=0,hit=0){
  g.drawImage(sprites,...f,-width*.5,-h*.5,width,h)
  for(const dx of [[0],[0],[-.17,.17],[-.31,-.15,.15,.31]][id]){
   const cy=-h*[.41,.4,.32,.294][id],cx=width*dx,r=width*[.23,.22,.115,.085][id]
-  g.fillStyle='#fffeee70';g.beginPath();g.ellipse(cx,cy,r*(.66+.3*cos(t*108)),r*.09,0,0,TAU);g.fill()
+  g.fillStyle='#fffeee70';g.beginPath();g.ellipse(cx,cy,r*(.72+.09*cos(t*21)),r*.09,0,0,TAU);g.fill()
   if(id===3)disc(cx,cy+4,2.4,'#ffb948')
  }
- if(hit>0)glow(0,0,width*.37,'#fffdda95')
+ if(hit>0)glow(0,0,width*.18,'#ffb15644')
  g.restore()
 }
 function render(){
  g.setTransform(ratio*scale,0,0,ratio*scale,left*ratio,topY*ratio)
  routeBackdrop()
  g.save();g.beginPath();g.rect(0,-topY/scale,W,H+2*topY/scale);g.clip()
- g.translate(shake*sin(t*186),shake*sin(t*203))
  if(deck){showDeck();g.restore();return}
  const p=plane
  drawSurface()
@@ -482,7 +514,6 @@ function render(){
  for(const b of hazards){
   disc(b.x,b.y,8.3,'#391320');disc(b.x,b.y,7,'#ff3e1a');disc(b.x,b.y,4.4,'#ffdc45');disc(b.x-1,b.y-1,2.8,'#fffbea')
  }
- if(flash>0){g.fillStyle='rgba(255,215,151,'+flash+')';g.fillRect(-12,-12,W+24,H+24)}
  g.restore()
  write('points',number(score));write('sector','MISIÓN '+missionNo())
  write('life','◆'.repeat(max(0,lives)));write('gun','CAÑÓN '+p.power)
@@ -503,10 +534,39 @@ function frame(now){
  }
  last=now;requestAnimationFrame(frame)
 }
-function cycle(){
- if(!openStage){write('mission','COMPLETA ISLA BRUMA PARA AVANZAR');setTimeout(select,1800);return}
- stage=(stage+1)%(openStage+1);select()
+const sorties=$('sorties')
+let cursor=0,browse=0
+function focusMission(i){
+ cursor=(i+10)%10
+ $('grid').children[cursor].focus()
 }
+function browseMode(i){
+ browse=i
+ for(const [j,b] of [...$('modes').children].entries())b.setAttribute('aria-pressed',j===i)
+ write('hint',['Completa cada misión para abrir la siguiente.','Elige cualquier misión sin cambiar tu campaña.','Entra directamente al combate con el jefe.'][i])
+ $('grid').replaceChildren()
+ for(const [j,name] of missions.entries()){
+  const b=document.createElement('button'),locked=!i&&j>openStage
+  const [img,half]=terrain[j]
+  b.style.setProperty('--map','url(route'+img+'.png)')
+  b.style.setProperty('--side',half?'right':'left')
+  b.setAttribute('aria-disabled',locked)
+  const status=locked?'BLOQUEADA':i===0&&(finished||j<openStage)?'✓ COMPLETADA':i===2?'JEFE':i?'LIBRE':'DISPONIBLE'
+  b.innerHTML='<small>'+String(j+1).padStart(2,'0')+'　'+status+'</small><b>'+name+'</b><span>'+commanders[j].name+'</span>'
+  b.onfocus=()=>cursor=j
+  b.onclick=()=>{
+   if(locked){write('hint','Completa '+missions[j-1]+' o elige Libre para jugar ahora.');return}
+   score=0;mode=browse;stage=j;select();sorties.close();$('play').focus()
+  }
+  $('grid').append(b)
+ }
+ focusMission(cursor)
+}
+function cycle(){
+ cursor=stage;sorties.showModal();browseMode(mode)
+}
+$('cancelMap').onclick=()=>sorties.close()
+for(const [i,b] of [...$('modes').children].entries())b.onclick=()=>browseMode(i)
 function soundLabel(){write('sound',muted?'SILENCIO':'◖))  AUDIO')}
 $('sound').onclick=()=>{muted=!muted;save('mute',+muted);if(master)master.gain.value=muted?0:.46;audio();soundLabel()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{write('full','—')}}
@@ -532,6 +592,16 @@ sky.onlostpointercapture=sky.onpointercancel=sky.onpointerup=e=>{if(drag?.id===e
 onkeydown=e=>{
  if(settings.open)return
  const k=e.code
+ if(sorties.open){
+  const shift={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[k]
+  if(shift||k==='KeyX'){
+   e.preventDefault()
+   if(shift)focusMission(cursor+shift)
+   else browseMode((browse+1)%3)
+  }
+  return
+ }
+ if(state==='home'&&k==='Enter'&&e.target.tagName==='BUTTON')return
  if(!['Space','KeyX','KeyP','Escape','Enter','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyM','KeyF'].includes(k))return
  e.preventDefault();if(e.repeat)return
  keys.add(k)
@@ -556,4 +626,4 @@ $('play').disabled=true;soundLabel();home()
 Promise.all([bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
  ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
 }).catch(()=>write('play','ERROR AL CARGAR · REABRE EL JUEGO'))
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{})
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})

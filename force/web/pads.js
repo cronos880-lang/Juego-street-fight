@@ -67,6 +67,13 @@ function gamepad(){
  const pressed=codes.find(x=>!previousCodes.includes(x))
  previousCodes=codes
  const buttons=buttonsMap.map(x=>codes.includes(x)),fresh=j=>buttons[j]&&!prev[j]
+ if(sorties.open){
+  if(fresh(5))sorties.close()
+  else if(fresh(7))browseMode((browse+1)%3)
+  else if(fresh(4)||fresh(6))$('grid').children[cursor].click()
+  else for(let j=0;j<4;j++)if(fresh(j))focusMission(cursor+[-1,1,-2,2][j])
+  prev=buttons;return
+ }
  if(settings.open){
   write('padRead',capture>=0?'Pulsa un botón o eje para '+padActions[capture]:codes.join('  +  ')||'Mando listo · Pulsa una acción para cambiarla')
   if(capture>=0&&pressed){

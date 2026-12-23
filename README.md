@@ -4,7 +4,21 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 4.0
+## Versión 5.0
+
+En la portada pulsa **Misiones** o la flecha derecha. Verás los diez escenarios, sus jefes y el estado de cada misión.
+
+- **Campaña** conserva tus desbloqueos y selecciona la misión más avanzada al iniciar. Las versiones anteriores guardaban la última misión desbloqueada. Si ya tenías acceso a la décima, tendrás que volver a ganarla para registrar la victoria final.
+- **Libre** permite volar cualquier misión desde el principio.
+- **Jefes** permite combatir directamente contra cualquier jefe con el cañón triple.
+
+Libre y Jefes no cambian tu campaña ni el récord. Elige el modo con X o el botón de ayuda del mando, muévete con las flechas o la cruceta, confirma la misión y pulsa Despegar. También puedes tocar los botones en pantalla.
+
+![Plan de vuelo](force/captures/grid1280.jpg)
+
+El cañón automático daña torretas, convoyes, hangares y barcos. Mantén el blanco en la línea de tiro y observa su barra de salud. La bomba destruye un objetivo normal de un solo impacto. Se han retirado los fogonazos a pantalla completa, los relámpagos y las sacudidas de cámara.
+
+## Jefes
 
 ![Los diez jefes de misión](force/captures/jefes.jpg)
 
@@ -12,7 +26,7 @@ Alinea los disparos con los círculos dorados para infligir el doble de daño. L
 
 | Misión | Jefe | Cómo esquivarlo |
 | --- | --- | --- |
-| 01 | Bombardero Gavilán | Pasa entre los disparos en abanico. |
+| 01 | Portaaviones Gavilán | Pasa entre los disparos en abanico. |
 | 02 | Destructor Barracuda | Vigila la salva de proa entre las descargas laterales. |
 | 03 | Torreta Atlas | Cambia de dirección cuando fije sus tres cañones. |
 | 04 | Ala volante Ciclón | Apártate de la trayectoria de sus picados. |

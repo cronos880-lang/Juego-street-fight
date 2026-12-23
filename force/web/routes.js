@@ -44,7 +44,8 @@ function placeTargets(){
  payload=null
  surface=targetsByStage[stage].map(([kind,x,h],j)=>{
   const fraction=h/1000,start=fraction*mapHeight-(mapHeight-H)
-  return {kind,x,origin:x,fraction,start,y:start,fire:1.55+j%2*.34,dead:false,ship:kind==='ship',dir:0,offset:0}
+  const hp=Math.round(({battery:10,ship:26,depot:15,convoy:6})[kind]*rules().armor)
+  return {kind,hp,max:hp,x,origin:x,fraction,start,y:start,fire:1.55+j%2*.34,dead:false,ship:kind==='ship',dir:0,offset:0}
  })
 }
 function moveTarget(u){
@@ -133,10 +134,7 @@ function weather(){
    const x=(j*397-y*.23+610+14*sin(j+t*2))%680
    g.moveTo(x,y);g.lineTo(x-(snow?2:ash?1:6),y+(snow?4:ash?5:24))
   }g.stroke()
-  if(stage===3&&t%8<.38){
-   g.fillStyle='rgba(181,210,255,'+.21*Math.pow(sin(26*t),6)+')'
-   g.fillRect(0,0,W,H)
-  }
+
  }
  if(stage===8){
   for(const u of surface)if(!u.dead&&!u.ship){

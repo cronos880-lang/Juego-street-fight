@@ -20,14 +20,14 @@
 </div>
 <section id="home">
 <div class="cover"></div>
-<header><span class="badge">✦</span> <span>ALA 07 &nbsp; / &nbsp; PACÍFICO</span><div class="grow"></div><button id="sound" aria-label="Alternar sonido">◖)) &nbsp; AUDIO</button><button id="full" aria-label="Pantalla completa">⛶</button></header>
+<header><span class="badge">✦</span> <span>1942 FORCE　V5.0</span><div class="grow"></div><button id="sound" aria-label="Alternar sonido">◖)) &nbsp; AUDIO</button><button id="full" aria-label="Pantalla completa">⛶</button></header>
 <article>
-<div class="stripe">CAMPAÑA &nbsp; / &nbsp; 10 MISIONES</div>
+<div id="modeLabel" class="stripe">CAMPAÑA &nbsp; / &nbsp; 10 MISIONES</div>
 <h1>1942<strong>FORCE</strong></h1>
 <div class="sub">ALAS DEL PACÍFICO</div>
 <div id="mainbuttons">
 <button id="play" class="primary">DESPEGAR <span>▶</span></button>
-<button id="mission">01 &nbsp; ISLA BRUMA &nbsp; ›</button>
+<button id="mission"><span id="current"></span><b>MISIONES　›</b></button>
 <div id="levels" role="group" aria-label="Dificultad"><button>FÁCIL</button><button>NORMAL</button><button>DIFÍCIL</button></div>
 <div id="extras"><button id="help">CÓMO JUGAR</button><button id="padMenu">MANDOS</button></div>
 </div>
@@ -38,6 +38,12 @@
 <div class="stripe" id="tag"></div><h2 id="heading"></h2><div id="copy"></div>
 <button class="primary" id="accept">CONTINUAR</button><button id="back">MENÚ PRINCIPAL</button>
 </div></section>
+<dialog id="sorties" aria-label="Elegir misión">
+<div class="mapTitle"><div class="stripe">PLAN DE VUELO</div><button id="cancelMap">VOLVER　×</button></div>
+<div id="modes"><button>CAMPAÑA</button><button>LIBRE</button><button>JEFES</button></div>
+<p id="hint" aria-live="polite"></p><div id="grid"></div>
+<div class="mapKeys">FLECHAS　Mover　　 X / □　Modo　　 INTRO / ✕　Elegir</div>
+</dialog>
 <dialog id="pads" aria-labelledby="padTitle">
 <div class="stripe">ALA 07 / AJUSTES</div><h2 id="padTitle">MANDOS</h2>
 <select id="padChoice" aria-label="Mando conectado"></select>

@@ -203,13 +203,13 @@ function readPads(){
    else toggle()
    handled=true
   }else if(scene==='menu'){
-   if(fresh('mode')){$('mode').children[championship?2:local?0:1].click();handled=true}
+   if(fresh('mode')){$('mode').children[duo()?3:championship?2:local?0:1].click();handled=true}
    else if(fresh('rival'))$('rival').click()
    else if(fresh('left')||fresh('right')){
     const delta=fresh('left')?-1:1
     if(i&&slots[0])cycleRival(delta)
     else $('choose').querySelectorAll('button')[(choice+delta+names.length)%names.length].click()
-   }else if(fresh('up')&&!local)$('level').querySelectorAll('button')[(level+1)%3].click()
+   }else if(fresh('up')&&(!local||championship))$('level').querySelectorAll('button')[(level+1)%3].click()
   }else if(['pause','result'].includes(scene)&&fresh('guard'))$('menu').click()
   else for(const k of ['up','punch','kick','skill','super'])if(fresh(k))press(k,i,true)
  })

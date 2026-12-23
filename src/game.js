@@ -58,7 +58,7 @@ function specialFX(p,k){
 }
 const $=s=>document.getElementById(s),keys=new Set(),pointers=new Map(),rand=Math.random
 let rival=3,choice=0,level=1,scene='menu',time=0,clock=60,age=0,freeze=0,shake=0,flash=0,win=-1,players=[],shots=[],fx=[],rest=0,think=0,decision={},local=false,previous='',audio,master,enabled=true,beat=0,nextBeat=0
-const dir=i=>i?-1:1,who=i=>i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
+const dir=i=>i?-1:1,who=i=>activePair&&!simulating?activePair[i]:i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
 function tone(a,b,d,v,type='sine',delay=0,bus=master){
  if(simulating||!audio||!enabled)return
  let o=audio.createOscillator(),m=audio.createGain(),t=audio.currentTime+delay
@@ -124,9 +124,10 @@ function swing(m,i){
 }
 function person(i){return {i,x:i?1170:430,y:0,vy:0,dx:0,hp:100,lag:100,mana:55,guard:false,stun:0,knock:0,act:null,chain:0,combo:0,block:0,warning:0}}
 function initialize(){
- players=[person(0),person(1)];age=0;clock=60;shake=flash=freeze=0;shots=[];fx=[];decision={};rest=[1.28,.82,.39][level];think=.18;win=-1;nextBeat=0;beat=0;release()
+ players=[person(0),person(1)];age=0;clock=60;shake=flash=freeze=0;shots=[];fx=[];decision={};rest=[1.28,.82,.39][level];think=.18;leftAI={rest,think,decision:{}};win=-1;nextBeat=0;beat=0;release()
 }
 function show(mode){
+ if(mode==='menu')activePair=null
  scene=mode;age=0;release();soundtrack(mode==='intro'&&previous!=='intro')
  let home=mode==='menu',pause=mode==='pause',live=mode==='fight'||mode==='intro'
  $('panel').hidden=live||mode==='finish';$('panel').classList.toggle('compact',!home)
@@ -146,7 +147,9 @@ function toggle(){
 function start(){unlock();if(scene==='pause')return toggle()
  if(championship){
   if(league.length===rounds)league=[]
-  selectStage();rival=fixtures(league.length)[0][1]
+  selectStage()
+  if(duo())activePair=nextPair()
+  else rival=fixtures(league.length)[0][1]
  }
  initialize();previous='';show('intro');tone(320,480,.38,.29)}
 $('start').onclick=start;$('menu').onclick=()=>{initialize();show('menu')};$('pause').onclick=toggle
@@ -157,13 +160,13 @@ for(let group of ['choose','level'])Array.from($(group).querySelectorAll('button
  if(group==='choose'){if(n===rival)rival=choice;choice=n;syncRival();soundtrack();if(enabled)score.play().catch(()=>{})}else {level=n;if(championship)syncRival()}
 })
 Array.from($('mode').children).forEach((el,i)=>el.onclick=()=>{
- local=i===2;championship=i===1
+ local=i>=2;championship=i===1||i===2
  for(const button of $('mode').children)button.setAttribute('aria-pressed',String(button===el))
- $('level').hidden=local;$('second').hidden=!local
+ $('level').hidden=local&&!championship;$('second').hidden=!local||championship
  syncRival()
 })
 function syncRival(){
- $('rival').hidden=championship;$('leagueInfo').hidden=!championship
+ $('rival').hidden=championship&&!local;$('leagueInfo').hidden=!championship
  if(championship)previewLeague()
  else $('start').textContent='JUGAR'
  $('location').textContent=stages[stageId()]+'   ·   ♫ '+themes[choice]
@@ -173,18 +176,18 @@ function syncRival(){
 
  hints()
  $('rival').textContent=(local?'Jugador 2 · ':'Rival · ')+names[rival]+'  ⟳'
- $('rival').setAttribute('aria-label','Cambiar rival. Ahora '+names[rival])
+ $('rival').setAttribute('aria-label',(local?'Cambiar jugador 2. Ahora ':'Cambiar rival. Ahora ')+names[rival])
 }
 function cycleRival(delta){
- if(championship)return
+ if(championship&&!local)return
  do{rival=(rival+delta+names.length)%names.length}while(rival===choice)
  syncRival()
 }
 $('rival').onclick=()=>cycleRival(1)
 for(let el of document.querySelectorAll('[data-key]')){
  let key=el.dataset.key
- el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,key);el.classList.add('down');if(key==='super')keys.add(key);press(key)}
- el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{pointers.delete(e.pointerId);if(![...pointers.values()].includes(key)){el.classList.remove('down');keys.delete(key)}}
+ el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,key);el.classList.add('down');const i=isCPU(0)?1:0;if(key==='super')inputs[i].held.add(key);press(key,i)}
+ el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{pointers.delete(e.pointerId);if(![...pointers.values()].includes(key)){el.classList.remove('down');inputs[isCPU(0)?1:0].held.delete(key)}}
  el.oncontextmenu=e=>e.preventDefault()
 }
 onblur=()=>{if(scene==='fight'||scene==='intro')toggle();release()}
@@ -196,7 +199,7 @@ function begin(p,move){
  if(move==='power'&&p.y>0)return; if(move==='power'&&p.mana<40){p.warning=.63;return}
  if(move==='power'){p.mana-=40;tone(140,920,.34,.23,'triangle')}
  if(move==='upper'||move==='knee')burst(.28,290,2450,.56,p.i?.31:-.31,.05,.106)
- if(!local&&(p.i||simulating)){
+ if(isCPU(p.i)){
   const delay=[1.44,.88,.36][level]+rand()*[.86,.55,.3][level]
   if(p.i)rest=delay
   else leftAI.rest=delay
@@ -269,7 +272,7 @@ function advance(p,cmd,dt){
  let m=cmd.attack
  if(p.y&&m!=='super'&&m!=='power')m=(m==='punch'||m==='jab'||m==='airPunch')?'airPunch':'airKick'
  if(m==='punch'&&p.guard)m='upper'
- if(m==='kick'&&!p.guard&&cmd.walk===dir(p.i)&&(!p.i&&!simulating||local))m='knee'
+ if(m==='kick'&&!p.guard&&cmd.walk===dir(p.i)&&!isCPU(p.i))m='knee'
  if(m==='punch')m=p.combo%2?'cross':'jab'
  if(m==='kick'&&p.guard)m='sweep'
  if(m==='super')m='power'
@@ -280,7 +283,7 @@ function advance(p,cmd,dt){
  }
  if(!p.guard&&p.act?.move!=='skill'&&(!p.act||p.y>0)){
  if(p.y&&cmd.walk)p.airDir=cmd.walk
- p.dx=(p.y?(p.airDir||0):cmd.walk||0)*((p.i||simulating)&&!local?[302,375,444][level]:475)
+ p.dx=(p.y?(p.airDir||0):cmd.walk||0)*(isCPU(p.i)?[302,375,444][level]:475)
  p.x+=p.dx*dt
  }
 }
@@ -312,8 +315,8 @@ function strike(a,b,m,x,y,charged=false){
 }
 function combat(dt){
  clock=max(0,clock-dt)
- const cmd=local?human(1,dt):cpu(dt)
- const first=simulating?cpu(dt,0):human(0,dt)
+ const cmd=isCPU(1)?cpu(dt):human(1,dt)
+ const first=isCPU(0)?cpu(dt,0):human(0,dt)
  advance(players[0],first,dt);first.attack=null;first.jump=false
  advance(players[1],cmd,dt);cmd.attack=null;cmd.jump=false
  let [a,b]=players
@@ -439,10 +442,10 @@ function drawHud(){
  g.restore()
  let align=i?'right':'left',x=i?1517:83
  label(names[who(i)],x,45,38,white,align,6)
- label(local?'J'+(i+1):i?'CPU':'TÚ',x,136,25,c,align,5)
+ label(isCPU(i)?'CPU':local?'J'+(i+1):'TÚ',x,136,25,c,align,5)
  const charging=p.act?.charge&&!p.act.used
  const percent=charging?floor(p.act.charge*100/chargeSeconds+1e-6):p.act?.charged?100:0
- if(!i&&touchPower.classList.contains('down'))touchPower.style.setProperty('--charge',percent+'%')
+ if(i===(isCPU(0)?1:0)&&touchPower.classList.contains('down'))touchPower.style.setProperty('--charge',percent+'%')
  if(charging){
   const u=lim(p.act.charge/chargeSeconds),cx=i?1254:56
   rect(ink,cx,747,290,13);rect('#ffe796',cx+3,750,284*u,7)
@@ -476,7 +479,7 @@ function render(){
  petals(time,true);g.restore()
  if(flash>0)op(flash,()=>rect(white,0,0,W,H))
  if(!home)drawHud()
- if(scene==='intro')title(age<.75?(championship?'JORNADA  '+(league.length+1)+' / 7':'ASALTO  1'):'¡LUCHA!',419,age<.75?98:140,lim((1.44-age)*5),age<.75?colors[1]:colors[0])
+ if(scene==='intro')title(age<.75?(duo()?turnLabel(activePair):championship?'JORNADA  '+(league.length+1)+' / 7':'ASALTO  1'):'¡LUCHA!',419,age<.75?98:140,lim((1.44-age)*5),age<.75?colors[1]:colors[0])
  if(scene==='finish'&&age<1.38)title(clock<=0?'TIEMPO':'K.O.',403,clock<=0?108:168,lim((1.38-age)*4),win<0?white:color(win))
 }
 function tick(dt){

@@ -94,7 +94,15 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 #saved{font-size:12px;color:#90f3c6}
 @media(max-width:500px){#bindings{gap:4px 8px}.binding{font-size:12px;gap:3px}#controls button{padding:7px 5px}}
 @media(max-width:1110px){#keyhelp{display:none}}
-#mode{grid-template-columns:1fr 1.24fr 1fr}
+#mode{grid-template-columns:1fr 1fr}
+#board tbody tr.partner{background:#68e0ee;color:#11152b}
+#panel.league #start{font-size:1.35cqw}
+#panel:not(.compact) #leagueInfo{padding:.1cqw 0 .75cqw}
+@media(orientation:portrait) and (max-width:1010px){
+ #arena:has(#panel:not([hidden]):not(.compact)){height:min(170vw,100dvh - 48px)}
+ #panel:not(.compact){min-height:162cqw;touch-action:pan-y}
+ #panel.league #options #start{font-size:3cqw}
+}
 #mode button{font-size:1.16cqw}
 #leagueInfo{color:#ffd574;font-size:1.12cqw;padding:.6cqw 0 1.1cqw}
 #panel.league{background:#060618b8}
@@ -139,7 +147,7 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 <table><thead><tr><th>#</th><th>Luchador</th><th>V</th><th>E</th><th>D</th><th>± Vida</th></tr></thead><tbody id="positions"></tbody></table>
 <aside><strong>VIDA FINAL</strong><div id="scores"></div><small>Gana quien sume más victorias. En caso de empate cuentan la diferencia de vida y después el daño causado.</small></aside>
 </div><div id="options"><div id="setup">
-<div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">Campeonato</button><button aria-pressed="false">2 jugadores</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button></fieldset><div id="leagueInfo" hidden></div><button id="rival">Rival · Roko</button>
+<div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">Campeonato 1J</button><button aria-pressed="false">Campeonato 2J</button><button aria-pressed="false">Duelo 2J</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button></fieldset><div id="leagueInfo" hidden></div><button id="rival">Rival · Roko</button>
 <div id="second" hidden></div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
 <button id="start" disabled>CARGANDO…</button><button id="menu" hidden>Volver al menú</button></div><div id="moves"><div id="location"></div><div id="powerInfo"></div></div></section></div>
 <div id="touch" hidden><div><button data-key="up">↑</button><button data-key="left">←</button><button data-key="right">→</button></div><div><button data-key="skill">Única</button><button data-key="guard">Cubrir</button><button data-key="super">Poder</button><button data-key="punch">Puño</button><button data-key="kick">Patada</button></div></div>
@@ -154,7 +162,7 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 <div id="padStatus"></div>
 <p id="tip"></p>
 <details><summary>Técnicas y atajos</summary>
-<p>Desde el suelo, pulsa Única para la patada de tu luchador. Guardia + puño hace un gancho, guardia + patada un barrido y avance + patada un rodillazo. En el aire puedes usar puño o patada. Pulsa Poder para lanzarlo o mantenlo 2 segundos para causar un 50 % más de daño. Ambas versiones consumen 40 de energía.</p>
+<p>Desde el suelo, pulsa Única para la patada de tu luchador. Guardia + puño hace un gancho, guardia + patada un barrido y avance + patada un rodillazo. En el aire puedes usar puño o patada. Pulsa Poder para lanzarlo o mantenlo 1 segundo para causar un 50 % más de daño. Ambas versiones consumen 40 de energía.</p>
 <p>Esc pausa o cancela una asignación. En el menú, L1 cambia de modo y R1 cambia de rival en mandos estándar. En pausa, Guardia vuelve al menú.</p></details>
 <footer><span id="saved"></span><button id="resetControls">Restablecer todo</button></footer>
 </dialog></main>

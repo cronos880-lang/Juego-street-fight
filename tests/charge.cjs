@@ -18,13 +18,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const button=await p.locator('[data-key=super]').boundingBox()
  const point={x:button.x+button.width/2,y:button.y+button.height/2}
  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]})
- assert(await p.evaluate(()=>{steps(180);render();return players[0].act?.charge>1.45&&!shots.length}))
+ assert(await p.evaluate(()=>{steps(90);render();return players[0].act?.charge>.74&&!shots.length}))
  await p.screenshot({path:'test-results/charge.jpg'})
- assert(await p.evaluate(()=>{steps(60);render();return shots.length===1&&shots[0].charged&&hitBus.gain.value===2}))
+ assert(await p.evaluate(()=>{steps(30);render();return shots.length===1&&shots[0].charged&&hitBus.gain.value===2}))
  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
  await p.evaluate(()=>{initialize();show('fight')})
  await p.keyboard.down('a')
- await p.evaluate(()=>steps(239))
+ await p.evaluate(()=>steps(119))
  await p.keyboard.up('a')
  assert(await p.evaluate(()=>{steps(2);return shots.length===1&&!shots[0].charged}))
  const data=await p.evaluate(()=>{
@@ -32,7 +32,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   for(let id=0;id<8;id++){
    choice=id;rival=(choice+1)%8;initialize();show('fight')
    players[0].x=490;players[1].x=1110
-   keys.add('super');press('super');steps(239)
+   keys.add('super');press('super');steps(119)
    if(players[0].act.used||shots.length)throw Error('Disparo prematuro')
    steps(1);render();steps(200)
    result.push([id,100-players[1].hp,Math.round(powers[id].damage*1.5)])
@@ -45,7 +45,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   choice=1;rival=0;initialize();show('fight')
   const pad={index:0,id:'PS4',mapping:'standard',axes:[0,0],buttons:Array.from({length:16},(_,i)=>({pressed:i===3}))}
   Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]})
-  readPads();steps(240);return shots.length===1&&shots[0].charged&&shots[0].i===1
+  readPads();steps(120);return shots.length===1&&shots[0].charged&&shots[0].i===1
  }))
  assert.deepEqual(errors,[])
  }finally{await b.close()}

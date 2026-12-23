@@ -3,8 +3,9 @@
 Juego de lucha 2D con ocho personajes, ocho escenarios y ocho temas musicales. La música depende del personaje de J1. También determina el escenario salvo en Campeonato. Cada asalto dura hasta 60 segundos.
 
 - **Contra CPU** permite elegir entre dificultad fácil, normal o difícil.
-- **Campeonato** enfrenta a los ocho luchadores en una liga de siete jornadas.
-- **2 jugadores** permite jugar en la misma pantalla. Elige a J1 en la cuadrícula y pulsa el botón Jugador 2 para recorrer los rivales. No incluye partidas por Internet.
+- **Campeonato 1J** enfrenta a los ocho luchadores en una liga de siete jornadas.
+- **Campeonato 2J** permite disputar la liga por turnos y jugar directamente uno contra otro cuando coincidan los dos jugadores.
+- **Duelo 2J** permite jugar en la misma pantalla. Elige a J1 en la cuadrícula y pulsa el botón Jugador 2 para recorrer los rivales. No incluye partidas por Internet.
 
 **[Descargar el juego completo en ZIP](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-jugable.zip)** · [Vídeo de demostración](demo/Combate.mp4)
 
@@ -14,11 +15,15 @@ Descomprime el ZIP y abre **Duelo-jugable.html** con Chrome, Edge o Firefox. Fun
 
 ## Campeonato
 
-Elige personaje y dificultad. Te enfrentas una vez a cada uno de los otros siete luchadores. Se sortean siete escenarios distintos para la liga. En cada jornada el motor simula los tres duelos restantes entre rivales controlados por la máquina. Perder un combate no te elimina.
+Elige personaje y dificultad. Te enfrentas una vez a cada uno de los otros siete luchadores. Se sortean siete escenarios distintos para la liga. El motor simula los encuentros entre rivales controlados por la máquina. Perder un combate no te elimina.
+
+En **Campeonato 2J**, elige a J1 en la cuadrícula y pulsa **Jugador 2** hasta elegir al segundo luchador. J1 juega a la izquierda y J2 a la derecha, cada uno con sus controles. En seis jornadas juega primero J1 contra la máquina y después J2 contra la máquina. En la jornada en que coinciden, ambos juegan a la vez. Cada participante disputa siete combates y ambos comparten clasificación.
+
+Los controles táctiles pasan al jugador que tenga el turno. Para el enfrentamiento directo podéis utilizar un teclado compartido, dos mandos o la pantalla táctil de J1 y un mando para J2.
 
 Después de cada jornada verás los cuatro resultados con la vida restante y la clasificación por victorias (V), empates (E), derrotas (D) y diferencia de vida. Gana quien acumule más victorias. En caso de empate se compara la suma de vida propia menos la del rival en cada combate y luego el daño total causado. Si todo coincide, se comparte el título.
 
-Para continuar elige el mismo personaje y dificultad en el mismo navegador. Se guarda cada jornada terminada hasta completar la liga. Si el navegador bloquea el almacenamiento local, el progreso solo dura mientras mantengas la página abierta.
+Para continuar elige el mismo modo, personajes en el mismo orden y dificultad en el mismo navegador. Se guarda cada combate terminado hasta completar la liga, incluso entre los turnos de J1 y J2. Si el navegador bloquea el almacenamiento local, el progreso solo dura mientras mantengas la página abierta.
 
 ## Mandos y teclado
 
@@ -80,7 +85,7 @@ En móvil abre el juego en el navegador y gira la pantalla en horizontal. Al ini
 
 ## Poderes especiales
 
-Pulsa **A** (J1), **H** (J2), **Triángulo** o **Poder** en la pantalla táctil con los pies en el suelo y al menos 40 de energía. Mantén el botón dos segundos para disparar automáticamente con un 50 % más de daño, redondeado al entero más cercano. Soltar antes lanza el ataque normal. Ambas versiones gastan 40 de energía y puedes recibir golpes mientras cargas.
+Pulsa **A** (J1), **H** (J2), **Triángulo** o **Poder** en la pantalla táctil con los pies en el suelo y al menos 40 de energía. Mantén el botón un segundo para disparar automáticamente con un 50 % más de daño, redondeado al entero más cercano. Soltar antes lanza el ataque normal. Ambas versiones gastan 40 de energía y puedes recibir golpes mientras cargas.
 
 | Personaje | Ataque | Defensa |
 | --- | --- | --- |

@@ -87,7 +87,7 @@ function updatePowers(dt){
   return s.x>0&&s.x<W
  })
 }
-const chargeSeconds=2
+const chargeSeconds=1
 function advanceCharge(act,held,dt){
  if(!act.charge){act.t+=dt;return}
  if(!held){

@@ -1,4 +1,11 @@
 let championship=false,simulating=false,league=[],leftAI
+// In two-player leagues J1 stays on the left and J2 on the right, even against CPU.
+let activePair=null,pending=null
+const duo=()=>championship&&local
+const isCPU=i=>simulating||(duo()&&activePair?activePair[i]!==[choice,rival][i]:i===1&&!local)
+const nextPair=()=>fixtures(league.length)[pending?1:0]
+const turnLabel=([a,b])=>a!==choice?'TURNO J2':b!==rival?'TURNO J1':'J1 VS J2'
+const nextLabel=([a,b])=>a!==choice?'J2 vs. '+names[a]:b!==rival?'J1 vs. '+names[b]:'J1 vs. J2'
 const sessionLeagues=new Map(),stageOrders=new Map()
 let leagueStage=0
 function stageId(){return championship?leagueStage:choice}
@@ -19,35 +26,63 @@ function selectStage(){
  }
  leagueStage=order[league.length]
 }
-const seasonKey=()=>'duelo.liga.1.'+choice+'.'+level
+const seasonKey=()=>duo()?'duelo.liga.2.'+[choice,rival,level].join('.'):'duelo.liga.1.'+choice+'.'+level
 const rounds=names.length-1
 // Circle schedule. The human stays in slot zero, the others rotate.
 function fixtures(day){
  const ids=names.map((_,i)=>(i+choice)%names.length)
  for(let n=0;n<day;n++)ids.splice(1,0,ids.pop())
- return ids.slice(0,ids.length/2).map((id,j)=>[id,ids[ids.length-1-j]])
+ const pairs=ids.slice(0,ids.length/2).map((id,j)=>[id,ids[ids.length-1-j]])
+ if(duo()&&pairs[0][1]!==rival){
+  const [second]=pairs.splice(pairs.findIndex(pair=>pair.includes(rival)),1)
+  if(second[0]===rival)second.reverse()
+  pairs.splice(1,0,second)
+ }
+ return pairs
 }
 function resumeLeague(){
- if(sessionLeagues.has(seasonKey()))return sessionLeagues.get(seasonKey())
+ pending=null
+ const key=seasonKey()
+ const valid=score=>Array.isArray(score)&&score.length===2&&score.every(h=>Number.isInteger(h)&&h>=0&&h<=100)
  try{
-  const saved=JSON.parse(localStorage.getItem(seasonKey()))
-  if(Array.isArray(saved)&&saved.length<rounds&&saved.every(day=>day.length===4&&day.every(pair=>pair.length===2&&pair.every(h=>Number.isInteger(h)&&h>=0&&h<=100))))return saved
+  const saved=sessionLeagues.get(key)??JSON.parse(localStorage.getItem(key))
+  const days=duo()?saved?.days:saved
+  if(Array.isArray(days)&&days.length<rounds&&days.every(day=>Array.isArray(day)&&day.length===4&&day.every(valid))){
+   if(duo()&&valid(saved.pending)&&fixtures(days.length)[0][1]!==rival)pending=saved.pending
+   return days
+  }
  }catch{}
  return []
 }
+function saveLeague(){
+ const key=seasonKey(),finished=league.length===rounds
+ const data=duo()?{days:league,pending}:league
+ if(finished){stageOrders.delete(key+'.stages');sessionLeagues.delete(key)}
+ else sessionLeagues.set(key,data)
+ try{
+  if(finished){localStorage.removeItem(key);localStorage.removeItem(key+'.stages')}
+  else localStorage.setItem(key,JSON.stringify(data))
+ }catch{}
+}
 function previewLeague(){
  league=resumeLeague();selectStage()
- rival=fixtures(league.length)[0][1]
- $('leagueInfo').textContent='Jornada '+(league.length+1)+' de 7   ·   vs. '+names[rival]+'   ·   Liga de 8'
- $('start').textContent=league.length?'SEGUIR LIGA':'EMPEZAR LIGA'
+ if(!duo())rival=fixtures(league.length)[0][1]
+ $('leagueInfo').textContent='Jornada '+(league.length+1)+' de 7   ·   '+(duo()?nextLabel(nextPair()):'vs. '+names[rival]+'   ·   Liga de 8')
+ $('start').textContent=league.length||pending?'SEGUIR LIGA':'EMPEZAR LIGA'
 }
 // Run the same combat and collision code offscreen, with a CPU on each side.
 function simulateDay(){
  const saved={choice,rival,players,clock,shots,fx,freeze,shake,flash,rest,think,decision}
- const scores=[players.map(p=>p.hp)]
+ const result=players.map(p=>p.hp)
+ const pairs=fixtures(league.length)
+ if(duo()&&!pending&&pairs[0][1]!==rival){
+  pending=result;saveLeague();return
+ }
+ const scores=pending?[pending,result]:[result]
+ pending=null
  simulating=true
  try{
-  for(const [a,b] of fixtures(league.length).slice(1)){
+  for(const [a,b] of pairs.slice(scores.length)){
    choice=a;rival=b;players=[person(0),person(1)];shots=[];fx=[];clock=60
    rest=[1.28,.82,.39][level];think=.18;decision={}
    leftAI={rest,think,decision:{}}
@@ -59,20 +94,14 @@ function simulateDay(){
   ;({choice,rival,players,clock,shots,fx,freeze,shake,flash,rest,think,decision}=saved)
  }
  league.push(scores)
- if(league.length===rounds)stageOrders.delete(seasonKey()+'.stages')
- sessionLeagues.set(seasonKey(),league.length===rounds?[]:league)
- try{
-  if(league.length===rounds){
-   localStorage.removeItem(seasonKey())
-   localStorage.removeItem(seasonKey()+'.stages')
-  }
-  else localStorage.setItem(seasonKey(),JSON.stringify(league))
- }catch{}
+ saveLeague()
 }
 const compareTable=(a,b)=>b.w-a.w||b.diff-a.diff||b.damage-a.damage
 function standings(){
  const rows=names.map((name,id)=>({name,id,w:0,l:0,d:0,diff:0,damage:0}))
- league.forEach((scores,day)=>fixtures(day).forEach((pair,j)=>{
+ const days=pending?[...league,[pending]]:league
+ days.forEach((scores,day)=>fixtures(day).forEach((pair,j)=>{
+  if(!scores[j])return
   pair.forEach((id,side)=>{
    const a=scores[j][side],b=scores[j][1-side],row=rows[id]
    row[a>b?'w':a<b?'l':'d']++
@@ -85,19 +114,19 @@ function board(visible){
  $('panel').classList.toggle('league',visible)
  $('board').hidden=!visible
  if(!visible)return
- const rows=standings(),day=league.length,final=day===rounds
+ const rows=standings(),day=league.length+(pending?1:0),final=league.length===rounds
  const leaders=rows.filter(row=>!compareTable(rows[0],row)).map(row=>row.name)
- $('tag').textContent='CAMPEONATO   /   JORNADA '+day+' DE 7   /   '+(win===0?'VICTORIA':win===1?'DERROTA':'EMPATE')
- $('banner').textContent=final?(leaders.length===1?'CAMPEÓN · ':'COMPARTEN EL TÍTULO · ')+leaders.join(' · '):'CLASIFICACIÓN'
+ $('tag').textContent='CAMPEONATO   /   JORNADA '+day+' DE 7   /   '+(win<0?'EMPATE':duo()?'GANA '+names[who(win)]:win===0?'VICTORIA':'DERROTA')
+ $('banner').textContent=final?(leaders.length===1?'CAMPEÓN · ':'COMPARTEN EL TÍTULO · ')+leaders.join(' · '):pending?'TURNO DE J2 · '+names[rival]:'CLASIFICACIÓN'
  let rank=1
  $('positions').innerHTML=rows.map((row,j)=>{
   if(j&&compareTable(rows[j-1],row))rank=j+1
-  return '<tr class="'+(row.id===choice?'mine':'')+'"><td>'+rank+'</td><th style="border-left:3px solid '+colors[row.id]+'">'+row.name+(row.id===choice?' · TÚ':'')+'</th><td>'+row.w+'</td><td>'+row.d+'</td><td>'+row.l+'</td><td>'+(row.diff>0?'+':'')+row.diff+'</td></tr>'
+  return '<tr class="'+(row.id===choice?'mine':duo()&&row.id===rival?'partner':'')+'"><td>'+rank+'</td><th style="border-left:3px solid '+colors[row.id]+'">'+row.name+(row.id===choice?(duo()?' · J1':' · TÚ'):duo()&&row.id===rival?' · J2':'')+'</th><td>'+row.w+'</td><td>'+row.d+'</td><td>'+row.l+'</td><td>'+(row.diff>0?'+':'')+row.diff+'</td></tr>'
  }).join('')
  $('scores').innerHTML=fixtures(day-1).map(([a,b],j)=>{
-  const [x,y]=league[day-1][j]
-  return '<div><span>'+names[a]+'</span><b>'+x+' – '+y+'</b><span>'+names[b]+'</span></div>'
+  const score=pending?(j===0?pending:null):league[day-1][j]
+  return '<div><span>'+names[a]+'</span><b>'+(score?score.join(' – '):j===1?'SIGUE':'—')+'</b><span>'+names[b]+'</span></div>'
  }).join('')
- $('start').textContent=final?'NUEVA LIGA':'LUCHAR VS. '+names[fixtures(day)[0][1]]
+ $('start').textContent=final?'NUEVA LIGA':duo()?'JUGAR · '+nextLabel(nextPair()):'LUCHAR VS. '+names[fixtures(day)[0][1]]
  if(final)for(const [n,f] of [392,494,587,784].entries())tone(f,f,.6,.18,'triangle',n*.14)
 }

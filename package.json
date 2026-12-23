@@ -1,10 +1,10 @@
 {
   "name": "duelo-al-ocaso",
-  "version": "5.4.0",
+  "version": "5.5.0",
   "private": true,
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node tests/qa.cjs && node tests/check.cjs && node tests/mobile.cjs && node tests/powers.cjs && node tests/local.cjs && node tests/settings.cjs && node tests/league.cjs && node tests/charge.cjs && node tests/duo.cjs"
+    "test": "node tests/qa.cjs && node tests/check.cjs && node tests/mobile.cjs && node tests/powers.cjs && node tests/local.cjs && node tests/settings.cjs && node tests/league.cjs && node tests/charge.cjs && node tests/duo.cjs && node tests/standings.cjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

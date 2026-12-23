@@ -21,6 +21,8 @@ En **Campeonato 2J**, elige a J1 en la cuadrícula y pulsa **Jugador 2** hasta e
 
 Los controles táctiles pasan al jugador que tenga el turno. Para el enfrentamiento directo podéis utilizar un teclado compartido, dos mandos o la pantalla táctil de J1 y un mando para J2.
 
+En la clasificación, las fichas de J1 (dorado) y J2 (turquesa) permanecen arriba y coinciden con sus filas. Quien todavía no ha jugado aparece sin puesto. El panel de la jornada indica a quién le toca luchar y cuándo se enfrentan J1 y J2. Tras ese duelo muestra el resultado.
+
 Después de cada jornada verás los cuatro resultados con la vida restante y la clasificación por victorias (V), empates (E), derrotas (D) y diferencia de vida. Gana quien acumule más victorias. En caso de empate se compara la suma de vida propia menos la del rival en cada combate y luego el daño total causado. Si todo coincide, se comparte el título.
 
 Para continuar elige el mismo modo, personajes en el mismo orden y dificultad en el mismo navegador. Se guarda cada combate terminado hasta completar la liga, incluso entre los turnos de J1 y J2. Si el navegador bloquea el almacenamiento local, el progreso solo dura mientras mantengas la página abierta.

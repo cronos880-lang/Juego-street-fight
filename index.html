@@ -95,7 +95,7 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 @media(max-width:500px){#bindings{gap:4px 8px}.binding{font-size:12px;gap:3px}#controls button{padding:7px 5px}}
 @media(max-width:1110px){#keyhelp{display:none}}
 #mode{grid-template-columns:1fr 1fr}
-#board tbody tr.partner{background:#68e0ee;color:#11152b}
+
 #panel.league #start{font-size:1.35cqw}
 #panel:not(.compact) #leagueInfo{padding:.1cqw 0 .75cqw}
 @media(orientation:portrait) and (max-width:1010px){
@@ -105,34 +105,60 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 }
 #mode button{font-size:1.16cqw}
 #leagueInfo{color:#ffd574;font-size:1.12cqw;padding:.6cqw 0 1.1cqw}
-#panel.league{background:#060618b8}
-.league #tag{font-size:1.1cqw;letter-spacing:.18em}
-.league h1{transform:none;font-size:3.3cqw;line-height:1;color:#ffcf56;letter-spacing:-.04em;margin:0 0 1.6cqw}
-#board{display:grid;grid-template-columns:1.5fr 1fr;width:72cqw;gap:1cqw;font-size:1.32cqw}
-#board table,#board aside{background:#0b0b23ef;border-radius:.65cqw;overflow:hidden;border-collapse:collapse}
-#board td,#board th{padding:.68cqw .65cqw}
+#panel.league{background:linear-gradient(100deg,#060618e8,#100e27c9,#060618ef);--gold:#ffd364;--aqua:#66ebed}
+.league #tag{font-size:1.08cqw;letter-spacing:.18em;margin:0 0 .55cqw;color:#e3defc}
+.league h1{transform:none;font-size:3cqw;line-height:1;color:white;letter-spacing:-.03em;margin:0 0 1.15cqw;max-width:95cqw}
+#board{display:grid;grid-template-columns:1.72fr 1fr;width:85cqw;gap:1cqw;font-size:1.32cqw;font-variant-numeric:tabular-nums}
+#contenders{display:flex;gap:1cqw;grid-column:1/-1}
+#board [data-player="1"]{--accent:var(--gold);--tint:#423321}
+#board [data-player="2"]{--accent:var(--aqua);--tint:#0e3747}
+#contenders article{display:flex;align-items:center;text-align:left;flex:1;background:linear-gradient(110deg,var(--tint) 25%,#15142f 90%);border-left:.45cqw solid var(--accent);border-radius:.5cqw;overflow:hidden}
+#contenders canvas{width:7.7cqw;height:6.6cqw;margin:0 1.2cqw 0 .5cqw}
+#contenders b,#contenders strong{font-style:italic;font-size:1.85cqw;color:var(--accent)}
+#contenders small{display:block;font-size:1.18cqw;margin-top:.25cqw}
+#contenders strong{font-size:3cqw;margin:0 1.6cqw 0 auto}
+#board table,#board aside{background:#101026f5;border-radius:.55cqw;overflow:hidden;border-collapse:collapse}
+#board th,#board td{padding:.51cqw .38cqw;white-space:nowrap}
+#board thead,#board aside>strong{background:#282742;color:#e0e0f9;font-size:1.12cqw}
 #board th:nth-child(2){text-align:left}
-#board thead,#board strong{background:#29254a;color:#c5c0ea}
-#board tbody tr:nth-child(even){background:#ffffff09}
-#board tbody tr.mine{background:#ffcf56;color:#14132d}
-#board strong{display:block;letter-spacing:.13em;padding:.68cqw}
-#scores div{display:grid;grid-template-columns:1fr 1fr 1fr;margin:1.3cqw 0;font-size:1.18cqw}
-#scores b{color:#ffcf56}
-#board small{display:block;font-weight:400;line-height:1.45;color:#d9d5fb;margin:1.4cqw 2cqw}
-.league #options{display:flex;width:62cqw;justify-content:center;align-items:center;gap:2cqw;margin-top:1.5cqw;background:none}
-.league #menu{margin:0;padding:1.15cqw 0}
+#board tbody tr:nth-child(even){background:#ffffff08}
+#board tbody tr:not([data-player="0"]){background:var(--tint);color:var(--accent);box-shadow:inset .32cqw 0 var(--accent)}
+#board tbody b{display:inline-block;background:var(--accent);color:#101026;border-radius:.25em;padding:.1em .32em;margin-left:.55em;font-size:.86em}
+#board td:nth-child(3){font-weight:900;font-size:1.48cqw}
+#board aside{display:flex;flex-direction:column;justify-content:space-between}
+#board aside>strong{display:block;padding:.68cqw;letter-spacing:.04em}
+#scores div{display:grid;grid-template-columns:1fr 1fr 1fr;padding:.64cqw .35cqw;font-size:1.18cqw;color:#c5c6e0}
+#scores .won{color:var(--gold)}
+#scores b{color:white}
+#duelDay{font-size:1.13cqw;padding:.45cqw;color:#a6eaf5}
+#nextMatch{display:grid;gap:.45cqw;background:#262442;padding:1.15cqw}
+#nextMatch small{color:var(--gold);letter-spacing:.11em;font-size:1.07cqw}
+#nextMatch b{font-style:italic;font-size:1.62cqw}
+#rules{grid-column:1/-1;color:#e0deee;font-size:1.08cqw;font-weight:400}
+.league #options{display:flex;width:72cqw;justify-content:center;align-items:center;gap:2cqw;margin-top:1.3cqw;padding:0;clip-path:none;background:none;overflow:visible}
+.league #menu{margin:0;padding:1.13cqw 0}
 @media(orientation:portrait) and (max-width:1010px){
  #leagueInfo{font-size:3.1cqw}
  #panel:not(.compact) #options #mode button{font-size:3.1cqw}
- #arena:has(#panel.league){height:min(164vw,100dvh - 54px);overflow:auto}
- #arena:has(#panel.league) canvas{height:auto}
- #panel.league{min-height:145cqw;touch-action:pan-y}
- .league #tag{font-size:2.6cqw}
- .league h1{font-size:6cqw}
- #board{width:93cqw;grid-template-columns:1fr;font-size:3.6cqw}
- #board td,#board th,#board strong{padding:1.5cqw .7cqw}
- #scores div{font-size:3.5cqw}
- #panel.league #options{width:96cqw}
+ #arena:has(#panel.league){height:min(176vw,100dvh - 54px);overflow:auto;touch-action:pan-y}
+ #arena:has(#panel.league)>canvas{height:auto}
+ #panel.league{min-height:100%;height:max-content;touch-action:pan-y;padding:3cqw 0}
+ .league #tag{font-size:2.7cqw;margin-bottom:1.5cqw}
+ .league h1{font-size:5.8cqw;margin-bottom:2cqw}
+ #board{width:96cqw;grid-template-columns:1fr;font-size:3.35cqw;gap:2cqw}
+ #contenders canvas{width:12cqw;height:12cqw;margin:0 .6cqw 0 0}
+ #contenders article{border-width:.8cqw;padding:1.3cqw 0}
+ #contenders b{font-size:3.2cqw}
+ #contenders small{font-size:2.55cqw;max-width:21cqw}
+ #contenders strong{font-size:4.7cqw;margin-right:.8cqw}
+ #board th,#board td{padding:1.28cqw .4cqw}
+ #board td:nth-child(3){font-size:3.6cqw}
+ #board thead{font-size:2.65cqw}
+ #board aside>strong,#duelDay,#nextMatch small{font-size:2.8cqw;padding:1cqw}
+ #scores div{font-size:3.2cqw;padding:1cqw 0}
+ #nextMatch b{font-size:4cqw}
+ #rules{font-size:2.8cqw}
+ #panel.league #options{width:96cqw;margin-top:3cqw}
  #panel.league #options button{padding:2.5cqw 0;font-size:3.3cqw}
 }
 #touch button[data-key=skill].down{color:#241333}
@@ -144,8 +170,10 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 <body><main id="box"><div id="arena"><canvas width="1600" height="900" aria-label="Duelo al ocaso"></canvas>
 <section id="panel"><div id="tag">ARCADE &nbsp; / &nbsp; 1 JUGADOR</div><h1 id="banner">DUELO<span>AL OCASO</span></h1>
 <div id="board" hidden>
-<table><thead><tr><th>#</th><th>Luchador</th><th>V</th><th>E</th><th>D</th><th>± Vida</th></tr></thead><tbody id="positions"></tbody></table>
-<aside><strong>VIDA FINAL</strong><div id="scores"></div><small>Gana quien sume más victorias. En caso de empate cuentan la diferencia de vida y después el daño causado.</small></aside>
+<div id="contenders" aria-label="Jugadores del campeonato"></div>
+<table aria-label="Clasificación general"><thead><tr><th>Puesto</th><th>Luchador</th><th>Victorias</th><th>Empates</th><th>Derrotas</th><th>Dif. vida</th></tr></thead><tbody id="positions"></tbody></table>
+<aside><strong>Jornada · Vida restante</strong><div id="scores"></div><div id="duelDay" hidden></div><div id="nextMatch"></div></aside>
+<div id="rules">Gana quien sume más victorias. Desempate por diferencia de vida y después por daño causado.</div>
 </div><div id="options"><div id="setup">
 <div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">Campeonato 1J</button><button aria-pressed="false">Campeonato 2J</button><button aria-pressed="false">Duelo 2J</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button></fieldset><div id="leagueInfo" hidden></div><button id="rival">Rival · Roko</button>
 <div id="second" hidden></div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
@@ -546,7 +574,7 @@ function specialFX(p,k){
 }
 const $=s=>document.getElementById(s),keys=new Set(),pointers=new Map(),rand=Math.random
 let rival=3,choice=0,level=1,scene='menu',time=0,clock=60,age=0,freeze=0,shake=0,flash=0,win=-1,players=[],shots=[],fx=[],rest=0,think=0,decision={},local=false,previous='',audio,master,enabled=true,beat=0,nextBeat=0
-const dir=i=>i?-1:1,who=i=>activePair&&!simulating?activePair[i]:i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
+const dir=i=>i?-1:1,who=i=>simulating?simPair[i]:activePair?activePair[i]:i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
 function tone(a,b,d,v,type='sine',delay=0,bus=master){
  if(simulating||!audio||!enabled)return
  let o=audio.createOscillator(),m=audio.createGain(),t=audio.currentTime+delay
@@ -992,7 +1020,7 @@ async function boot(data){
  ;[bg,...sheets]=arr;sheets[5]=prepareAtlas(sheets[5]);syncRival();initialize();show('menu');$('start').disabled=false
  requestAnimationFrame(animate)
 }
-let championship=false,simulating=false,league=[],leftAI
+let championship=false,simulating=false,simPair=null,league=[],leftAI
 // In two-player leagues J1 stays on the left and J2 on the right, even against CPU.
 let activePair=null,pending=null
 const duo=()=>championship&&local
@@ -1066,7 +1094,7 @@ function previewLeague(){
 }
 // Run the same combat and collision code offscreen, with a CPU on each side.
 function simulateDay(){
- const saved={choice,rival,players,clock,shots,fx,freeze,shake,flash,rest,think,decision}
+ const saved={players,clock,shots,fx,freeze,shake,flash,rest,think,decision}
  const result=players.map(p=>p.hp)
  const pairs=fixtures(league.length)
  if(duo()&&!pending&&pairs[0][1]!==rival){
@@ -1077,15 +1105,15 @@ function simulateDay(){
  simulating=true
  try{
   for(const [a,b] of pairs.slice(scores.length)){
-   choice=a;rival=b;players=[person(0),person(1)];shots=[];fx=[];clock=60
+   simPair=[a,b];players=[person(0),person(1)];shots=[];fx=[];clock=60
    rest=[1.28,.82,.39][level];think=.18;decision={}
    leftAI={rest,think,decision:{}}
    while(clock>0&&players.every(p=>p.hp))combat(1/120)
    scores.push(players.map(p=>p.hp))
   }
  }finally{
-  simulating=false
-  ;({choice,rival,players,clock,shots,fx,freeze,shake,flash,rest,think,decision}=saved)
+  simulating=false;simPair=null
+  ;({players,clock,shots,fx,freeze,shake,flash,rest,think,decision}=saved)
  }
  league.push(scores)
  saveLeague()
@@ -1102,26 +1130,67 @@ function standings(){
    row.diff+=a-b;row.damage+=100-b
   })
  }))
- return rows.sort(compareTable)
+ // A fighter with no matches yet has no provisional rank.
+ for(const row of rows)row.played=row.w+row.d+row.l
+ rows.sort((a,b)=>Number(!a.played)-Number(!b.played)||compareTable(a,b))
+ rows.forEach((row,j)=>{
+  row.rank=!row.played?null:j&&!compareTable(rows[j-1],row)?rows[j-1].rank:j+1
+  row.player=row.id===choice?1:duo()&&row.id===rival?2:0
+ })
+ return rows
+}
+function portrait(id,slot){
+ const face=document.createElement('canvas')
+ face.width=210;face.height=180;face.setAttribute('aria-hidden','true')
+ const ctx=face.getContext('2d')
+ if((id===1)!==(slot===2)){ctx.translate(face.width,0);ctx.scale(-1,1)}
+ const sheet=id<2?id:id===2?5:id===3?7:id+5
+ const [x,y,w]=id<4?[0,0,384]:frames[id-4][0]
+ const size=id<4?195:168
+ const center=id<4?[184,173,183,181][id]:x+w/2
+ ctx.drawImage(sheets[sheet],center-size/2,y,size,size*6/7,0,0,210,180)
+ return face
+}
+const rankText=row=>row.rank?row.rank+".º":"—"
+function playerCard(row){
+ const card=document.createElement('article')
+ card.dataset.player=row.player
+ const record=row.played?row.w+(row.w===1?' victoria':' victorias')+' en '+row.played+(row.played===1?' combate':' combates'):'Sin combates aún'
+ card.innerHTML='<div><b>J'+row.player+' · '+row.name+'</b><small>'+record+'</small></div><strong>'+rankText(row)+'</strong>'
+ card.prepend(portrait(row.id,row.player))
+ return card
 }
 function board(visible){
  $('panel').classList.toggle('league',visible)
  $('board').hidden=!visible
  if(!visible)return
+ $('arena').scrollTop=0
  const rows=standings(),day=league.length+(pending?1:0),final=league.length===rounds
- const leaders=rows.filter(row=>!compareTable(rows[0],row)).map(row=>row.name)
- $('tag').textContent='CAMPEONATO   /   JORNADA '+day+' DE 7   /   '+(win<0?'EMPATE':duo()?'GANA '+names[who(win)]:win===0?'VICTORIA':'DERROTA')
- $('banner').textContent=final?(leaders.length===1?'CAMPEÓN · ':'COMPARTEN EL TÍTULO · ')+leaders.join(' · '):pending?'TURNO DE J2 · '+names[rival]:'CLASIFICACIÓN'
- let rank=1
- $('positions').innerHTML=rows.map((row,j)=>{
-  if(j&&compareTable(rows[j-1],row))rank=j+1
-  return '<tr class="'+(row.id===choice?'mine':duo()&&row.id===rival?'partner':'')+'"><td>'+rank+'</td><th style="border-left:3px solid '+colors[row.id]+'">'+row.name+(row.id===choice?(duo()?' · J1':' · TÚ'):duo()&&row.id===rival?' · J2':'')+'</th><td>'+row.w+'</td><td>'+row.d+'</td><td>'+row.l+'</td><td>'+(row.diff>0?'+':'')+row.diff+'</td></tr>'
+ const leaders=rows.filter(row=>row.rank===1).map(row=>row.name)
+ const humans=rows.filter(row=>row.player).sort((a,b)=>a.player-b.player)
+ $('contenders').replaceChildren(...humans.map(playerCard))
+ $('tag').textContent='JORNADA '+day+' DE '+rounds+'   /   '+(win<0?'EMPATE':'GANA '+names[who(win)])
+ $('duelDay').hidden=!duo()
+ if(duo()){
+  const index=names.slice(1).findIndex((_,j)=>fixtures(j)[0][1]===rival)
+  const score=league[index]?.[0]
+  const detail=score?(score[0]===score[1]?'Empate':score[0]>score[1]?'Ganó J1':'Ganó J2'):'Jornada '+(index+1)
+  $('duelDay').textContent='J1 vs. J2  ·  '+detail
+ }
+ $('banner').textContent=final?(leaders.length===1?'CAMPEÓN · ':'TÍTULO COMPARTIDO · ')+leaders.join(' · '):'CLASIFICACIÓN'
+ $('positions').innerHTML=rows.map(row=>{
+  const badge=row.player?'<b>J'+row.player+'</b>':''
+  return '<tr data-player="'+row.player+'"><td>'+rankText(row)+'</td><th scope="row">'+row.name+badge+'</th><td>'+row.w+'</td><td>'+row.d+'</td><td>'+row.l+'</td><td>'+(row.diff>0?'+':'')+row.diff+'</td></tr>'
  }).join('')
  $('scores').innerHTML=fixtures(day-1).map(([a,b],j)=>{
   const score=pending?(j===0?pending:null):league[day-1][j]
-  return '<div><span>'+names[a]+'</span><b>'+(score?score.join(' – '):j===1?'SIGUE':'—')+'</b><span>'+names[b]+'</span></div>'
+  const side=(id,i)=>'<span class="'+(score&&score[i]>score[1-i]?'won':'')+'">'+names[id]+'</span>'
+  return '<div>'+side(a,0)+'<b>'+(score?score.join(' – '):j===1?'Ahora':'Pendiente')+'</b>'+side(b,1)+'</div>'
  }).join('')
- $('start').textContent=final?'NUEVA LIGA':duo()?'JUGAR · '+nextLabel(nextPair()):'LUCHAR VS. '+names[fixtures(day)[0][1]]
+ const upcoming=final?null:nextPair()
+ const turn=final?'LIGA COMPLETADA':duo()?turnLabel(upcoming):'PRÓXIMO COMBATE'
+ $('nextMatch').innerHTML='<small>'+turn+'</small><b>'+(final?'7 de 7 jornadas':upcoming.map(id=>names[id]).join(' vs. '))+'</b>'
+ $('start').textContent=final?'NUEVA LIGA':duo()?'JUGAR · '+nextLabel(upcoming):'LUCHAR VS. '+names[upcoming[1]]
  if(final)for(const [n,f] of [392,494,587,784].entries())tone(f,f,.6,.18,'triangle',n*.14)
 }
 // The strike window also controls the pose change and the timing of the trail.

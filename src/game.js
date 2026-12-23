@@ -58,7 +58,7 @@ function specialFX(p,k){
 }
 const $=s=>document.getElementById(s),keys=new Set(),pointers=new Map(),rand=Math.random
 let rival=3,choice=0,level=1,scene='menu',time=0,clock=60,age=0,freeze=0,shake=0,flash=0,win=-1,players=[],shots=[],fx=[],rest=0,think=0,decision={},local=false,previous='',audio,master,enabled=true,beat=0,nextBeat=0
-const dir=i=>i?-1:1,who=i=>activePair&&!simulating?activePair[i]:i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
+const dir=i=>i?-1:1,who=i=>simulating?simPair[i]:activePair?activePair[i]:i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
 function tone(a,b,d,v,type='sine',delay=0,bus=master){
  if(simulating||!audio||!enabled)return
  let o=audio.createOscillator(),m=audio.createGain(),t=audio.currentTime+delay

@@ -1,4 +1,4 @@
-let championship=false,simulating=false,league=[],leftAI
+let championship=false,simulating=false,simPair=null,league=[],leftAI
 // In two-player leagues J1 stays on the left and J2 on the right, even against CPU.
 let activePair=null,pending=null
 const duo=()=>championship&&local
@@ -72,7 +72,7 @@ function previewLeague(){
 }
 // Run the same combat and collision code offscreen, with a CPU on each side.
 function simulateDay(){
- const saved={choice,rival,players,clock,shots,fx,freeze,shake,flash,rest,think,decision}
+ const saved={players,clock,shots,fx,freeze,shake,flash,rest,think,decision}
  const result=players.map(p=>p.hp)
  const pairs=fixtures(league.length)
  if(duo()&&!pending&&pairs[0][1]!==rival){
@@ -83,15 +83,15 @@ function simulateDay(){
  simulating=true
  try{
   for(const [a,b] of pairs.slice(scores.length)){
-   choice=a;rival=b;players=[person(0),person(1)];shots=[];fx=[];clock=60
+   simPair=[a,b];players=[person(0),person(1)];shots=[];fx=[];clock=60
    rest=[1.28,.82,.39][level];think=.18;decision={}
    leftAI={rest,think,decision:{}}
    while(clock>0&&players.every(p=>p.hp))combat(1/120)
    scores.push(players.map(p=>p.hp))
   }
  }finally{
-  simulating=false
-  ;({choice,rival,players,clock,shots,fx,freeze,shake,flash,rest,think,decision}=saved)
+  simulating=false;simPair=null
+  ;({players,clock,shots,fx,freeze,shake,flash,rest,think,decision}=saved)
  }
  league.push(scores)
  saveLeague()
@@ -108,25 +108,66 @@ function standings(){
    row.diff+=a-b;row.damage+=100-b
   })
  }))
- return rows.sort(compareTable)
+ // A fighter with no matches yet has no provisional rank.
+ for(const row of rows)row.played=row.w+row.d+row.l
+ rows.sort((a,b)=>Number(!a.played)-Number(!b.played)||compareTable(a,b))
+ rows.forEach((row,j)=>{
+  row.rank=!row.played?null:j&&!compareTable(rows[j-1],row)?rows[j-1].rank:j+1
+  row.player=row.id===choice?1:duo()&&row.id===rival?2:0
+ })
+ return rows
+}
+function portrait(id,slot){
+ const face=document.createElement('canvas')
+ face.width=210;face.height=180;face.setAttribute('aria-hidden','true')
+ const ctx=face.getContext('2d')
+ if((id===1)!==(slot===2)){ctx.translate(face.width,0);ctx.scale(-1,1)}
+ const sheet=id<2?id:id===2?5:id===3?7:id+5
+ const [x,y,w]=id<4?[0,0,384]:frames[id-4][0]
+ const size=id<4?195:168
+ const center=id<4?[184,173,183,181][id]:x+w/2
+ ctx.drawImage(sheets[sheet],center-size/2,y,size,size*6/7,0,0,210,180)
+ return face
+}
+const rankText=row=>row.rank?row.rank+".º":"—"
+function playerCard(row){
+ const card=document.createElement('article')
+ card.dataset.player=row.player
+ const record=row.played?row.w+(row.w===1?' victoria':' victorias')+' en '+row.played+(row.played===1?' combate':' combates'):'Sin combates aún'
+ card.innerHTML='<div><b>J'+row.player+' · '+row.name+'</b><small>'+record+'</small></div><strong>'+rankText(row)+'</strong>'
+ card.prepend(portrait(row.id,row.player))
+ return card
 }
 function board(visible){
  $('panel').classList.toggle('league',visible)
  $('board').hidden=!visible
  if(!visible)return
+ $('arena').scrollTop=0
  const rows=standings(),day=league.length+(pending?1:0),final=league.length===rounds
- const leaders=rows.filter(row=>!compareTable(rows[0],row)).map(row=>row.name)
- $('tag').textContent='CAMPEONATO   /   JORNADA '+day+' DE 7   /   '+(win<0?'EMPATE':duo()?'GANA '+names[who(win)]:win===0?'VICTORIA':'DERROTA')
- $('banner').textContent=final?(leaders.length===1?'CAMPEÓN · ':'COMPARTEN EL TÍTULO · ')+leaders.join(' · '):pending?'TURNO DE J2 · '+names[rival]:'CLASIFICACIÓN'
- let rank=1
- $('positions').innerHTML=rows.map((row,j)=>{
-  if(j&&compareTable(rows[j-1],row))rank=j+1
-  return '<tr class="'+(row.id===choice?'mine':duo()&&row.id===rival?'partner':'')+'"><td>'+rank+'</td><th style="border-left:3px solid '+colors[row.id]+'">'+row.name+(row.id===choice?(duo()?' · J1':' · TÚ'):duo()&&row.id===rival?' · J2':'')+'</th><td>'+row.w+'</td><td>'+row.d+'</td><td>'+row.l+'</td><td>'+(row.diff>0?'+':'')+row.diff+'</td></tr>'
+ const leaders=rows.filter(row=>row.rank===1).map(row=>row.name)
+ const humans=rows.filter(row=>row.player).sort((a,b)=>a.player-b.player)
+ $('contenders').replaceChildren(...humans.map(playerCard))
+ $('tag').textContent='JORNADA '+day+' DE '+rounds+'   /   '+(win<0?'EMPATE':'GANA '+names[who(win)])
+ $('duelDay').hidden=!duo()
+ if(duo()){
+  const index=names.slice(1).findIndex((_,j)=>fixtures(j)[0][1]===rival)
+  const score=league[index]?.[0]
+  const detail=score?(score[0]===score[1]?'Empate':score[0]>score[1]?'Ganó J1':'Ganó J2'):'Jornada '+(index+1)
+  $('duelDay').textContent='J1 vs. J2  ·  '+detail
+ }
+ $('banner').textContent=final?(leaders.length===1?'CAMPEÓN · ':'TÍTULO COMPARTIDO · ')+leaders.join(' · '):'CLASIFICACIÓN'
+ $('positions').innerHTML=rows.map(row=>{
+  const badge=row.player?'<b>J'+row.player+'</b>':''
+  return '<tr data-player="'+row.player+'"><td>'+rankText(row)+'</td><th scope="row">'+row.name+badge+'</th><td>'+row.w+'</td><td>'+row.d+'</td><td>'+row.l+'</td><td>'+(row.diff>0?'+':'')+row.diff+'</td></tr>'
  }).join('')
  $('scores').innerHTML=fixtures(day-1).map(([a,b],j)=>{
   const score=pending?(j===0?pending:null):league[day-1][j]
-  return '<div><span>'+names[a]+'</span><b>'+(score?score.join(' – '):j===1?'SIGUE':'—')+'</b><span>'+names[b]+'</span></div>'
+  const side=(id,i)=>'<span class="'+(score&&score[i]>score[1-i]?'won':'')+'">'+names[id]+'</span>'
+  return '<div>'+side(a,0)+'<b>'+(score?score.join(' – '):j===1?'Ahora':'Pendiente')+'</b>'+side(b,1)+'</div>'
  }).join('')
- $('start').textContent=final?'NUEVA LIGA':duo()?'JUGAR · '+nextLabel(nextPair()):'LUCHAR VS. '+names[fixtures(day)[0][1]]
+ const upcoming=final?null:nextPair()
+ const turn=final?'LIGA COMPLETADA':duo()?turnLabel(upcoming):'PRÓXIMO COMBATE'
+ $('nextMatch').innerHTML='<small>'+turn+'</small><b>'+(final?'7 de 7 jornadas':upcoming.map(id=>names[id]).join(' vs. '))+'</b>'
+ $('start').textContent=final?'NUEVA LIGA':duo()?'JUGAR · '+nextLabel(upcoming):'LUCHAR VS. '+names[upcoming[1]]
  if(final)for(const [n,f] of [392,494,587,784].entries())tone(f,f,.6,.18,'triangle',n*.14)
 }

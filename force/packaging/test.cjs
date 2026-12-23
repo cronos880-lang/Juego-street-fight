@@ -78,11 +78,38 @@ server.listen(0,'127.0.0.1',async()=>{
    },j)
    if(!j)await p.screenshot({path:'build/formation'+width+'.jpg',scale:'css',quality:94})
   }
+  const balance=await p.evaluate(()=>{
+   const rows=[]
+   for(let l=0;l<3;l++){
+    difficulty(l)
+    const counts=[],hp={}
+    let land=0,ships=0,heavy=0
+    for(stage=0;stage<10;stage++){
+     deploy()
+     counts.push(events.length)
+     heavy+=events.filter(e=>e.heavy).length
+     for(const u of surface){
+      if(u.ship)ships++;else land++
+      hp[u.kind]=u.max
+     }
+    }
+    rows.push({counts,hp,land,ships,heavy})
+   }
+   difficulty(1)
+   return rows
+  })
+  for(const [l,row] of balance.entries()){
+   assert.deepEqual(row.counts,[58,69,77,103,116,99,103,124,116,117])
+   assert.equal(row.land,49)
+   assert.equal(row.ships,20)
+   assert.deepEqual(row.hp,{battery:[7,9,9][l],ship:[22,28,32][l],depot:[8,10,10][l],convoy:[4,5,4][l]})
+  }
+  assert(balance[2].heavy<balance[1].heavy)
   const combat=await p.evaluate(()=>{
    stage=0;deploy()
    const stockStart=bombs
    step(730)
-   if(surface[0].max!==8||surface[1].max!==28)throw Error('Armour')
+   if(surface[0].max!==9||surface[1].max!==28)throw Error('Armour')
    if(!surface[0].dead||!surface[1].dead||bombs<stockStart)throw Error('Opening salvo '+[surface[0].hp,surface[1].hp,bombs,stockStart,t,state])
    deploy()
    events.forEach(spawn)

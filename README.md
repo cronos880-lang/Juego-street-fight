@@ -4,7 +4,20 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 7.0
+## Versión 7.1
+
+La campaña pasa de 1.034 a 982 aviones en las oleadas programadas. En Difícil se retira un bombardero por misión dentro de ese recorte. Río Esmeralda y Base Halcón reciben una torreta nueva cada una. En total hay 49 objetivos terrestres y 20 barcos, sin contar jefes.
+
+En Fácil y Normal, las torretas, los hangares y los convoyes resisten un impacto más que en la versión 7.0. En Difícil se conserva el blindaje anterior.
+
+| Objetivo | Fácil | Normal | Difícil |
+| --- | ---: | ---: | ---: |
+| Torreta | 7 | 9 | 9 |
+| Hangar | 8 | 10 | 10 |
+| Convoy | 4 | 5 | 4 |
+| Barco | 22 | 28 | 32 |
+
+## Combate
 
 Cada misión de Campaña y Libre empieza con una formación de seis aviones distintos. Para ver los seis juntos, mantén tu avión en el centro durante los primeros tres segundos tras el despegue. Los bombarderos más grandes disparan cinco proyectiles en abanico.
 
@@ -12,7 +25,7 @@ Cada misión de Campaña y Libre empieza con una formación de seis aviones dist
 
 Cada escenario tiene un tema instrumental independiente de unos 29 segundos en bucle. Hay nuevas muestras de disparos, impactos, explosiones y motor. La música y los efectos funcionan sin conexión.
 
-En Normal las torretas aguantan ocho impactos y los barcos veintiocho. Las bombas siguen destruyendo estos objetivos de un solo golpe.
+Las bombas siguen destruyendo estos objetivos de un solo golpe.
 
 Las trazadoras azules atacan automáticamente un blanco de superficie por delante del avión, aunque se cruce un enemigo aéreo. El nombre y la barra de resistencia del blanco cambian a azul. Puedes sumar el daño del disparo amarillo colocándote en línea con él. Los impactos que destruyen un blanco indican el arma utilizada y los puntos obtenidos.
 

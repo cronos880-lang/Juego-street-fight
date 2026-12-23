@@ -19,11 +19,11 @@ const terrain=[
 const targetsByStage=[
  [['battery',89,731],['ship',300,657],['battery',488,555],['ship',245,412],['battery',101,263],['depot',457,153]],
  [['depot',81,706],['ship',318,655],['battery',522,550],['ship',350,433],['depot',103,321],['battery',539,228],['ship',343,132]],
- [['battery',123,738],['convoy',0,640],['depot',174,465],['convoy',0,372],['battery',471,260],['depot',129,160]],
+ [['battery',123,738],['convoy',0,640],['battery',120,553],['depot',174,465],['convoy',0,372],['battery',471,260],['depot',129,160]],
  [['ship',390,748],['ship',205,652],['ship',498,522],['ship',277,415],['ship',96,293],['ship',444,178]],
  [['depot',413,742],['ship',100,681],['battery',254,572],['ship',94,443],['depot',470,361],['battery',283,247],['ship',71,154]],
  [['battery',109,752],['ship',516,649],['depot',152,513],['ship',541,432],['battery',174,342],['depot',435,276],['battery',425,153]],
- [['depot',148,765],['battery',436,645],['depot',108,524],['depot',470,427],['battery',106,321],['depot',439,218],['battery',133,117]],
+ [['depot',148,765],['battery',436,645],['depot',108,524],['depot',470,427],['battery',139,409],['battery',106,321],['depot',439,218],['battery',133,117]],
  [['depot',182,754],['battery',465,666],['convoy',0,561],['depot',215,364],['battery',476,270],['depot',458,123]],
  [['battery',93,688],['ship',318,657],['depot',489,529],['battery',497,404],['ship',284,321],['battery',96,221],['depot',453,133]],
  [['battery',494,833],['ship',254,676],['battery',533,642],['ship',413,504],['battery',69,385],['battery',434,284],['battery',87,220],['depot',487,131]]
@@ -44,7 +44,8 @@ function placeTargets(){
  payload=null
  surface=targetsByStage[stage].map(([kind,x,h],j)=>{
   const fraction=h/1000,start=fraction*mapHeight-(mapHeight-H)
-  const hp=Math.round(({battery:8,ship:29,depot:9,convoy:4})[kind]*rules().armor)
+  const baseHP={battery:8,ship:29,depot:9,convoy:4}[kind]
+  const hp=Math.round(baseHP*rules().armor)+(level<2&&kind!=='ship'?1:0)
   return {kind,hp,max:hp,x,origin:x,fraction,start,y:start,fire:1.55+j%2*.34,dead:false,ship:kind==='ship',dir:0,offset:0}
  })
 }

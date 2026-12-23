@@ -138,6 +138,31 @@ function pause(){
 function resume(){
  audio();state='play';music();$('panel').hidden=true;$('hud').hidden=!!deck;last=performance.now();acc=0
 }
+// Drop one aircraft per selected wave, keeping formation coordinates and timing.
+function trimWaves(){
+ // Per-mission rounding removes 51. The last wave budget absorbs the
+ // remaining aircraft to reach round(1034 * .05) across the campaign.
+ const quota=Math.round(events.length*.05)+(stage===lastStage?1:0)
+ const waves=new Map()
+ for(const e of events){
+  if(e.pattern===9)continue
+  if(!waves.has(e.wave))waves.set(e.wave,[])
+  waves.get(e.wave).push(e)
+ }
+ const groups=[...waves.values()].sort((a,b)=>b.length-a.length)
+ const removed=new Set()
+ // On hard, spend one slot on a bomber. Preserve the lead aircraft.
+ if(level===2){
+  const bomber=groups.flatMap(group=>group.slice(1)).find(e=>e.heavy)
+  if(bomber)removed.add(bomber)
+ }
+ for(const group of groups){
+  if(removed.size===quota)break
+  if(group.some(e=>removed.has(e)))continue
+  removed.add(group[group.length-1])
+ }
+ events=events.filter(e=>!removed.has(e))
+}
 function deploy(fresh=true){
  deck=0;returning=false;audio()
  if(fresh){score=0;lives=rules().lives;bombs=rules().bombs;kills=destroyed=0}
@@ -163,6 +188,7 @@ function deploy(fresh=true){
    events.push({wave:j,time:at+(pattern===0?abs(n-2)*.24:n*(pattern===2?.35:.29)),pattern,n,side,heavy,count})
   }
  }
+ trimWaves()
  events.sort((a,b)=>a.time-b.time)
  write('op',missionNo());write('area',missions[stage].toUpperCase())
  $('home').hidden=true;resume();notify(missionNo()+'   /   '+missions[stage].toUpperCase(),1.15)

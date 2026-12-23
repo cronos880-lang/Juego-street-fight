@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#041d31"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>1942 Force · Alas del Pacífico</title>
+<link rel="stylesheet" href="game.css"></head>
+<body>
+<main id="deck">
+<canvas id="sky" aria-label="Zona de combate"></canvas>
+<aside id="left"><div class="sig">✦</div><b>1942 <em>FORCE</em></b><small>ALA DE INTERCEPCIÓN</small>
+<hr><small>OPERACIÓN <span id="op">01</span> / 05</small><h2 id="area"></h2><div class="track"><i id="progress"></i></div>
+<hr><small>RÉCORD</small><b id="best"></b></aside>
+<aside id="right"><small>ARMAMENTO</small><h2 id="weapon"></h2><small id="escorts"></small><hr><small>MANIOBRAS</small>
+<p><kbd>ESPACIO</kbd> TONEL</p><p><kbd>X</kbd> BOMBA</p><p><kbd>P</kbd> PAUSA</p><hr><small>DISPARO AUTOMÁTICO</small></aside>
+<div id="hud" hidden>
+<div class="data"><div><small>PUNTOS</small><b id="points">000000</b></div><div class="center"><small id="sector"></small><b id="life"></b></div><div class="end"><small id="gun"></small><b id="bonus"></b></div><button id="pause" aria-label="Pausa">II</button></div>
+<div id="boss" hidden><span id="bossName"></span><div class="track"><i id="bossHP"></i></div></div>
+<div id="alert"></div>
+<div id="actions"><button id="roll">⟳ <span>TONEL</span></button><button id="bomb">✹ <span>BOMBA</span></button></div>
+</div>
+<section id="home">
+<div class="cover"></div>
+<header><span class="badge">✦</span> <span>ALA 07 &nbsp; / &nbsp; PACÍFICO</span><div class="grow"></div><button id="sound" aria-label="Alternar sonido">◖)) &nbsp; AUDIO</button><button id="full" aria-label="Pantalla completa">⛶</button></header>
+<article>
+<div class="stripe">CAMPAÑA &nbsp; / &nbsp; 05 MISIONES</div>
+<h1>1942<strong>FORCE</strong></h1>
+<div class="sub">ALAS DEL PACÍFICO</div>
+<div id="mainbuttons">
+<button id="play" class="primary">DESPEGAR <span>▶</span></button>
+<button id="mission">01 &nbsp; ISLA BRUMA &nbsp; ›</button>
+<button id="help">CÓMO JUGAR</button>
+</div>
+</article>
+<footer><span>RÉCORD &nbsp; <b id="record">000000</b></span><span id="input">TECLADO &nbsp; / &nbsp; MANDO</span></footer>
+</section>
+<section id="panel" hidden><div class="card">
+<div class="stripe" id="tag"></div><h2 id="heading"></h2><div id="copy"></div>
+<button class="primary" id="accept">CONTINUAR</button><button id="back">MENÚ PRINCIPAL</button>
+</div></section>
+</main>
+<script src="game.js"></script>
+</body></html>

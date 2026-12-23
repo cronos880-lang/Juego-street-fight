@@ -31,15 +31,62 @@ function petals(t,fore){
  let v=(fore?10:4)*(a+.48)*([1,.57,.45,1,1,.95,.45,.64][choice])
  g.save();g.translate(x,y);g.rotate(j+t*(a+1));g.scale(v,v*(.16+.66*abs(sin(t*4+j))));g.beginPath();g.moveTo(-1,0);g.bezierCurveTo(-.3,-1.2,1,-1.3,1,0);g.bezierCurveTo(.8,.96,-.3,1,-1,0);g.fillStyle=j%3?['#ffabcce0','#61ebffca','#ce74ffca','#ffabcce0','#87d433e0','#ffd338ee','#58baffe0','#fafbffff'][choice]:'#ffecfaed';g.fill();g.restore()
  }}
-function spark(x,y,z,c,big,block,dir){
- let power=big?1.25:.81
- g.save();g.translate(x,y);g.scale(dir*power,power)
+// A parry stays attached to the forearms and sheds a handful of cool flecks.
+function guardContact(a){
+ const defender=players[1-a.i],d=dir(a.i),u=lim(a.age/.235)
+ if(u>=1)return
+ g.save();g.translate(defender.x-d*110,F-defender.y-313);g.scale(d,1)
+ g.globalAlpha=(1-u)**1.55
  g.globalCompositeOperation='lighter'
- if(block){op(1-z*3,()=>{for(let j=0;j<3;j++)arc(67,0,98+z*104+j*9,2,4.24,'#6adaff',6-j*2)})}
- op(1-z*3.1,()=>{glow(0,0,180,155,c+'d0');glow(0,0,93,76,'#fff6b8ff')
- for(let j=0;j<16;j++){g.save();g.rotate(j*2.399);let L=35+r(j)*168;poly(j%2?white:c,3,-7,L*(1+z*.5),0,4,11);g.restore()}})
- op(1-z*1.82,()=>{for(let j=0;j<42;j++){let a=j*2.399,l=36+(1-exp(-5*z))*(30+255*r(j)),u=l*cos(a)+100*z,v=l*sin(a)+422*z*z
- poly(j%3?c:white,u,v,u-(13+22*r(j))*cos(a),v-19*sin(a)-z*25,u+4,v-3)}})
+ glow(-9,0,66,103,'#489bc992')
+ for(let j=0;j<2;j++){
+  const x=-14-21*u-9*j
+  g.beginPath();g.moveTo(24,-101);g.quadraticCurveTo(x-38,-7,14,92)
+  g.quadraticCurveTo(x-20+j*5,-3,24,-101)
+  g.fillStyle=j?'#72caff82':'#d7faff';g.fill()
+ }
+ for(let j=0;j<9;j++){
+  const angle=(j%2?1:-1)*(.44+r(j)*1.01),distance=12+(1-(1-u)**2)*(39+80*r(j+13))
+  g.save();g.rotate(angle);g.translate(-distance,0)
+  poly(j%3?'#7bdefd':'#fff',-10,0,6,-2,14,0,6,2);g.restore()
+ }
+ g.restore()
+}
+function strikeContact(a){
+ const {x,y,age:t,i,move}=a,c=color(i),power=move==='power'
+ const size=power?1.27:move==='jab'?.68:move==='skill'?1.1:.91
+ const u=lim(t/(power?.48:.35)),f=1-(1-u)**3
+ if(u>=1)return
+ g.save();g.translate(x,y);g.scale(dir(i)*size,size)
+ g.rotate(move==='upper'?-.98:move==='sweep'?.26:move==='airKick'?.54:-.15)
+ // Tapered strokes follow the blow. The darker underpainting keeps them legible on bright stages.
+ op(1-u*3,()=>{
+  for(let j=0;j<9;j++){
+   g.save();g.rotate((r(j+28)-.5)*2.8)
+   let length=(88+151*r(j+52))*(.7+f)
+   poly('#401228ac',-30,-6,32,-14,length,1,29,10)
+   poly(j%2?'#ff8b23':c,-20,-4,40,-9,length-9,0,35,6)
+   poly('#fff7c0',0,0,33,-5,length*.8,0,27,3)
+   g.restore()
+  }
+ })
+ g.globalCompositeOperation='lighter'
+ op(1-u*2.9,()=>{
+  glow(0,0,147,97,'#ff7621ee');glow(0,0,74,63,'#fff6b8ff')
+  poly(white,-147,0,-13,-10,0,-80,10,-10,142,0,8,7,-4,65,-10,9)
+ })
+ op((1-u)**2,()=>{
+  g.save();g.scale(.6,1)
+  for(let j=0;j<3;j++)arc(0,0,34+f*(145+j*14),1.85+j*.18,4.7-j*.25,j?c+'96':'#ffeba0',7-j*2)
+  g.restore()
+  for(let j=0;j<(power?39:23);j++){
+   const angle=(j%4?0:PI)+(r(j+17)-.5)*2.86
+   const l=20+f*(55+246*r(j+5)),w=1+3*r(j)
+   g.save();g.translate(l*cos(angle),l*sin(angle)+t*t*568);g.rotate(angle+u*.44)
+   poly(j%4===0?c:j%3?'#ffb04e':white,-(11+44*r(j+77))*(1-u),0,0,-w,8,0,0,w)
+   g.restore()
+  }
+ })
  g.restore()
 }
 function orb(x,y,c,size,t,dir){

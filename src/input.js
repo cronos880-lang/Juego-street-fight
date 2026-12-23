@@ -200,7 +200,7 @@ function readPads(){
    else toggle()
    handled=true
   }else if(scene==='menu'){
-   if(fresh('mode')){$('mode').children[+!local].click();handled=true}
+   if(fresh('mode')){$('mode').children[championship?2:local?0:1].click();handled=true}
    else if(fresh('rival'))$('rival').click()
    else if(fresh('left')||fresh('right')){
     const delta=fresh('left')?-1:1

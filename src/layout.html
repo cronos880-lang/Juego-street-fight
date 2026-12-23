@@ -94,11 +94,47 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 #saved{font-size:12px;color:#90f3c6}
 @media(max-width:500px){#bindings{gap:4px 8px}.binding{font-size:12px;gap:3px}#controls button{padding:7px 5px}}
 @media(max-width:1110px){#keyhelp{display:none}}
+#mode{grid-template-columns:1fr 1.24fr 1fr}
+#mode button{font-size:1.16cqw}
+#leagueInfo{color:#ffd574;font-size:1.12cqw;padding:.6cqw 0 1.1cqw}
+#panel.league{background:#060618b8}
+.league #tag{font-size:1.1cqw;letter-spacing:.18em}
+.league h1{transform:none;font-size:3.3cqw;line-height:1;color:#ffcf56;letter-spacing:-.04em;margin:0 0 1.6cqw}
+#board{display:grid;grid-template-columns:1.5fr 1fr;width:72cqw;gap:1cqw;font-size:1.32cqw}
+#board table,#board aside{background:#0b0b23ef;border-radius:.65cqw;overflow:hidden;border-collapse:collapse}
+#board td,#board th{padding:.68cqw .65cqw}
+#board th:nth-child(2){text-align:left}
+#board thead,#board strong{background:#29254a;color:#c5c0ea}
+#board tbody tr:nth-child(even){background:#ffffff09}
+#board tbody tr.mine{background:#ffcf56;color:#14132d}
+#board strong{display:block;letter-spacing:.13em;padding:.68cqw}
+#scores div{display:grid;grid-template-columns:1fr 1fr 1fr;margin:1.3cqw 0;font-size:1.18cqw}
+#scores b{color:#ffcf56}
+#board small{display:block;font-weight:400;line-height:1.45;color:#d9d5fb;margin:1.4cqw 2cqw}
+.league #options{display:flex;width:62cqw;justify-content:center;align-items:center;gap:2cqw;margin-top:1.5cqw;background:none}
+.league #menu{margin:0;padding:1.15cqw 0}
+@media(orientation:portrait) and (max-width:1010px){
+ #leagueInfo{font-size:3.1cqw}
+ #panel:not(.compact) #options #mode button{font-size:3.1cqw}
+ #arena:has(#panel.league){height:min(164vw,100dvh - 54px);overflow:auto}
+ #arena:has(#panel.league) canvas{height:auto}
+ #panel.league{min-height:145cqw;touch-action:pan-y}
+ .league #tag{font-size:2.6cqw}
+ .league h1{font-size:6cqw}
+ #board{width:93cqw;grid-template-columns:1fr;font-size:3.6cqw}
+ #board td,#board th,#board strong{padding:1.5cqw .7cqw}
+ #scores div{font-size:3.5cqw}
+ #panel.league #options{width:96cqw}
+ #panel.league #options button{padding:2.5cqw 0;font-size:3.3cqw}
+}
 </style></head>
 <body><main id="box"><div id="arena"><canvas width="1600" height="900" aria-label="Duelo al ocaso"></canvas>
 <section id="panel"><div id="tag">ARCADE &nbsp; / &nbsp; 1 JUGADOR</div><h1 id="banner">DUELO<span>AL OCASO</span></h1>
-<div id="options"><div id="setup">
-<div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">2 jugadores</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button></fieldset><button id="rival">Rival · Roko</button>
+<div id="board" hidden>
+<table><thead><tr><th>#</th><th>Luchador</th><th>V</th><th>E</th><th>D</th><th>± Vida</th></tr></thead><tbody id="positions"></tbody></table>
+<aside><strong>VIDA FINAL</strong><div id="scores"></div><small>Gana quien sume más victorias. En caso de empate cuentan la diferencia de vida y después el daño causado.</small></aside>
+</div><div id="options"><div id="setup">
+<div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">Campeonato</button><button aria-pressed="false">2 jugadores</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button></fieldset><div id="leagueInfo" hidden></div><button id="rival">Rival · Roko</button>
 <div id="second" hidden></div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
 <button id="start" disabled>CARGANDO…</button><button id="menu" hidden>Volver al menú</button></div><div id="moves"><div id="location"></div><div id="powerInfo"></div></div></section></div>
 <div id="touch" hidden><div><button data-key="up">↑</button><button data-key="left">←</button><button data-key="right">→</button></div><div><button data-key="skill">Única</button><button data-key="guard">Cubrir</button><button data-key="super">Poder</button><button data-key="punch">Puño</button><button data-key="kick">Patada</button></div></div>

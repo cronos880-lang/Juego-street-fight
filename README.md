@@ -3,6 +3,7 @@
 Juego de lucha 2D con ocho personajes, ocho escenarios y ocho temas musicales. El personaje del jugador 1 determina el escenario y la música. Cada asalto dura hasta 60 segundos.
 
 - **Contra CPU** permite elegir entre dificultad fácil, normal o difícil.
+- **Campeonato** enfrenta a los ocho luchadores en una liga de siete jornadas.
 - **2 jugadores** permite jugar en la misma pantalla. Elige a J1 en la cuadrícula y pulsa el botón Jugador 2 para recorrer los rivales. No incluye partidas por Internet.
 
 **[Descargar el juego completo en ZIP](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-jugable.zip)** · [Vídeo de demostración](demo/Combate.mp4)
@@ -10,6 +11,14 @@ Juego de lucha 2D con ocho personajes, ocho escenarios y ocho temas musicales. E
 Descomprime el ZIP y abre **Duelo-jugable.html** con Chrome, Edge o Firefox. Funciona sin conexión. Si descargas el repositorio completo, también puedes abrir **index.html**.
 
 ![Kaíro y Naya en el escenario del juego](demo/Duelo.jpg)
+
+## Campeonato
+
+Elige personaje y dificultad. Te enfrentas una vez a cada uno de los otros siete luchadores. En cada jornada el motor simula los tres duelos restantes entre rivales controlados por la máquina. Perder un combate no te elimina.
+
+Después de cada jornada verás los cuatro resultados con la vida restante y la clasificación por victorias (V), empates (E), derrotas (D) y diferencia de vida. Gana quien acumule más victorias. En caso de empate se compara la suma de vida propia menos la del rival en cada combate y luego el daño total causado. Si todo coincide, se comparte el título.
+
+Para continuar elige el mismo personaje y dificultad en el mismo navegador. Se guarda cada jornada terminada hasta completar la liga. Si el navegador bloquea el almacenamiento local, el progreso solo dura mientras mantengas la página abierta.
 
 ## Mandos y teclado
 

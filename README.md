@@ -137,3 +137,13 @@ Puedes indicar la ruta de un navegador ya instalado mediante la variable de ento
 - `scripts/` contiene el generador del HTML y el ZIP.
 - `tests/` incluye pruebas de controles, ataques y enfrentamientos.
 - `demo/` conserva la simulación inicial de 30 segundos entre Kaíro y Naya, anterior a la incorporación de Roko. La partida real se decide con los controles y la IA.
+
+## Windows 11 de 64 bits
+
+[Descargar el instalador de Duelo al ocaso](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-al-Ocaso-Setup.exe)
+
+Ejecuta el instalador y abre el juego desde el escritorio o Inicio. Se instala para tu cuenta sin permisos de administrador. El instalador no lleva firma digital, por lo que SmartScreen puede mostrar un aviso.
+
+El juego funciona sin conexión en una ventana de Microsoft Edge. Si no encuentra Edge, intenta abrir el archivo local con el navegador predeterminado. Los ajustes del navegador de la versión web no se transfieren automáticamente. Para quitarlo, busca Duelo al ocaso en Configuración → Aplicaciones → Aplicaciones instaladas.
+
+Para generar el instalador, instala las dependencias con `npm ci` y añade NSIS 3.11 con soporte amd64-unicode al PATH. Ejecuta `npm run windows` desde la raíz del proyecto. El icono está incluido en `windows/duelo.ico`.

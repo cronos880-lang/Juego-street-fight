@@ -14,7 +14,9 @@ const commanders=[
 ].map(([name,type,size,spots,sight,x,range,freq,interval],id)=>({name,type,size,spots,sight,x,range,freq,interval,id}))
 function fortress(){
  const model=commanders[stage]
- boss={model,x:model.x,y:-185,hp:Math.round((230+rank()*67)*rules().armor),age:0,fire:3.3,phase:0,hit:0,big:true}
+ const baseHP=Math.round((230+rank()*67)*rules().armor)
+ const hp=baseHP+Math.ceil(baseHP/10)
+ boss={model,x:model.x,y:-185,hp,bombDamage:Math.ceil(baseHP*.13),age:0,fire:3.3,phase:0,hit:0,big:true}
  boss.max=boss.hp;enemies.push(boss)
  notify(model.name.toUpperCase(),2.4)
  fx('pass',.57,.72)

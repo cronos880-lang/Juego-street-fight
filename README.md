@@ -4,7 +4,11 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 7.1
+## Versión 7.2
+
+Los diez jefes ganan un 10 % de salud en todas las dificultades, redondeando hacia arriba. El cañón, los puntos débiles y las bombas conservan su daño anterior.
+
+## Equilibrio de las oleadas
 
 La campaña pasa de 1.034 a 982 aviones en las oleadas programadas. En Difícil se retira un bombardero por misión dentro de ese recorte. Río Esmeralda y Base Halcón reciben una torreta nueva cada una. En total hay 49 objetivos terrestres y 20 barcos, sin contar jefes.
 
@@ -49,7 +53,7 @@ El cañón automático daña torretas, convoyes, hangares y barcos. Mantén el b
 
 ![Los diez jefes de misión](force/captures/jefes.jpg)
 
-Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles un 13 % de salud por bomba. Todos se pueden derrotar con el cañón.
+Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles aproximadamente un 12 % de salud por bomba. Todos se pueden derrotar con el cañón.
 
 | Misión | Jefe | Cómo esquivarlo |
 | --- | --- | --- |

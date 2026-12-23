@@ -86,6 +86,10 @@ server.listen(0,'127.0.0.1',async()=>{
     let land=0,ships=0,heavy=0
     for(stage=0;stage<10;stage++){
      deploy()
+     fortress()
+     const oldHP=Math.round((230+rank()*67)*rules().armor)
+     if(boss.max!==Math.ceil(oldHP*11/10)||boss.hp!==boss.max)throw Error('Boss HP '+[l,stage])
+     if(boss.bombDamage!==Math.ceil(oldHP*.13))throw Error('Bomb damage '+[l,stage])
      counts.push(events.length)
      heavy+=events.filter(e=>e.heavy).length
      for(const u of surface){
@@ -160,7 +164,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await p.evaluate(()=>{
     const before=bombs
     bomb();step(55)
-    if(boss.model.type==='air'?bombs!==before:bombs!==before-1||boss.hp>=boss.max)throw Error('Bomb '+stage)
+    if(boss.model.type==='air'?bombs!==before:bombs!==before-1||boss.hp!==boss.max-boss.bombDamage)throw Error('Bomb '+stage)
     step(840)
     if(boss.phase<6||!hazards.length||hazards.some(b=>!Number.isFinite(b.x+b.y)))throw Error('Volley '+stage)
     boss.hp=boss.max;bombs=0;plane.cd=0;plane.power=4

@@ -352,7 +352,7 @@ function updateSurface(dt){
  if(u.big){
   boom(u.x,u.y,105);buzz(165,.72)
   hazards=hazards.filter(b=>hypot(b.x-u.x,b.y-u.y)>216)
-  damage(u,Math.ceil(u.max*.13))
+  damage(u,u.bombDamage)
   return
  }
  destroySurface(u,true)

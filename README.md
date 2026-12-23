@@ -4,7 +4,15 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 5.0
+## Versión 6.0
+
+El cañón combina tres muestras de audio con pequeñas variaciones de tono y volumen. La primera misión presenta seis siluetas de avión con distinta velocidad, resistencia y envergadura. Los bombarderos más grandes disparan cinco proyectiles en abanico.
+
+Las trazadoras azules atacan automáticamente un blanco de superficie por delante del avión, aunque se cruce un enemigo aéreo. El nombre y la barra de resistencia del blanco cambian a azul. Puedes sumar el daño del disparo amarillo colocándote en línea con él. Los impactos que destruyen un blanco indican el arma utilizada y los puntos obtenidos.
+
+[Ver el inicio de Isla Bruma sin gastar bombas](force/captures/ataque.mp4)
+
+## Modos de juego
 
 En la portada pulsa **Misiones** o la flecha derecha. Verás los diez escenarios, sus jefes y el estado de cada misión.
 

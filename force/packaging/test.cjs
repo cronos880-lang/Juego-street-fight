@@ -40,7 +40,7 @@ server.listen(0,'127.0.0.1',async()=>{
   assert.equal(await p.evaluate(()=>level),0)
   await p.click('#levels button:nth-child(2)')
   await p.click('#play')
-  assert(await p.evaluate(()=>reports.length===6&&reports.every(sample=>sample.duration>=.169)))
+  assert(await p.evaluate(()=>reports.length===3&&reports.every(sample=>sample.duration>=.169)))
   await p.evaluate(()=>{window.requestAnimationFrame=()=>{};muted=true;window.step=n=>{while(n-->0&&state==='play')update(1/120)}})
   await p.waitForTimeout(140)
   assert.equal(await p.evaluate(()=>sky.width),width*deviceScaleFactor)
@@ -62,6 +62,14 @@ server.listen(0,'127.0.0.1',async()=>{
   assert(await p.evaluate(()=>plane.x>255))
   assert(await p.evaluate(()=>destroyed===1&&surface.some(u=>u.dead)))
   const combat=await p.evaluate(()=>{
+   stage=0;deploy()
+   const stockStart=bombs
+   step(640)
+   if(!surface[0].dead||!surface[1].dead||bombs!==stockStart)throw Error('Opening salvo')
+   deploy()
+   events.forEach(spawn)
+   if(new Set(enemies.map(e=>e.model)).size!==6)throw Error('Missing aircraft')
+   if(enemies.some(e=>!Number.isFinite(e.width+e.hp+e.speed)))throw Error('Invalid aircraft')
    const variants=[]
    for(let i=0;i<3;i++){
     difficulty(i);deploy();bullet(0,0,0,200);fortress()
@@ -69,7 +77,7 @@ server.listen(0,'127.0.0.1',async()=>{
    }
    difficulty(1);deploy()
    const targets=surface.slice(0,2)
-   plane.inv=50;step(215)
+   plane.inv=50;plane.groundCD=10;plane.cd=10;step(215)
    if(!hazards.length||targets.some(u=>u.dead))throw Error('Surface guns')
    for(const u of targets){
     plane.x=u.x

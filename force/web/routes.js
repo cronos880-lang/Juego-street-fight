@@ -44,7 +44,7 @@ function placeTargets(){
  payload=null
  surface=targetsByStage[stage].map(([kind,x,h],j)=>{
   const fraction=h/1000,start=fraction*mapHeight-(mapHeight-H)
-  const hp=Math.round(({battery:10,ship:26,depot:15,convoy:6})[kind]*rules().armor)
+  const hp=Math.round(({battery:6,ship:22,depot:9,convoy:4})[kind]*rules().armor)
   return {kind,hp,max:hp,x,origin:x,fraction,start,y:start,fire:1.55+j%2*.34,dead:false,ship:kind==='ship',dir:0,offset:0}
  })
 }

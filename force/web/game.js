@@ -47,20 +47,14 @@ function resize(){
 }
 onresize=resize;resize()
 let ac,master,noise,nextBeat=0,beat=0
-// Alternate buffered cannon reports with a bass transient and a filtered air burst.
+const fleet=imageFile('fleet.png')
 let reports=[],shotIndex=0
 function cannonBuffer(ctx,variant){
- const rate=ctx.sampleRate,buf=ctx.createBuffer(1,Math.ceil(rate*.17),rate)
- const out=buf.getChannelData(0),pitch=1+(variant-2.5)*.023
- let low=0,body=0,phase=0
- for(let j=0;j<out.length;j++){
-  const u=j/rate
-  low+=(Math.random()*2-1-low)*(1-Math.exp(-TAU*(390+1200*Math.exp(-u*85))/rate))
-  body+=(low-body)*(1-Math.exp(-TAU*490/rate))
-  phase+=TAU*pitch*(74+123*Math.exp(-u*73))/rate
-  const impact=.55*sin(phase)*Math.exp(-u*38)
-  const air=1.35*(low-body)*Math.exp(-u*64)+1.85*body*Math.exp(-u*25)
-  out[j]=Math.tanh(impact+air)*min(1,u*950)*min(1,(.17-u)*150)
+ const bytes=atob(gunPCM[variant%3])
+ const buf=ctx.createBuffer(1,bytes.length/2,24000),out=buf.getChannelData(0)
+ for(let i=0;i<out.length;i++){
+  const n=bytes.charCodeAt(2*i)+256*bytes.charCodeAt(2*i+1)
+  out[i]=(n>32767?n-65536:n)/32768
  }
  return buf
 }
@@ -68,15 +62,15 @@ function cannon(){
  if(!ac||muted)return
  const src=ac.createBufferSource(),gain=ac.createGain()
  src.buffer=reports[shotIndex++%reports.length]
- src.playbackRate.value=random(.965,1.035)
- gain.gain.value=plane.power===4?.31:.37
+ src.playbackRate.value=(plane.power>=3?.88:1)*random(.96,1.04)
+ gain.gain.value=(shotIndex%4===1?.59:.44)*(plane.power===4?.82:1)
  src.connect(gain);gain.connect(master);src.start()
 }
 function audio(){
  if(muted)return
  try{
   if(!ac){
-   ac=new AudioContext();reports=Array.from({length:6},(_,i)=>cannonBuffer(ac,i));master=ac.createGain();master.gain.value=.46
+   ac=new AudioContext();reports=Array.from({length:3},(_,i)=>cannonBuffer(ac,i));master=ac.createGain();master.gain.value=.46
    const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination)
    noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
    const d=noise.getChannelData(0);for(let n=0;n<d.length;n++)d[n]=random(-1,1)
@@ -128,7 +122,7 @@ function panel(mode,tag,title,copy,button){
 }
 function guide(){
  panel('guide','MANUAL DE VUELO','A LOS MANDOS',
- '<p><b>Disparo automático.</b> El cañón también destruye torretas, barcos, convoyes y hangares. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
+ '<p><b>Disparo automático.</b> Las trazadoras azules atacan automáticamente los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
 }
 function pause(){
  if(state!=='play')return
@@ -143,7 +137,7 @@ function deploy(fresh=true){
  if(fresh){score=0;lives=rules().lives;bombs=rules().bombs;kills=destroyed=0}
  else{lives=min(5,lives+1);bombs=min(5,bombs+3)}
  const upgrade=fresh?(stage>=5?2:1):plane.power
- plane={x:300,y:744,vx:0,vy:0,cd:0,inv:2,roll:0,wait:0,power:upgrade,wing:fresh?0:plane.wing}
+ plane={groundCD:0,x:300,y:744,vx:0,vy:0,cd:0,inv:2,roll:0,wait:0,power:upgrade,wing:fresh?0:plane.wing}
  keys.clear();drag=null;events=[];enemies=[];shots=[];hazards=[];drops=[];effects=[];boss=null
  t=mapY=chain=streak=winTimer=beat=nextBeat=0;bonus=1
  placeTargets()
@@ -153,7 +147,7 @@ function deploy(fresh=true){
   const count=[5,6,3,7,5,4,5,4,6][pattern]+(stage>2?1:0)
   for(let n=0;n<count;n++){
    const heavy=pattern===2?n===1:(pattern===5||pattern===7)&&n%3===0
-   events.push({time:at+(pattern===0?abs(n-2)*.24:n*(pattern===2?.35:.29)),pattern,n,side,heavy,count})
+   events.push({wave:j,time:at+(pattern===0?abs(n-2)*.24:n*(pattern===2?.35:.29)),pattern,n,side,heavy,count})
   }
  }
  events.sort((a,b)=>a.time-b.time)
@@ -186,12 +180,35 @@ function finish(dead){
   panel(stage===lastStage?'won':'clear','VICTORIA SOBRE '+commanders[stage].name.toUpperCase(),stage===lastStage?'CIELO LIBRE':'MISIÓN CUMPLIDA','<p><b>'+number(score)+' puntos</b> · '+kills+' derribos · '+destroyed+' blancos de superficie</p><p>'+(stage===lastStage?'El archipiélago está a salvo.':'Rumbo a '+missions[stage+1]+'. Recibes una reparación y tres bombas.')+'</p>',stage===lastStage?'NUEVA CAMPAÑA':'SIGUIENTE MISIÓN')
  }
 }
+// Crop, wingspan, speed, armour multiplier. All models face down.
+const airframes=[
+ [49,71,408,352,56,1.19,.8],
+ [553,12,433,453,73,1.28,1],
+ [1034,11,500,445,93,.96,1.35],
+ [5,482,493,487,126,1.06,1],
+ [503,474,530,526,166,.84,1.32],
+ [1035,563,498,425,106,.9,1.5]
+]
+function wingspan(e){return e.width*(e.runway?.43+.57*min(1,e.age/1.1):1)}
+function drawRaider(e,w){
+ const [x,y,a,b]=airframes[e.model],h=w*b/a
+ g.save();g.translate(e.x,e.y);g.rotate(e.bank*.32)
+ g.drawImage(fleet,x,y,a,b,-w/2,-h/2,w,h)
+ if(e.model===1||e.model===5){
+  for(const sign of [-1,1])glow(w*sign*.09,-h*.23,w*.085,'#ff8735bb')
+ }
+ if(e.hit)glow(0,0,w*.21,'#ffd47277')
+ g.restore()
+}
 function spawn(e){
  const {pattern:k,n,side:s,count}=e
  const x=[300+(n-2)*104,s>0?30:570,125+n*145,s>0?65:535,70+460*n/(count-1),90+n*103,300,90+n*105,300][k]
- const hp=Math.max(1,Math.round((e.heavy?12+rank()*1.7:2+Math.floor(min(4,rank())/2))*rules().armor))
+ const wave=e.wave??0
+ const model=e.heavy?3+((wave+stage+n)%2):[0,1,2,5][(stage+wave+Math.floor(n/2))%4]
+ const [,,,,width,speed,armor]=airframes[model]
+ const hp=Math.max(1,Math.round(armor*(e.heavy?12+rank()*1.7:2+Math.floor(min(4,rank())/2))*rules().armor))
  const runway=stage===6&&e.n===0&&!e.heavy&&t>3&&t<waveEnd()*.88
- enemies.push({...e,x:runway?278:x,y:runway?115:-65,runway,base:x,hp,max:hp,age:0,r:e.heavy?42:25,fire:random(.8,2.1),bank:0,hit:0})
+ enemies.push({...e,model,width,speed,x:runway?278:x,y:runway?115:-65,runway,base:x,hp,max:hp,age:0,r:width*.44,fire:random(.8,2.1),bank:0,hit:0})
 }
 function bullet(x,y,a,speed){
  speed*=rules().speed
@@ -200,7 +217,11 @@ function bullet(x,y,a,speed){
 function attack(e){
  const a=Math.atan2(plane.x-e.x,plane.y-e.y)
  if(e.big)return bossAttack(e)
- const spread=e.heavy?1:0
+ if(e.model===2||e.model===5){
+  for(const sign of [-1,1])bullet(e.x+sign*17,e.y+12,a+sign*(e.model===5?.18:.03),180+rank()*12)
+  e.fire=3.45;return
+ }
+ const spread=e.model===4?2:e.heavy?1:0
  for(let i=-spread;i<=spread;i++)bullet(e.x,e.y+14,a+i*.27,176+rank()*15)
  e.fire=e.heavy?1.48:3.1
 }
@@ -250,6 +271,18 @@ function bomb(){
  bombs--;payload={mark,x:plane.x,y:plane.y,time:0}
  note(465,86,.39,.2,'sine')
 }
+const groundNames={ship:'BARCO',battery:'TORRETA',depot:'HANGAR',convoy:'CONVOY'}
+function groundLock(){
+ if(boss)return null
+ let mark=null,best=Infinity
+ for(const u of surface){
+  const dy=plane.y-u.y,dx=abs(plane.x-u.x)
+  if(u.dead||u===payload?.mark||u.y<106||dy<62||dx>min(260,dy*.74))continue
+  const cost=dx+dy*.19+(u.ship?160:0)
+  if(cost<best){best=cost;mark=u}
+ }
+ return mark
+}
 function updateSurface(dt){
  for(const u of surface){
   moveTarget(u)
@@ -261,6 +294,14 @@ function updateSurface(dt){
   for(let n=-count;n<=count;n++)bullet(u.x,u.y,heading+n*.25,148+stage*6)
   u.fire=u.ship?2.75:2.05
   note(129,48,.2,.17)
+ }
+ plane.groundCD-=dt
+ if(plane.groundCD<=0){
+  const mark=groundLock()
+  if(mark){
+   shots.push({x:plane.x,y:plane.y-22,mark})
+   plane.groundCD=.135
+  }
  }
  if(!payload)return
  payload.time+=dt
@@ -286,10 +327,10 @@ function destroySurface(u,byBomb){
  hazards=hazards.filter(b=>hypot(b.x-u.x,b.y-u.y)>216)
  buzz(170,.78)
  }
- notify(({ship:stage===9?'PORTAAVIONES':'DESTRUCTOR',battery:'BATERÍA',depot:'HANGAR',convoy:'CONVOY'})[u.kind]+'   +'+pts,1.05)
+ notify((byBomb?'BOMBA':'CAÑÓN')+'  ·  '+groundNames[u.kind]+'   +'+pts,1.35)
 }
 function drawSurface(){
- const lock=payload?.mark||target()
+ const lock=payload?.mark||target(),aim=groundLock()
  for(const u of surface){
   if(u.y< -100||u.y>H+120)continue
   g.save();g.translate(u.x,u.y)
@@ -302,9 +343,14 @@ function drawSurface(){
    g.restore();continue
   }
   g.save();drawTarget(u);g.restore()
-  if(u.hp<u.max){
+  if(u.y>75){
+   const y=u.ship?-93:-54
+   g.save();g.translate(0,y+44)
+   g.font='bold 15px Radio';g.textAlign='center'
+   g.fillStyle='#061322ee';g.fillRect(-40,-63,80,26)
+   g.fillStyle=u===aim?'#72faff':'#ffe6b0';g.fillText(groundNames[u.kind],0,-47)
    g.fillStyle='#061322';g.fillRect(-24,-44,48,6)
-   g.fillStyle='#ffb940';g.fillRect(-23,-43,46*u.hp/u.max,4)
+   g.fillStyle=u===aim?'#66f8ff':'#ffb940';g.fillRect(-23,-43,46*u.hp/u.max,4);g.restore()
   }
   if(!boss&&u.fire<.38&&u.y<plane.y-125)glow(0,0,32,'#ff5222ec')
   if(u===lock&&u.y>0&&(bombs||payload)){
@@ -378,7 +424,7 @@ function update(dt){
    moveBoss(e)
   }else{
    const s=e.side
-   e.y+=ed*(e.heavy?106:167+rank()*11)
+   e.y+=ed*e.speed*(e.heavy?106:167+rank()*11)
    if(e.runway){e.x=278+e.side*172*clip((a-1)/2,0,1);e.y-=ed*max(0,1-a)*143}
    else if(e.pattern===1)e.x=e.base+s*(a*142+51*sin(2.5*a))
    else if(e.pattern===3)e.x=300-s*224*cos(a*1.32)
@@ -393,6 +439,19 @@ function update(dt){
   if(e.big?e.model.type==='air'&&bossContact(e,p.x,p.y):abs(p.x-e.x)<e.r*.85+7&&abs(p.y-e.y)<e.r*.55+7){hurt();if(state!=='play')return}
  }
  for(const s of shots){
+  if(s.mark){
+   const u=s.mark,dx=u.x-s.x,dy=u.y-s.y,d=hypot(dx,dy)
+   if(u.dead||payload?.mark===u){s.used=true;continue}
+   if(d<20){
+    s.used=true
+    effects.push({x:u.x,y:u.y,vx:0,vy:0,r:19,life:.17,ttl:.17,ring:true})
+    note(720,145,.08,.14,'noise')
+    if(--u.hp<=0)destroySurface(u,false)
+   }else{
+    s.x+=dt*1140*dx/d;s.y+=dt*1140*dy/d
+   }
+   continue
+  }
   s.x+=s.vx*dt;s.y+=s.vy*dt
   for(const e of enemies){
    if(e.hp<=0||e.y<(e.big?150:0))continue
@@ -467,20 +526,26 @@ function render(){
  shadow(p.x,p.y,85,p.vx*.00022)
  for(const e of enemies){
   if(e.big){if(e.model.type==='air')shadow(e.x,e.y,e.model.size,PI)}
-  else shadow(e.x,e.y,e.heavy?97:55,PI+e.bank*.46)
+  else shadow(e.x,e.y,wingspan(e)*.9,PI+e.bank*.46)
  }
  weather()
  if(winTimer>0)drawBoss(boss)
  for(const e of enemies){
   if(e.big){drawBoss(e);continue}
-  const w=e.heavy?104:e.runway?30+32*min(1,e.age/1.1):62
+  const w=wingspan(e)
   glow(e.x+10,e.y+24,w*.54,'#0312228a')
-  aircraft(e.heavy?2:1,e.x,e.y,w,e.bank,0,e.hit)
+  drawRaider(e,w)
   if(e.heavy){
    g.fillStyle='#ff5026';g.fillRect(e.x-w*.24,e.y+w*.045,w*.48*max(0,e.hp/e.max),2.5)
   }
  }
  for(const s of shots){
+  if(s.mark){
+   g.save();g.translate(s.x,s.y);g.rotate(Math.atan2(s.mark.x-s.x,s.y-s.mark.y))
+   g.fillStyle='#083343';g.fillRect(-4,0,8,24)
+   g.fillStyle='#52faff';g.fillRect(-2.5,0,5,21);g.fillStyle='#fff';g.fillRect(-1,0,2,15)
+   g.restore();continue
+  }
   g.fillStyle='#ffe74766';g.fillRect(s.x-3,s.y,6,24)
   g.fillStyle='#fff9ab';g.fillRect(s.x-1.6,s.y,3.2,17)
  }
@@ -623,7 +688,7 @@ document.onvisibilitychange=()=>{if(document.hidden)pause()}
 for(const [i,el] of [...$('levels').children].entries())el.onclick=()=>difficulty(i)
 difficulty(level)
 $('play').disabled=true;soundLabel();home()
-Promise.all([bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
+Promise.all([fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
  ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
 }).catch(()=>write('play','ERROR AL CARGAR · REABRE EL JUEGO'))
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})

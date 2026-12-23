@@ -1,24 +1,33 @@
 const inputs=[keys,new Set()].map(held=>({held,pad:new Set(),queued:'',timer:0,jump:false}))
 function release(){
  for(const state of inputs){
-  state.held.clear();state.queued='';state.jump=false;state.pad.clear()
+  state.tap=null;state.dash=0;state.held.clear();state.queued='';state.jump=false;state.pad.clear()
  }
  pointers.clear()
  document.querySelectorAll('.down').forEach(e=>e.classList.remove('down'))
 }
 function press(k,i=0,pad=false){
  if(scene!=='fight'&&scene!=='intro')return
+ if(role==='invitado'&&i===0)netKeys.push(k)
  const state=inputs[i]
+ if(!pad&&['left','right','guard'].includes(k))state.held.add(k)
+ if(k==='left'||k==='right'){
+  if(state.tap===k&&time-state.at<.255){state.dash=k==='left'?-1:1;state.tap=null}
+  else {state.tap=k;state.at=time}
+ }
  if(k==='up')state.jump=true
- else if(['punch','kick','skill','super'].includes(k)){state.queued=k;state.timer=.22}
- else if(!pad)state.held.add(k)
+ else if(['punch','kick','skill','super'].includes(k)){const first=state.queued||players[i]?.act?.key
+  const chord=(a,b)=>((first===a&&k===b)||(first===b&&k===a))&&time-state.pressed<.085
+  state.queued=chord('punch','kick')?'throw':chord('super','skill')?'ultimate':k
+  state.pressed=time;state.timer=.22}
+
 }
 function human(i,dt){
- const state=inputs[i],down=k=>state.held.has(k)||state.pad.has(k)
+ const state=inputs[i],down=k=>role==='anfitrion'&&i===1?remoteHeld.has(k):state.held.has(k)||state.pad.has(k)
  state.timer-=dt
  if(state.timer<0)state.queued=''
- const cmd={walk:+down('right')-down('left'),jump:state.jump,holdingPower:down('super'),guard:down('guard'),attack:state.queued}
- state.jump=false
+ const cmd={dash:state.dash,punch:down('punch'),kick:down('kick'),walk:+down('right')-down('left'),jump:state.jump,holdingPower:down('super'),guard:down('guard'),attack:state.queued}
+ state.dash=0;state.jump=false
  return cmd
 }
 const labels={left:'Izquierda',right:'Derecha',up:'Salto',guard:'Guardia',punch:'Puño',kick:'Patada',skill:'Única',super:'Poder',pause:'Pausa'}
@@ -127,6 +136,7 @@ function keyboard(code){
  return []
 }
 onkeydown=e=>{
+ if($('extras').open)return
  if($('controls').open){
   if(waiting>=0&&e.code==='Escape'){e.preventDefault();waiting=-1;refresh();return}
   if(source==='key'&&!['Escape','Enter','Tab'].includes(e.code)&&e.code){
@@ -142,7 +152,7 @@ onkeydown=e=>{
  if(e.code==='Escape'||k==='pause'&&(!i||local))toggle()
  else if(e.code==='Enter'&&!$('panel').hidden&&!$('start').disabled)start()
  else if(k&&(!i||local)){
-  if(k==='super')inputs[i].held.add(k)
+  if(['super','punch','kick'].includes(k))inputs[i].held.add(k)
   press(k,i)
  }
 }
@@ -167,7 +177,7 @@ function readPads(){
  })
  const changed=next.length!==devices.length||next.some((d,j)=>d.id!==devices[j].id)
  devices=next
- const slots=assigned()
+ const slots=assigned(role?false:local)
  if($('controls').open){
   if(changed)refresh()
   const d=assigned(local||editor===1)[editor]
@@ -197,6 +207,7 @@ function readPads(){
   if(d.buttons.has('B5'))held.add('rival')
   current.set(d.id,held);inputs[i].pad=held
   const fresh=k=>held.has(k)&&!lastPads.get(d.id)?.has(k)
+  if($('extras').open){if(!handled)handled=padDialog(fresh);return}
   if($('controls').open||handled)return
   if(fresh('pause')){
    if(['menu','result'].includes(scene))start()
@@ -204,14 +215,16 @@ function readPads(){
    handled=true
   }else if(scene==='menu'){
    if(fresh('mode')){$('mode').children[duo()?3:championship?2:local?0:1].click();handled=true}
+   else if(fresh('skill'))$('more').click()
+   else if(fresh('super'))$('help').click()
    else if(fresh('rival'))$('rival').click()
    else if(fresh('left')||fresh('right')){
     const delta=fresh('left')?-1:1
     if(i&&slots[0])cycleRival(delta)
     else $('choose').querySelectorAll('button')[(choice+delta+names.length)%names.length].click()
-   }else if(fresh('up')&&(!local||championship))$('level').querySelectorAll('button')[(level+1)%3].click()
+   }else if(fresh('up')&&(!local||championship))$('level').querySelectorAll('button')[(level+1)%5].click()
   }else if(['pause','result'].includes(scene)&&fresh('guard'))$('menu').click()
-  else for(const k of ['up','punch','kick','skill','super'])if(fresh(k))press(k,i,true)
+  else for(const k of ['left','right','up','punch','kick','skill','super'])if(fresh(k))press(k,i,true)
  })
  lastPads=current
 }

@@ -6,10 +6,10 @@ InstallDir "$LOCALAPPDATA\Programs\Duelo al Ocaso"
 RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor /SOLID lzma
-VIProductVersion "6.0.0.0"
+VIProductVersion "8.0.0.0"
 VIAddVersionKey "ProductName" "Duelo al ocaso"
 VIAddVersionKey "FileDescription" "Instalador de Duelo al ocaso"
-VIAddVersionKey "FileVersion" "6.0.0"
+VIAddVersionKey "FileVersion" "8.0.0"
 VIAddVersionKey "LegalCopyright" "© Duelo al ocaso"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DueloAlOcaso"
 !define MUI_ICON "duelo.ico"
@@ -32,7 +32,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Duelo al ocaso.lnk" "$INSTDIR\Duelo.exe"
   CreateShortcut "$DESKTOP\Duelo al ocaso.lnk" "$INSTDIR\Duelo.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Duelo al ocaso"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "6.0.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "8.0.0"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Duelo.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1

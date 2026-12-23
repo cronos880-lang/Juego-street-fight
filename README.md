@@ -2,16 +2,62 @@
 
 Juego de lucha 2D con diez personajes, diez escenarios y diez temas musicales. La música depende del personaje de J1. También determina el escenario salvo en Campeonato. Cada asalto dura hasta 60 segundos.
 
-- **Contra CPU** permite elegir entre dificultad fácil, normal o difícil.
+- **Contra CPU** permite elegir entre dificultad fácil, normal, difícil, experto o leyenda.
 - **Campeonato 1J** enfrenta a los diez luchadores en una liga de nueve jornadas.
 - **Campeonato 2J** permite disputar la liga por turnos y jugar directamente uno contra otro cuando coincidan los dos jugadores.
-- **Duelo 2J** permite jugar en la misma pantalla. Elige a J1 en la cuadrícula y pulsa el botón Jugador 2 para recorrer los rivales. No incluye partidas por Internet.
+- **Duelo 2J** permite jugar en la misma pantalla. Elige a J1 en la cuadrícula y pulsa el botón Jugador 2 para recorrer los rivales. Las salas privadas se abren por separado desde el servidor de salas.
 
 **[Descargar el juego completo en ZIP](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-jugable.zip)** · [Vídeo de demostración](demo/Combate.mp4)
 
 Descomprime el ZIP y abre **Duelo-jugable.html** con Chrome, Edge o Firefox. Funciona sin conexión. Si descargas el repositorio completo, también puedes abrir **index.html**.
 
-![Kaíro y Naya en el escenario del juego](demo/Duelo.jpg)
+![Zahra activa su definitivo frente a Mako](demo/Definitivo.jpg)
+
+## Versión 8.0
+
+- [Instalador independiente para Windows x64](https://github.com/cronos880-lang/Juego-street-fight/releases/download/v8.0.0/Duelo-Escritorio-x64.exe) con Electron. Funciona sin Edge. F11 alterna la pantalla completa y el menú Pantalla permite elegir tamaño de ventana y recordar el arranque a pantalla completa.
+- [Instalador ligero para Windows x64](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-al-Ocaso-Setup.exe) con Edge. Utiliza la misma ruta de instalación de la versión 6.
+- [Juego sin instalación](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-jugable.zip) para abrir con un navegador.
+
+Ambas aplicaciones pueden convivir. Los instaladores se distribuyen sin firma digital. Cada navegador y la aplicación independiente conservan sus propios ajustes y progresos. Para seguir una liga anterior, usa la misma versión de navegador, ubicación, participantes, dificultad y la ranura Liga 1.
+
+### Modos +
+
+Abre **Modos +** en la barra inferior o pulsa el botón de patada única en el menú. Elige un modo y después selecciona tu personaje y pulsa Jugar. Para volver a los modos clásicos pulsa cualquiera de los cuatro botones del menú principal.
+
+| Modo individual | Reglas |
+| --- | --- |
+| Arcade | Nueve combates. El último rival tiene energía completa al inicio y más daño cuerpo a cuerpo. |
+| Historia | El mismo recorrido con un prólogo y un final para cada luchador. |
+| Supervivencia | Conservas la vida y recuperas hasta 12 puntos tras ganar. |
+| Torneo | Cuartos, semifinal y final. Se sortean los resultados de los cruces sin jugador humano. |
+| Equipos | Tres contra tres con compañeros al azar. El ganador sigue luchando con su vida restante. |
+| Práctica | Energía y tiempo ilimitados, recuperación automática y guardia opcional. |
+
+Contra CPU y Duelo 2J admiten uno, tres o cinco asaltos al mejor de la serie. Modos + también incluye volumen de música, efectos y narración por voz del sistema (desactivada al inicio), vibración para dispositivos compatibles y efectos de cámara. En la liga permite elegir una de tres ranuras desde el menú principal y consultar calendario e historial de campeonatos terminados desde esta versión.
+
+### Técnicas de combate
+
+| Técnica | Botones de J1 por defecto |
+| --- | --- |
+| Carrera o evasión | Dos pulsaciones rápidas hacia el rival o en sentido contrario |
+| Lanzamiento | F + D muy cerca del rival en el suelo |
+| Golpe fuerte adicional | Mantén F o D en posición neutra |
+| Triple | Encadena F, F y D sin perder el combo |
+| Contraataque | Activa la guardia justo antes de recibir un golpe bloqueable cuerpo a cuerpo |
+| Definitivo | A + E con 100 de energía. Consume toda la barra y duplica el daño base del poder. |
+
+Las combinaciones usan las acciones asignadas a cada jugador. Si personalizas los botones, conserva la misma combinación de acciones.
+
+### Sala privada experimental
+
+Se incluye el servidor de salas. No hay un servicio público permanente. En la carpeta del proyecto, con Node.js 20 o posterior, ejecuta `npm ci` y `npm run rooms`. Abre `http://127.0.0.1:8787/` en dos ventanas para una prueba local. El servidor escucha en el equipo local por defecto. Para acceso remoto se necesita un servidor accesible con HTTPS y un proxy que conserve Host y permita WebSocket en `/sala`.
+
+J1 selecciona los dos luchadores y abre **Modos + → Crear sala**. J2 abre la misma dirección en su navegador e introduce el código en **Modos + → Entrar**. Cada participante usa los controles de J1 en su equipo. El anfitrión calcula el combate y controla la pausa. La sala termina tras un asalto, al desconectarse o a los diez minutos. La latencia afecta a J2. Usa la beta con personas de confianza.
+
+### Compilación y pruebas
+
+Tras `npm ci`, ejecuta `npm run build` para el ZIP y la web. Usa `npm test` y `npm run test:extras` para las pruebas de Chromium, incluidas las salas locales. Con NSIS 3.11, Python 3 y Node.js, `npm run windows` genera la edición ligera. En Linux `npm run desktop` crea la edición independiente a partir del ZIP oficial de Electron para Windows x64, comprobando su SHA-256 antes de empaquetar.
 
 ## Nuevos luchadores
 
@@ -138,7 +184,7 @@ Puedes indicar la ruta de un navegador ya instalado mediante la variable de ento
 - `tests/` incluye pruebas de controles, ataques y enfrentamientos.
 - `demo/` conserva la simulación inicial de 30 segundos entre Kaíro y Naya, anterior a la incorporación de Roko. La partida real se decide con los controles y la IA.
 
-## Windows 11 de 64 bits
+## Edición ligera para Windows 11 de 64 bits
 
 [Descargar el instalador de Duelo al ocaso](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-al-Ocaso-Setup.exe)
 

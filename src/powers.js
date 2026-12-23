@@ -39,7 +39,7 @@ function castPower(p,q){
   p.act.dashing=true
   return
  }
- const s={i,id,x,y:F-294,t:0,charged:p.act.charged}
+ const s={i,id,x,y:F-294,t:0,charged:p.act.ultimate?2:p.act.charged}
  if(id===0){tone(760,89,.54,.32,'triangle');burst(.52,3800,290,.76,i?.41:-.41)}
  if(id===2){s.y=F-46;s.x=p.x+dir(i)*106;shake=9;tone(149,29,.61,.77);burst(.53,530,68,1.3)}
  if(id===3){

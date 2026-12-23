@@ -174,6 +174,24 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
  #panel:not(.compact) #options #choose button{font-size:3.26cqw}
  #arena:has(#panel.league){height:min(185vw,100dvh - 54px)}
 }
+#extras{background:linear-gradient(150deg,#201936,#0d0e24 55%);color:white;width:min(640px,95vw);max-height:90dvh;border:1px solid #695779;border-radius:16px;padding:0 20px 20px;font-size:15px;line-height:1.45;overscroll-behavior:contain}
+#extras::backdrop{background:#07071bd9}
+#extras header,#extras label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+#extras header{position:sticky;top:0;background:#201936;padding:14px 0;font-size:21px;font-style:italic;z-index:2}
+#extras button,#extras select{padding:9px 12px;border:1px solid #514865;background:#292642;color:white;border-radius:8px;font-size:14px;text-align:left;touch-action:pan-y}
+#extras button:hover,#extras button:focus{border-color:#ffcf56;background:#383457}
+#extras small{display:block;color:#dbd8ee;font-weight:400;font-size:13px;margin-top:3px}
+#extras h3,#cards b,#more{color:#ffd365}
+#extras h3{margin:18px 0 5px;text-transform:uppercase;letter-spacing:1px;font-size:14px}
+#extras input{accent-color:#ffc857}
+#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#calendar,#records{white-space:pre-line;font-size:13px;color:#dcdeff;line-height:1.8}
+#calendar{color:#79e7de;margin-bottom:12px}
+#level button{font-size:1.04cqw}
+#bar{gap:6px}
+#tag{max-width:76cqw}
+@media(max-width:1210px){#keyhelp{display:none}}
+@media(max-width:550px){#bar{gap:3px}#bar button{font-size:10px;padding:0 4px}#cards{grid-template-columns:1fr}#extras{font-size:13px}#extras input{max-width:36vw}#panel:not(.compact) #options #level button{font-size:3cqw}}
 </style></head>
 <body><main id="box"><div id="arena"><canvas width="1600" height="900" aria-label="Duelo al ocaso"></canvas>
 <section id="panel"><div id="tag">ARCADE &nbsp; / &nbsp; 1 JUGADOR</div><h1 id="banner">DUELO<span>AL OCASO</span></h1>
@@ -184,11 +202,11 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 <div id="rules">Gana quien sume más victorias. Desempate por diferencia de vida y después por daño causado.</div>
 </div><div id="options"><div id="setup">
 <div id="mode"><button aria-pressed="true">Contra CPU</button><button aria-pressed="false">Campeonato 1J</button><button aria-pressed="false">Campeonato 2J</button><button aria-pressed="false">Duelo 2J</button></div><fieldset id="choose"><legend>Elige tu luchador</legend><button aria-pressed="true">Kaíro</button><button aria-pressed="false">Naya</button><button aria-pressed="false">Roko</button><button aria-pressed="false">Rin</button><button aria-pressed="false">Zhen</button><button aria-pressed="false">Sol</button><button aria-pressed="false">Nexo</button><button aria-pressed="false">Ira</button><button aria-pressed="false">Zahra</button><button aria-pressed="false">Mako</button></fieldset><div id="leagueInfo" hidden></div><button id="rival">Rival · Roko</button>
-<div id="second" hidden></div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button></fieldset></div>
+<div id="second" hidden></div><fieldset id="level"><legend>Dificultad</legend><button aria-pressed="false">Fácil</button><button aria-pressed="true">Normal</button><button aria-pressed="false">Difícil</button><button aria-pressed="false">Experto</button><button aria-pressed="false">Leyenda</button></fieldset></div>
 <button id="start" disabled>CARGANDO…</button><button id="menu" hidden>Volver al menú</button></div><div id="moves"><div id="location"></div><div id="powerInfo"></div></div></section></div>
 <div id="touch" hidden><div><button data-key="up">↑</button><button data-key="left">←</button><button data-key="right">→</button></div><div><button data-key="skill">Única</button><button data-key="guard">Cubrir</button><button data-key="super">Poder</button><button data-key="punch">Puño</button><button data-key="kick">Patada</button></div></div>
 <div id="bar"><div id="keyhelp"></div>
-<span id="vshelp" hidden></span><button id="help">Controles</button><button id="pause" hidden>Pausa</button><button id="sound">Sonido · Sí</button><button id="full">Pantalla completa</button></div>
+<span id="vshelp" hidden></span><button id="more">Modos +</button><button id="help">Controles</button><button id="pause" hidden>Pausa</button><button id="sound">Sonido · Sí</button><button id="full">Pantalla completa</button></div>
 <dialog id="controls" aria-labelledby="configTitle">
 <header><h2 id="configTitle">Controles</h2><button id="done">Cerrar</button></header>
 <div id="persons" class="tabs"><button>Jugador 1</button><button>Jugador 2</button></div>
@@ -201,4 +219,25 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 <p>Desde el suelo, pulsa Única para la patada de tu luchador. Guardia + puño hace un gancho, guardia + patada un barrido y avance + patada un rodillazo. En el aire puedes usar puño o patada. Pulsa Poder para lanzarlo o mantenlo 1 segundo para causar un 50 % más de daño. Ambas versiones consumen 40 de energía.</p>
 <p>Esc pausa o cancela una asignación. En el menú, L1 cambia de modo y R1 cambia de rival en mandos estándar. En pausa, Guardia vuelve al menú.</p></details>
 <footer><span id="saved"></span><button id="resetControls">Restablecer todo</button></footer>
-</dialog></main>
+</dialog><dialog id="extras">
+<header><strong id="extraTitle">Otros modos · 1J</strong><button id="closeMore">Volver ×</button></header>
+<div id="cards"></div>
+<section id="rooms"><h3>Sala privada · Beta</h3>
+<p>Abre el juego desde el servidor de salas de Duelo. J1 elige los dos luchadores. Cada equipo usa sus controles de J1. La sala dura un asalto.</p>
+<div id="roomButtons"><button id="hostRoom">Crear sala</button> <input aria-label="Código de sala" id="roomCode" maxlength="10" placeholder="Código" size="11"> <button id="joinRoom">Entrar</button> <button id="leaveRoom" hidden>Cancelar</button><p id="roomStatus"></p></div></section>
+<h3>Partida</h3>
+<label>Contra CPU o Duelo 2J <select data-setting="best"><option value="1">Un asalto</option><option value="3">Al mejor de 3</option><option value="5">Al mejor de 5</option></select></label>
+<label>Guardia del rival en práctica <input type="checkbox" data-setting="dummy"></label>
+<label>Guardado de campeonato <select data-setting="slot"><option value="1">Liga 1</option><option value="2">Liga 2</option><option value="3">Liga 3</option></select></label>
+<h3>Sonido y acción</h3>
+<label>Música <input type="range" min="0" max="1" step=".01" data-setting="music"></label>
+<label>Efectos <input type="range" min="0" max="1" step=".01" data-setting="fx"></label>
+<label>Voz del sistema <input type="range" min="0" max="1" step=".01" data-setting="voice"></label>
+<label>Vibración del mando <input type="checkbox" data-setting="rumble"></label>
+<label>Zoom e iluminación <input type="checkbox" data-setting="cinema"></label>
+<h3>Técnicas</h3>
+<p>Puño + patada para lanzar de cerca. Poder + única con la barra llena para el definitivo. Mantén puño o patada para añadir un golpe fuerte. Encadena puño, puño y patada para el triple.</p>
+<p>Pulsa dos veces hacia delante para correr o hacia atrás para esquivar. Cúbrete justo al recibir el golpe para dejar al rival vulnerable.</p>
+<h3>Campeonato</h3><div id="calendar"></div><div id="records"></div>
+</dialog>
+</main>

@@ -26,7 +26,7 @@ function selectStage(){
  }
  leagueStage=order[league.length]
 }
-const seasonKey=()=>'roster'+names.length+'.'+(duo()?'duelo.liga.2.'+[choice,rival,level].join('.'):'duelo.liga.1.'+choice+'.'+level)
+const seasonKey=()=> (settings.slot===1?'':'slot'+settings.slot+'.')+'roster'+names.length+'.'+(duo()?'duelo.liga.2.'+[choice,rival,level].join('.'):'duelo.liga.1.'+choice+'.'+level)
 const rounds=names.length-1
 // Circle schedule. The human stays in slot zero, the others rotate.
 function fixtures(day){
@@ -57,7 +57,7 @@ function resumeLeague(){
 function saveLeague(){
  const key=seasonKey(),finished=league.length===rounds
  const data=duo()?{days:league,pending}:league
- if(finished){stageOrders.delete(key+'.stages');sessionLeagues.delete(key)}
+ if(finished){archiveLeague();stageOrders.delete(key+'.stages');sessionLeagues.delete(key)}
  else sessionLeagues.set(key,data)
  try{
   if(finished){localStorage.removeItem(key);localStorage.removeItem(key+'.stages')}
@@ -84,7 +84,7 @@ function simulateDay(){
  try{
   for(const [a,b] of pairs.slice(scores.length)){
    simPair=[a,b];players=[person(0),person(1)];shots=[];fx=[];clock=60
-   rest=[1.28,.82,.39][level];think=.18;decision={}
+   rest=[1.28,.82,.39,.27,.18][level];think=.18;decision={}
    leftAI={rest,think,decision:{}}
    while(clock>0&&players.every(p=>p.hp))combat(1/120)
    scores.push(players.map(p=>p.hp))

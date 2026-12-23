@@ -1,14 +1,20 @@
 {
   "name": "duelo-al-ocaso",
-  "version": "6.0.0",
+  "version": "8.0.0",
   "private": true,
   "scripts": {
     "build": "node scripts/build.cjs",
     "test": "node tests/qa.cjs && node tests/check.cjs && node tests/mobile.cjs && node tests/powers.cjs && node tests/local.cjs && node tests/settings.cjs && node tests/league.cjs && node tests/charge.cjs && node tests/duo.cjs && node tests/standings.cjs && node tests/newcomers.cjs",
-    "windows": "npm run build && makensis windows/launcher.nsi && makensis windows/installer.nsi"
+    "windows": "npm run build && makensis windows/launcher.nsi && makensis windows/installer.nsi",
+    "rooms": "node scripts/rooms.cjs",
+    "desktop": "npm run build && python3 windows/desktop.py",
+    "test:extras": "node tests/plus.cjs && node tests/final.cjs && node tests/rooms.cjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",
     "playwright": "1.62.1"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
   }
 }

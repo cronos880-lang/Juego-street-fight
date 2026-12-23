@@ -15,7 +15,7 @@ Descomprime el ZIP y abre **Duelo-jugable.html** con Chrome, Edge o Firefox. Fun
 
 ## Versión 8.0
 
-- [Instalador independiente para Windows x64](https://github.com/cronos880-lang/Juego-street-fight/releases/download/v8.0.0/Duelo-Escritorio-x64.exe) con Electron. Funciona sin Edge. F11 alterna la pantalla completa y el menú Pantalla permite elegir tamaño de ventana y recordar el arranque a pantalla completa.
+- **Edición independiente para Windows x64** con Electron. Para crear el instalador desde el código fuente, consulta la sección de compilación. Funciona sin Edge. F11 alterna la pantalla completa y el menú Pantalla permite elegir tamaño de ventana y recordar el arranque a pantalla completa.
 - [Instalador ligero para Windows x64](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-al-Ocaso-Setup.exe) con Edge. Utiliza la misma ruta de instalación de la versión 6.
 - [Juego sin instalación](https://raw.githubusercontent.com/cronos880-lang/Juego-street-fight/main/Duelo-jugable.zip) para abrir con un navegador.
 

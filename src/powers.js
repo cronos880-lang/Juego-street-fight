@@ -37,7 +37,7 @@ function castPower(p,q){
   p.act.dashing=true
   return
  }
- const s={i,id,x,y:F-294,t:0}
+ const s={i,id,x,y:F-294,t:0,charged:p.act.charged}
  if(id===0){tone(760,89,.54,.32,'triangle');burst(.52,3800,290,.76,i?.41:-.41)}
  if(id===2){s.y=F-46;s.x=p.x+dir(i)*106;shake=9;tone(149,29,.61,.77);burst(.53,530,68,1.3)}
  if(id===3){
@@ -57,14 +57,14 @@ function updatePowers(dt){
   if(s.id===3){
    if(s.t>=.5&&!s.bloom){
     s.bloom=true;burst(.52,420,5900,.64);tone(890,122,.35,.27,'triangle')
-    if(abs(q.x-s.x)<143)strike(p,q,'power',q.x,F-q.y-205)
+    if(abs(q.x-s.x)<143)strike(p,q,'power',q.x,F-q.y-205,s.charged)
    }
    return s.t<.89
   }
   if(s.id===7){
    s.y=-110+1950*s.t*s.t
    if(abs(q.x-s.x)<104&&s.y>F-q.y-385&&s.y<F-q.y+50){
-    strike(p,q,'power',s.x,s.y);return false
+    strike(p,q,'power',s.x,s.y,s.charged);return false
    }
    return s.y<F
   }
@@ -75,19 +75,52 @@ function updatePowers(dt){
    if(disc&&!s.back)s.y=F-70-184*abs(sin(s.t*7))
    if(disc&&s.back)s.y=F-70
    if(abs(q.x-s.x)<95&&(wind||q.y<F-s.y+12)){
-    strike(p,q,'power',s.x,s.y);return false
+    strike(p,q,'power',s.x,s.y,s.charged);return false
    }
    return s.x>0&&s.x<W
   }
   const ground=s.id===2
   s.x+=dir(s.i)*(ground?811:1020)*dt
   if(abs(q.x-s.x)<(ground?82:111)&&q.y<(ground?85:174)){
-   strike(p,q,'power',s.x,s.y);return false
+   strike(p,q,'power',s.x,s.y,s.charged);return false
   }
   return s.x>0&&s.x<W
  })
 }
+const chargeSeconds=2
+function advanceCharge(act,held,dt){
+ if(!act.charge){act.t+=dt;return}
+ if(!held){
+  act.charge=0
+  act.t+=dt
+  return
+ }
+ act.charge+=dt
+ // Keep the regular startup for taps, but stop just before casting while held.
+ act.t=min(moveset.power[0]-.0001,act.t+dt)
+ if(act.charge+1e-8<chargeSeconds)return
+ act.charged=true;act.t=moveset.power[0]
+ tone(360,1180,.28,.27,'triangle')
+ burst(.27,600,4500,.55)
+}
+function chargeAura(p,x,y){
+ const u=lim(p.act.charge/chargeSeconds)
+ g.save();g.translate(x,y);g.globalCompositeOperation='lighter'
+ for(let n=0;n<26;n++){
+  const a=n*2.4+time*2,k=(r(n)+time*1.6)%1,d=(1-k)*(128+65*u)+22
+  g.save();g.rotate(a)
+  poly(n%3?color(p.i):white,d,-2,d+8+32*u,0,d,2)
+  g.restore()
+ }
+ for(let n=0;n<3;n++)arc(0,0,45+55*u,n*2.094+time*5,n*2.094+time*5+u*1.95,'#ffec92',5)
+ g.restore()
+}
 function drawPower(s){
+ if(s.charged){
+  const y=s.id===4?F-190:s.y
+  glow(s.x,y,178,150,'#ffbe4588')
+  for(let n=0;n<3;n++)arc(s.x,y,85+9*sin(time*20),time*9+n*2.094,time*9+n*2.094+1.48,'#ffe691',5)
+ }
  const c=color(s.i),d=dir(s.i)
  if(s.id>=4){
   g.save();g.translate(s.x,s.y);g.globalCompositeOperation='lighter'

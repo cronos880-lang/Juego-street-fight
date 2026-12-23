@@ -34,7 +34,7 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 #touch button[data-key=left]{grid-column:1;font-size:calc(var(--b)*.4)}
 #touch button[data-key=right]{font-size:calc(var(--b)*.4)}
 #touch button[data-key=guard]{grid-column:2}
-#touch button[data-key=super]{grid-column:3;color:#4cefff;border-color:#4cefff}
+#touch button[data-key=super]{-webkit-touch-callout:none;grid-column:3;color:#4cefff;border-color:#4cefff}
 #touch button[data-key=punch]{grid-column:2;border-color:#ffa64b}
 #touch button[data-key=kick]{grid-column:3;border-color:#ffe663}
 @media(max-width:1010px),(pointer:coarse){#keyhelp{display:none}#bar{height:44px;gap:7px}#bar button{font-size:12px;height:30px}#arena{width:min(100vw,calc((100dvh - 44px)*16/9))}}
@@ -127,6 +127,11 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
  #panel.league #options{width:96cqw}
  #panel.league #options button{padding:2.5cqw 0;font-size:3.3cqw}
 }
+#touch button[data-key=skill].down{color:#241333}
+#touch button[data-key=super].down{
+ background:radial-gradient(circle,#181329 59%,transparent 61%),conic-gradient(#ffcf56 var(--charge,0%),#397087 0);
+ color:white;filter:none;border-color:#ffc957
+}
 </style></head>
 <body><main id="box"><div id="arena"><canvas width="1600" height="900" aria-label="Duelo al ocaso"></canvas>
 <section id="panel"><div id="tag">ARCADE &nbsp; / &nbsp; 1 JUGADOR</div><h1 id="banner">DUELO<span>AL OCASO</span></h1>
@@ -149,7 +154,7 @@ kbd{display:inline-block;font:700 13px Arial;color:white;border:1px solid #fffff
 <div id="padStatus"></div>
 <p id="tip"></p>
 <details><summary>Técnicas y atajos</summary>
-<p>Desde el suelo, pulsa Única para la patada de tu luchador. Guardia + puño hace un gancho, guardia + patada un barrido y avance + patada un rodillazo. En el aire puedes usar puño o patada. Poder consume 40 de energía.</p>
+<p>Desde el suelo, pulsa Única para la patada de tu luchador. Guardia + puño hace un gancho, guardia + patada un barrido y avance + patada un rodillazo. En el aire puedes usar puño o patada. Pulsa Poder para lanzarlo o mantenlo 2 segundos para causar un 50 % más de daño. Ambas versiones consumen 40 de energía.</p>
 <p>Esc pausa o cancela una asignación. En el menú, L1 cambia de modo y R1 cambia de rival en mandos estándar. En pausa, Guardia vuelve al menú.</p></details>
 <footer><span id="saved"></span><button id="resetControls">Restablecer todo</button></footer>
 </dialog></main>

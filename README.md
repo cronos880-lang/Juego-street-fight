@@ -1,6 +1,6 @@
 # Duelo al ocaso
 
-Juego de lucha 2D con ocho personajes, ocho escenarios y ocho temas musicales. El personaje del jugador 1 determina el escenario y la música. Cada asalto dura hasta 60 segundos.
+Juego de lucha 2D con ocho personajes, ocho escenarios y ocho temas musicales. La música depende del personaje de J1. También determina el escenario salvo en Campeonato. Cada asalto dura hasta 60 segundos.
 
 - **Contra CPU** permite elegir entre dificultad fácil, normal o difícil.
 - **Campeonato** enfrenta a los ocho luchadores en una liga de siete jornadas.
@@ -14,7 +14,7 @@ Descomprime el ZIP y abre **Duelo-jugable.html** con Chrome, Edge o Firefox. Fun
 
 ## Campeonato
 
-Elige personaje y dificultad. Te enfrentas una vez a cada uno de los otros siete luchadores. En cada jornada el motor simula los tres duelos restantes entre rivales controlados por la máquina. Perder un combate no te elimina.
+Elige personaje y dificultad. Te enfrentas una vez a cada uno de los otros siete luchadores. Se sortean siete escenarios distintos para la liga. En cada jornada el motor simula los tres duelos restantes entre rivales controlados por la máquina. Perder un combate no te elimina.
 
 Después de cada jornada verás los cuatro resultados con la vida restante y la clasificación por victorias (V), empates (E), derrotas (D) y diferencia de vida. Gana quien acumule más victorias. En caso de empate se compara la suma de vida propia menos la del rival en cada combate y luego el daño total causado. Si todo coincide, se comparte el título.
 
@@ -76,11 +76,11 @@ Pulsa **E** (J1), **Y** (J2), **R2** o **Única** en la pantalla táctil. Se ini
 | F o D durante un salto | Puñetazo o patada aérea |
 | P o Esc | Pausar o continuar |
 
-En móvil usa los botones táctiles. Para hacer un gancho, mantén pulsado **Cubrir** y toca **Puño**. Para el rodillazo, mantén la flecha derecha y toca **Patada**.
+En móvil abre el juego en el navegador y gira la pantalla en horizontal. Al iniciar el combate aparecen los botones táctiles. Para hacer un gancho, mantén pulsado **Cubrir** y toca **Puño**. Para el rodillazo, mantén la flecha derecha y toca **Patada**.
 
 ## Poderes especiales
 
-Pulsa **A** o toca **Poder** con los pies en el suelo y al menos 40 de energía.
+Pulsa **A** (J1), **H** (J2), **Triángulo** o **Poder** en la pantalla táctil con los pies en el suelo y al menos 40 de energía. Mantén el botón dos segundos para disparar automáticamente con un 50 % más de daño, redondeado al entero más cercano. Soltar antes lanza el ataque normal. Ambas versiones gastan 40 de energía y puedes recibir golpes mientras cargas.
 
 | Personaje | Ataque | Defensa |
 | --- | --- | --- |

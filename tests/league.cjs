@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.screenshot({path:'test-results/'+(guard?'guard':'impact')+'.jpg'})
  }
  await p.evaluate(()=>{initialize();show('menu')})
- const rivals=new Set()
+ const rivals=new Set(),backgrounds=new Set()
  for(let day=0;day<7;day++){
   const result=await p.evaluate(day=>{
    start();show('fight')
@@ -36,7 +36,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   },day)
   console.log(result)
   assert.equal(result[0],day+1);assert.equal(result[1],'result')
-  rivals.add(result[2])
+  rivals.add(result[2]);backgrounds.add(await p.evaluate(()=>stageId()))
   assert(result[3].every(n=>n===day+1))
   assert(result[4].every(pair=>pair.some(h=>h<100)))
   if(day===0){
@@ -45,7 +45,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }
   if(day===3||day===6)await p.screenshot({path:'test-results/day'+day+'.jpg'})
  }
- assert.equal(rivals.size,7)
+ assert.equal(rivals.size,7);assert.equal(backgrounds.size,7)
  assert.deepEqual(await p.evaluate(()=>[standings()[0].id,standings()[0].w,resumeLeague().length,new Set(names.slice(1).flatMap((_,i)=>fixtures(i).map(pair=>pair.sort().join('-')))).size]),[3,7,0,28])
  await p.setViewportSize({width:390,height:844})
  await p.screenshot({path:'test-results/day-mobile.jpg'})

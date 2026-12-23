@@ -17,7 +17,7 @@ function human(i,dt){
  const state=inputs[i],down=k=>state.held.has(k)||state.pad.has(k)
  state.timer-=dt
  if(state.timer<0)state.queued=''
- const cmd={walk:+down('right')-down('left'),jump:state.jump,guard:down('guard'),attack:state.queued}
+ const cmd={walk:+down('right')-down('left'),jump:state.jump,holdingPower:down('super'),guard:down('guard'),attack:state.queued}
  state.jump=false
  return cmd
 }
@@ -141,7 +141,10 @@ onkeydown=e=>{
  e.preventDefault();if(e.repeat)return
  if(e.code==='Escape'||k==='pause'&&(!i||local))toggle()
  else if(e.code==='Enter'&&!$('panel').hidden&&!$('start').disabled)start()
- else if(k&&(!i||local))press(k,i)
+ else if(k&&(!i||local)){
+  if(k==='super')inputs[i].held.add(k)
+  press(k,i)
+ }
 }
 onkeyup=e=>{
  tested.delete(e.code)

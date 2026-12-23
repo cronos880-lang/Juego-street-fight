@@ -59,16 +59,23 @@ function specialFX(p,k){
 const $=s=>document.getElementById(s),keys=new Set(),pointers=new Map(),rand=Math.random
 let rival=3,choice=0,level=1,scene='menu',time=0,clock=60,age=0,freeze=0,shake=0,flash=0,win=-1,players=[],shots=[],fx=[],rest=0,think=0,decision={},local=false,previous='',audio,master,enabled=true,beat=0,nextBeat=0
 const dir=i=>i?-1:1,who=i=>i?rival:choice,color=i=>colors[who(i)],clamp=(x,l,h)=>max(l,min(h,x))
-function tone(a,b,d,v,type='sine',delay=0){
+function tone(a,b,d,v,type='sine',delay=0,bus=master){
  if(simulating||!audio||!enabled)return
  let o=audio.createOscillator(),m=audio.createGain(),t=audio.currentTime+delay
  o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d)
  m.gain.setValueAtTime(.001,t);m.gain.exponentialRampToValueAtTime(v,t+.006);m.gain.exponentialRampToValueAtTime(.001,t+d)
- o.connect(m);m.connect(master);o.start(t);o.stop(t+d+.01)
+ o.connect(m);m.connect(bus);o.start(t);o.stop(t+d+.01)
 }
+let hitBus
 function unlock(){
  if(!enabled)return
- try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.56;master.connect(audio.destination)}audio.resume()}catch{}
+ try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.56;master.connect(audio.destination)
+  hitBus=audio.createGain();hitBus.gain.value=2
+  const limiter=audio.createDynamicsCompressor()
+  limiter.threshold.value=-2;limiter.knee.value=3;limiter.ratio.value=10
+  limiter.attack.value=.002;limiter.release.value=.085
+  hitBus.connect(limiter);limiter.connect(master)
+ }audio.resume()}catch{}
 }
 const tracks=TRACK_DATA,score=new Audio(tracks[0])
 let song=0
@@ -79,16 +86,20 @@ function soundtrack(reset=false){
  if(enabled&&['intro','fight'].includes(scene))score.play().catch(()=>{})
  else score.pause()
 }
-function burst(length,lo,hi,volume,pan=0,wait=0,attack=.006){
+function burst(length,lo,hi,volume,pan=0,wait=0,attack=.006,bus=master){
  if(simulating||!audio||!enabled)return
  const t=audio.currentTime+wait,n=audio.createBufferSource(),d=audio.createBuffer(1,Math.ceil(audio.sampleRate*length),audio.sampleRate),v=d.getChannelData(0)
  for(let j=0;j<v.length;j++)v[j]=rand()*2-1
  const f=audio.createBiquadFilter(),amp=audio.createGain(),p=audio.createStereoPanner()
  f.type='bandpass';f.Q.value=.76;f.frequency.setValueAtTime(lo,t);f.frequency.exponentialRampToValueAtTime(hi,t+length)
  amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(volume,t+attack);amp.gain.exponentialRampToValueAtTime(.0001,t+length)
- p.pan.value=pan;n.buffer=d;n.connect(f);f.connect(amp);amp.connect(p);p.connect(master);n.start(t)
+ p.pan.value=pan;n.buffer=d;n.connect(f);f.connect(amp);amp.connect(p);p.connect(bus);n.start(t)
 }
 function impact(block,m,x){
+ if(!audio||!enabled||simulating)return
+ // Give hits their own mix, limiting peaks before they reach the master.
+ const hitTone=(a,b,d,v,type,delay)=>tone(a,b,d,v,type,delay,hitBus)
+ const hitNoise=(d,l,h,v,pan,wait,attack)=>burst(d,l,h,v,pan,wait,attack,hitBus)
  const pan=clamp((x-800)/900,-.77,.77)
  if(block){
   burst(.074,1530,365,.47,pan)
@@ -97,14 +108,14 @@ function impact(block,m,x){
   return
  }
  const power=m==='power',heavy=['skill','upper','knee','airKick','kick','sweep','cross'].includes(m)
- tone(power?120:heavy?168:236,power?27:heavy?43:67,power?.71:heavy?.33:.19,.74)
- tone(heavy?102:156,54,.164,.3,'triangle')
- burst(.044,6300,1340,.76,pan,0,.002)
- burst(.12,3300,440,.65,pan,.009)
- if(m==='upper'||m==='skill')burst(.21,480,2150,.32,pan,.025)
- burst(power?.84:heavy?.43:.23,heavy?710:1100,113,1.32,pan,.009)
- if(power){burst(.85,5100,220,.71,-pan,.048);tone(660,69,.62,.25,'triangle')}
- if(heavy)burst(.14,2140,310,.4,-pan,.065)
+ hitTone(power?120:heavy?168:236,power?27:heavy?43:67,power?.71:heavy?.33:.19,.74)
+ hitTone(heavy?102:156,54,.164,.3,'triangle')
+ hitNoise(.044,6300,1340,.76,pan,0,.002)
+ hitNoise(.12,3300,440,.65,pan,.009)
+ if(m==='upper'||m==='skill')hitNoise(.21,480,2150,.32,pan,.025)
+ hitNoise(power?.84:heavy?.43:.23,heavy?710:1100,113,1.32,pan,.009)
+ if(power){hitNoise(.85,5100,220,.71,-pan,.048);hitTone(660,69,.62,.25,'triangle')}
+ if(heavy)hitNoise(.14,2140,310,.4,-pan,.065)
 }
 function swing(m,i){
  let kick=['skill','knee','airKick','kick','sweep'].includes(m),air=m.startsWith('air')
@@ -135,7 +146,7 @@ function toggle(){
 function start(){unlock();if(scene==='pause')return toggle()
  if(championship){
   if(league.length===rounds)league=[]
-  rival=fixtures(league.length)[0][1]
+  selectStage();rival=fixtures(league.length)[0][1]
  }
  initialize();previous='';show('intro');tone(320,480,.38,.29)}
 $('start').onclick=start;$('menu').onclick=()=>{initialize();show('menu')};$('pause').onclick=toggle
@@ -143,7 +154,7 @@ $('sound').onclick=()=>{enabled=!enabled;$('sound').textContent='Sonido · '+(en
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('box').requestFullscreen()}catch{$('full').textContent='Usa el modo horizontal'}}
 for(let group of ['choose','level'])Array.from($(group).querySelectorAll('button')).forEach((el,n)=>el.onclick=()=>{
  for(let item of $(group).querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===el))
- if(group==='choose'){if(n===rival)rival=choice;choice=n;syncRival();soundtrack();if(enabled)score.play().catch(()=>{})}else {level=n;if(championship)previewLeague()}
+ if(group==='choose'){if(n===rival)rival=choice;choice=n;syncRival();soundtrack();if(enabled)score.play().catch(()=>{})}else {level=n;if(championship)syncRival()}
 })
 Array.from($('mode').children).forEach((el,i)=>el.onclick=()=>{
  local=i===2;championship=i===1
@@ -155,7 +166,7 @@ function syncRival(){
  $('rival').hidden=championship;$('leagueInfo').hidden=!championship
  if(championship)previewLeague()
  else $('start').textContent='JUGAR'
- $('location').textContent=stages[choice]+'   ·   ♫ '+themes[choice]
+ $('location').textContent=stages[stageId()]+'   ·   ♫ '+themes[choice]
  $('keyhelp').hidden=local
  $('vshelp').hidden=!local
  $('choose').querySelector('legend').textContent=local?'Jugador 1':'Elige tu luchador'
@@ -172,7 +183,7 @@ function cycleRival(delta){
 $('rival').onclick=()=>cycleRival(1)
 for(let el of document.querySelectorAll('[data-key]')){
  let key=el.dataset.key
- el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,key);el.classList.add('down');press(key)}
+ el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,key);el.classList.add('down');if(key==='super')keys.add(key);press(key)}
  el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{pointers.delete(e.pointerId);if(![...pointers.values()].includes(key)){el.classList.remove('down');keys.delete(key)}}
  el.oncontextmenu=e=>e.preventDefault()
 }
@@ -241,7 +252,8 @@ function advance(p,cmd,dt){
  p.guard=false;p.dx=0
  if(p.stun>0)return
  if(p.act){
- p.act.t+=dt
+ if(p.act.move==='power'&&!p.act.used)advanceCharge(p.act,cmd.holdingPower,dt)
+ else p.act.t+=dt
  let {move,t}=p.act,[w,a,b]=technique(p,move)
  if(move==='skill')stepKick(p,dt)
  else if(t>=w+a+b)p.act=null
@@ -261,7 +273,9 @@ function advance(p,cmd,dt){
  if(m==='punch')m=p.combo%2?'cross':'jab'
  if(m==='kick'&&p.guard)m='sweep'
  if(m==='super')m='power'
- begin(p,m);if(!simulating)inputs[p.i].queued=''
+ begin(p,m)
+ if(m==='power'&&p.act&&cmd.holdingPower)p.act.charge=dt
+ if(!simulating)inputs[p.i].queued=''
  }
  }
  if(!p.guard&&p.act?.move!=='skill'&&(!p.act||p.y>0)){
@@ -270,9 +284,9 @@ function advance(p,cmd,dt){
  p.x+=p.dx*dt
  }
 }
-function strike(a,b,m,x,y){
+function strike(a,b,m,x,y,charged=false){
  let block=b.guard||b.block>0,d=technique(a,m)[4],low=m==='sweep'
- if(m==='power')d=powers[who(a.i)].damage
+ if(m==='power')d=Math.round(powers[who(a.i)].damage*(charged?1.5:1))
  if(block&&(low||(m==='power'&&who(a.i)===2)))block=false
  if(block)d=m==='power'?3:0
  b.hp=max(0,b.hp-d)
@@ -310,7 +324,7 @@ function combat(dt){
  for(let p of players){
  let q=players[1-p.i],act=p.act
  if(act?.dashing&&!act.connected&&act.t<=.56&&abs(p.x-q.x)<267&&q.y<178){
- act.connected=true;hits.push([p,q,'power',q.x-dir(p.i)*65,F-240])
+ act.connected=true;hits.push([p,q,'power',q.x-dir(p.i)*65,F-240,act.charged])
  }
  if(!act||act.used)continue
  let {move,t}=act,[w,d,,range]=technique(p,move)
@@ -399,10 +413,12 @@ function drawPlayer(p){
    g.restore()})
  }
  if(k===22){
- let x0=x-dir(p.i)*90,v=p.act.t/.31
+ let x0=x-dir(p.i)*90,v=p.act.charge?min(1,p.act.charge/.31):p.act.t/.31
+ if(p.act.charge)chargeAura(p,x0,y-206)
  glow(x0,y-206,167*v,144*v,color(p.i)+'dd');glow(x0,y-206,68*v,60*v,white)
  }
 }
+const touchPower=document.querySelector('[data-key=super]')
 function drawHud(){
  rect(grad(0,0,0,165,'#05031de0','#09061a00'),0,0,1600,174)
  for(let p of players){
@@ -424,7 +440,14 @@ function drawHud(){
  let align=i?'right':'left',x=i?1517:83
  label(names[who(i)],x,45,38,white,align,6)
  label(local?'J'+(i+1):i?'CPU':'TÚ',x,136,25,c,align,5)
- label(p.warning?'FALTA ENERGÍA':mana>=40?powers[who(i)].name.toUpperCase():'ENERGÍA',i?1541:59,791,21,p.warning?'#ffa34d':white,align,5)
+ const charging=p.act?.charge&&!p.act.used
+ const percent=charging?floor(p.act.charge*100/chargeSeconds+1e-6):p.act?.charged?100:0
+ if(!i&&touchPower.classList.contains('down'))touchPower.style.setProperty('--charge',percent+'%')
+ if(charging){
+  const u=lim(p.act.charge/chargeSeconds),cx=i?1254:56
+  rect(ink,cx,747,290,13);rect('#ffe796',cx+3,750,284*u,7)
+ }
+ label(charging?'CARGA  '+percent+' %':p.act?.charged?'¡PODER MÁXIMO!':p.warning?'FALTA ENERGÍA':mana>=40?powers[who(i)].name.toUpperCase():'ENERGÍA',i?1541:59,791,21,p.warning?'#ffa34d':white,align,5)
  if(p.act?.move==='skill')label(kicks[who(i)].name.toUpperCase(),x,179,27,white,align,6)
  if(p.combo>=2&&p.chain>0)label(p.combo+' GOLPES',i?1500:100,239,41,c,align,8)
 
@@ -436,7 +459,8 @@ function render(){
  g.save()
  let home=scene==='menu'
  g.translate(shake*sin(time*245),shake*cos(time*322))
- g.drawImage(choice?sheets[12+choice]:bg,-24,-23,1648,928)
+ const stage=stageId()
+ g.drawImage(stage?sheets[12+stage]:bg,-24,-23,1648,928)
  glow(430,361,238,156,'#ffb05d38');petals(time,false)
  for(let p of players){
  if(home){p.x=p.i?1320:280;p.y=0}

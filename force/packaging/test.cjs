@@ -66,15 +66,35 @@ server.listen(0,'127.0.0.1',async()=>{
    return variants
   })
   for(let n=1;n<3;n++)assert(combat[n][0]<combat[n-1][0]&&combat[n].slice(1).every((v,i)=>v>combat[n-1][i+1]))
+  for(let j=0;j<10;j++){
+   await p.evaluate(j=>{
+    stage=j;deploy();events=[];surface=[];mapY=mapHeight-H-140;plane.inv=90;plane.cd=60
+    fortress();step(390);render()
+    if(!boss.volley||!boss.volley.length)throw Error('Missing warning '+j)
+    for(const x of boss.model.spots){
+     if(bossContact(boss,boss.x+x,boss.y+boss.model.sight)!==2)throw Error('Weak point '+j)
+    }
+   },j)
+   if(width===393)await p.screenshot({path:'build/boss-'+j+'.jpg',scale:'css',quality:90})
+   await p.evaluate(()=>{
+    const before=bombs
+    bomb();step(55)
+    if(boss.model.type==='air'?bombs!==before:bombs!==before-1||boss.hp>=boss.max)throw Error('Bomb '+stage)
+    step(840)
+    if(boss.phase<6||!hazards.length||hazards.some(b=>!Number.isFinite(b.x+b.y)))throw Error('Volley '+stage)
+    boss.hp=boss.max;bombs=0;plane.cd=0;plane.power=4
+    for(let i=0;i<3600&&!winTimer;i++){plane.x=boss.x+boss.model.spots[0];step(1)}
+    if(!winTimer)throw Error('Cannon '+stage)
+   })
+  }
   const checks=await p.evaluate(()=>{
    const results=[]
    for(let j=0;j<10;j++){
     stage=j;deploy()
-    step(570);render()
-    plane.inv=300
+    plane.inv=300;step(215);render()
     step(120*waveEnd())
     if(!boss)throw Error('Missing boss')
-    step(60);render()
+    step(150);render()
     damage(boss,10000);step(330);render()
     if(!returning)throw Error('Missing landing '+[j,state,boss.hp,winTimer,deck,t])
     step(400)

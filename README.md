@@ -2,9 +2,28 @@
 
 ![Pantalla de inicio](force/captures/menu1280.jpg)
 
-Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez enfrentamientos con fortalezas y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
+Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 3.0
+## Versión 4.0
+
+![Los diez jefes de misión](force/captures/jefes.jpg)
+
+Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles un 13 % de salud por bomba. Todos se pueden derrotar con el cañón.
+
+| Misión | Jefe | Cómo esquivarlo |
+| --- | --- | --- |
+| 01 | Bombardero Gavilán | Pasa entre los disparos en abanico. |
+| 02 | Destructor Barracuda | Vigila la salva de proa entre las descargas laterales. |
+| 03 | Torreta Atlas | Cambia de dirección cuando fije sus tres cañones. |
+| 04 | Ala volante Ciclón | Apártate de la trayectoria de sus picados. |
+| 05 | Acorazado Leviatán | Esquiva el barrido de costado y la batería de proa. |
+| 06 | Búnker Caldera | Alterna los flancos para evitar los anillos y las ráfagas dirigidas. |
+| 07 | Superbombardero Fénix | Busca el hueco en la cortina y vigila los cazas de escolta. |
+| 08 | Tanque Tempestad | Muévete después de que apunte el doble cañón. |
+| 09 | Caza doble Eclipse | Cruza las ráfagas con un tonel cuando converjan. |
+| 10 | Fortaleza Coloso | Reserva el tonel para los anillos de la última fase. |
+
+## Escenarios
 
 Cada misión tiene su propio recorrido y música. Despega del portaaviones y busca objetivos entre islas, muelles, selva, tormentas, ciudades, volcanes, pistas de aviación y montañas nevadas. Las dos últimas misiones transcurren bajo reflectores nocturnos y en una fortaleza naval. Puedes saltar el despegue y el aterrizaje con Intro, un toque en la pantalla o el botón de aceptar del mando.
 
@@ -37,7 +56,7 @@ El avión dispara automáticamente. El punto azul del centro de la cabina indica
 | Pausa | P o Esc | Start | II |
 | Precisión | Mayús izquierda | Inclinar ligeramente el stick | Arrastrar despacio |
 
-El tonel protege durante 0,85 segundos y vuelve a estar disponible a los cuatro segundos. Las bombas se reservan para barcos, convoyes, hangares y baterías. Acércate al objetivo para mover la mira amarilla y pulsa X. La explosión despeja los proyectiles cercanos. Si no hay blanco, no gastas munición. Cada dos objetivos destruidos se suelta una recarga B que debes recoger. Recoge P para mejorar el cañón, ✦ para añadir escoltas, B para reponer bombas y + para reparar el avión. Usa F para pantalla completa y M para sonido.
+El tonel protege durante 0,85 segundos y vuelve a estar disponible a los cuatro segundos. Las bombas se reservan para barcos, convoyes, hangares, baterías y jefes de superficie. Acércate al objetivo para mover la mira amarilla y pulsa X. La explosión despeja los proyectiles cercanos. Si no hay blanco, no gastas munición. Cada dos objetivos destruidos se suelta una recarga B que debes recoger. Recoge P para mejorar el cañón, ✦ para añadir escoltas, B para reponer bombas y + para reparar el avión. Usa F para pantalla completa y M para sonido.
 
 ![Combate](force/captures/mission1280.jpg)
 
@@ -47,6 +66,6 @@ El juego está en `force/web`. Se puede servir por HTTPS como aplicación web in
 
 Desde `force/` se puede ejecutar `bash packaging/build.sh` con NSIS 3.11 y Python 3 para Windows y ZIP. Para Android, `bash packaging/android.sh` usa Java 21 y necesita las variables TOOLS (ruta absoluta a Android Build Tools 35), ANDROID_JAR (plataforma 35), ECJ (compilador Eclipse 3.38), KEYSTORE y FORCE_PASS. Las claves de firma se mantienen fuera del repositorio. Usa un certificado de firma propio para las compilaciones independientes.
 
-Tras instalar las dependencias del repositorio con npm ci, ejecuta `node packaging/test.cjs` desde `force/` con Chromium de Playwright o CHROMIUM_PATH. Las pruebas automatizadas simulan controles, progresión, derrota, desbloqueos y recarga sin conexión. Para verificar las transiciones de misión se fuerza la derrota de los jefes.
+Tras instalar las dependencias del repositorio con npm ci, ejecuta `node packaging/test.cjs` desde `force/` con Chromium de Playwright o CHROMIUM_PATH. Las pruebas automatizadas simulan controles, progresión, derrota, desbloqueos y recarga sin conexión. Se prueba la derrota de cada jefe con el cañón y sin bombas. Las pruebas de transición fuerzan la derrota tras comprobar su aparición.
 
 La rama [main](https://github.com/cronos880-lang/Juego-street-fight/tree/main) conserva Duelo al ocaso.

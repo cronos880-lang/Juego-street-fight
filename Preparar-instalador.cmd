@@ -2,7 +2,7 @@
 setlocal
 pushd "%~dp0" || exit /b 1
 if exist "Duelo-Escritorio-x64.exe" goto verificar
-copy /b "Duelo.parte1"+"Duelo.parte2" "Duelo-Escritorio-x64.exe" >nul
+copy /b Duelo.parte1+Duelo.parte2 Duelo-Escritorio-x64.exe >nul
 if errorlevel 1 goto fallo
 :verificar
 powershell.exe -NoProfile -NonInteractive -Command "if ((Get-FileHash -LiteralPath 'Duelo-Escritorio-x64.exe' -Algorithm SHA256).Hash -ne '9dd6fab792a0a73a2a57e20d703ed212ca1984feecafa48d3f37f368d2ad8023') {exit 1}"

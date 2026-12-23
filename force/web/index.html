@@ -29,7 +29,7 @@
 <button id="play" class="primary">DESPEGAR <span>▶</span></button>
 <button id="mission">01 &nbsp; ISLA BRUMA &nbsp; ›</button>
 <div id="levels" role="group" aria-label="Dificultad"><button>FÁCIL</button><button>NORMAL</button><button>DIFÍCIL</button></div>
-<button id="help">CÓMO JUGAR</button>
+<div id="extras"><button id="help">CÓMO JUGAR</button><button id="padMenu">MANDOS</button></div>
 </div>
 </article>
 <footer><span>RÉCORD &nbsp; <b id="record">000000</b></span><span id="input">TECLADO &nbsp; / &nbsp; MANDO</span></footer>
@@ -38,6 +38,15 @@
 <div class="stripe" id="tag"></div><h2 id="heading"></h2><div id="copy"></div>
 <button class="primary" id="accept">CONTINUAR</button><button id="back">MENÚ PRINCIPAL</button>
 </div></section>
-</main>
-<script src="game.js"></script>
+<dialog id="pads" aria-labelledby="padTitle">
+<div class="stripe">ALA 07 / AJUSTES</div><h2 id="padTitle">MANDOS</h2>
+<select id="padChoice" aria-label="Mando conectado"></select>
+<p id="padRead" aria-live="polite">Pulsa un botón para detectar el mando</p>
+<div id="binds"></div>
+<label>Zona muerta del stick <input type="range" id="zone" min=".05" max=".5" step=".01"></label>
+<label>Vibración <input type="checkbox" id="vibrate"></label>
+<button id="testPad">Probar vibración</button><button id="resetPad">Restablecer botones</button>
+<button class="primary" id="padClose">VOLVER</button>
+</dialog></main>
+<script src="routes.js"></script><script src="music.js"></script><script src="game.js"></script><script src="pads.js"></script>
 </body></html>

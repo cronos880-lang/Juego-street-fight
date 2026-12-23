@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),sky=$('sky'),g=sky.getContext('2d',{alpha:false})
 const W=600,H=930,PI=Math.PI,TAU=PI*2,{sin,cos,abs,min,max,hypot}=Math
 const clip=(x,l,h)=>max(l,min(h,x)),random=(l,h)=>l+Math.random()*(h-l)
-const missions=['Isla Bruma','Paso Coral','Bahía Ámbar','Ojo de Tifón','Cabo Nocturno','Costa de Ceniza','Arrecife Rojo','Canal del Viento','Tormenta Negra','Último Bastión']
+const missions=terrain.map(v=>v[2])
 const fortresses=['Gavilán','Barracuda','Atlas','Ciclón','Leviatán','Cóndor','Fénix','Tempestad','Eclipse','Coloso']
 const profiles=[
  {name:'Fácil',lives:5,bombs:5,speed:.77,rate:.73,armor:.75},
@@ -13,7 +13,7 @@ const missionNo=()=>String(stage+1).padStart(2,'0')
 const lastStage=missions.length-1
 const waveCount=()=>stage<5?12+stage*2:18+stage-5
 const waveEnd=()=>waveCount()*3.25+3
-const scrollSpeed=()=>92+stage*5
+const scrollSpeed=()=>(mapHeight-H-140)/waveEnd()
 const rank=()=>min(stage,5)+(stage>5?(stage-5)*.4:0)
 const rules=()=>profiles[level]
 const scoreKey=()=>level===1?'best':'best.'+level
@@ -30,10 +30,7 @@ let stage=0,state='home',score=0,lives=3,bombs=3,chain=0,streak=0,bonus=1,kills=
 let plane,enemies=[],shots=[],hazards=[],drops=[],effects=[],events=[],boss=null
 let t=0,mapY=0,last=0,acc=0,shake=0,flash=0,toast=0,winTimer=0,ready=false
 let viewW,viewH,scale,left,topY,ratio,drag=null,stickX=0,stickY=0,padId=null,prev=[],keys=new Set()
-const targetArt=new Image(),fort=new Image()
-targetArt.src='targets.png';fort.src='fort.png'
-const sea=new Image(),base=new Image(),sprites=new Image()
-sea.src='sea.png';base.src='base.png';sprites.src='planes.png'
+const targetArt=imageFile('targets.png'),sea=imageFile('sea.png'),sprites=imageFile('planes.png')
 const number=x=>String(x).padStart(6,'0')
 const write=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v}
 function resize(){
@@ -45,7 +42,7 @@ function resize(){
  g.imageSmoothingQuality='high'
  $('hud').style.width=W*scale+'px'
  $('input').textContent=matchMedia('(pointer:coarse)').matches?'CONTROL TÁCTIL':'TECLADO  /  MANDO'
- if(state!=='home'&&ready)render()
+ if(state!=='home'&&ready&&plane)render()
 }
 onresize=resize;resize()
 let ac,master,noise,nextBeat=0,beat=0
@@ -101,20 +98,6 @@ function note(from,to,len,vol,kind='sine',at=0){
  env.gain.setValueAtTime(.0001,now);env.gain.linearRampToValueAtTime(vol,now+.006);env.gain.exponentialRampToValueAtTime(.0001,now+len)
  env.connect(master);src.start(now);src.stop(now+len+.01)
 }
-function music(){
- if(!ac||muted||t<nextBeat)return
- const step=boss?.111:.134,i=beat++%64,root=[55,43.65,65.41,49][Math.floor(i/16)]*2**(stage/12)
- nextBeat=t+step
- if(i%4===0)note(135,39,.2,.29)
- if(i%8===4)note(3800,290,.155,.22,'noise')
- if(i%2===0)note(4100,1600,.042,.034,'noise')
- const f=root*[1,2,1.5,2,1,1.5,2,3][i%8]
- note(f,f,step*1.7,.095,'triangle')
- if([0,3,6,8,11,14].includes(i%16)){
-  const lead=root*[4,6,8,6,9,8,6,4][Math.floor(i/2)%8]
-  note(lead,lead,step*3,.067,'triangle');note(lead/2,lead/2,step*4,.09,'triangle')
- }
-}
 function boom(x,y,size){
  shake=max(shake,min(size*.15,11))
  note(125,29,.26+size*.003,.47);note(3200,90,.32+size*.005,.65,'noise')
@@ -131,7 +114,7 @@ function select(){
  $('mission').title='Cambiar de misión desbloqueada'
 }
 function home(){
- state='home';drag=null;keys.clear();record();select()
+ deck=0;returning=false;state='home';drag=null;keys.clear();record();select()
  $('home').hidden=false;$('panel').hidden=true;$('hud').hidden=true
 }
 function panel(mode,tag,title,copy,button){
@@ -142,7 +125,7 @@ function panel(mode,tag,title,copy,button){
 }
 function guide(){
  panel('guide','MANUAL DE VUELO','A LOS MANDOS',
- '<p><b>Disparo automático.</b> Mueve el avión con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco o la batería con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Supera cada fortaleza para desbloquear la siguiente misión.</p>','DESPEGAR')
+ '<p><b>Disparo automático.</b> Mueve el avión con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Supera cada fortaleza para desbloquear la siguiente misión.</p>','DESPEGAR')
 }
 function pause(){
  if(state!=='play')return
@@ -150,10 +133,10 @@ function pause(){
  ac?.suspend().catch(()=>{})
 }
 function resume(){
- audio();state='play';$('panel').hidden=true;$('hud').hidden=false;last=performance.now();acc=0
+ audio();state='play';$('panel').hidden=true;$('hud').hidden=!!deck;last=performance.now();acc=0
 }
 function deploy(fresh=true){
- audio()
+ deck=0;returning=false;audio()
  if(fresh){score=0;lives=rules().lives;bombs=rules().bombs;kills=destroyed=0}
  else{lives=min(5,lives+1);bombs=min(5,bombs+3)}
  const upgrade=fresh?(stage>=5?2:1):plane.power
@@ -176,11 +159,11 @@ function deploy(fresh=true){
  note(330,660,.36,.25,'triangle');note(660,990,.45,.18,'triangle',.2)
 }
 function accept(){
- if(!ready)return
- if(state==='home'||state==='guide'||state==='lost')deploy()
+ if(!ready||settings.open)return
+ if(state==='home'||state==='guide'||state==='lost'){deploy();launchDeck(false)}
  else if(state==='pause')resume()
- else if(state==='clear'){stage++;deploy(false)}
- else if(state==='won'){stage=0;deploy()}
+ else if(state==='clear'){stage++;deploy(false);launchDeck(false)}
+ else if(state==='won'){stage=0;deploy();launchDeck(false)}
 }
 function finish(dead){
  record()
@@ -195,7 +178,8 @@ function spawn(e){
  const {pattern:k,n,side:s,count}=e
  const x=[300+(n-2)*104,s>0?30:570,125+n*145,s>0?65:535,70+460*n/(count-1),90+n*103,300,90+n*105,300][k]
  const hp=Math.max(1,Math.round((e.heavy?12+rank()*1.7:2+Math.floor(min(4,rank())/2))*rules().armor))
- enemies.push({...e,x,y:-65,base:x,hp,max:hp,age:0,r:e.heavy?42:25,fire:random(.8,2.1),bank:0,hit:0})
+ const runway=stage===6&&e.n===0&&!e.heavy&&t>3&&t<waveEnd()*.88
+ enemies.push({...e,x:runway?278:x,y:runway?115:-65,runway,base:x,hp,max:hp,age:0,r:e.heavy?42:25,fire:random(.8,2.1),bank:0,hit:0})
 }
 function fortress(){
  boss={x:300,y:-185,hp:Math.round((230+rank()*67)*rules().armor),age:0,r:119,fire:2.1,phase:0,hit:0,bank:0,big:true}
@@ -252,31 +236,13 @@ function hurt(){
  lives--;plane.inv=2.15;plane.power=max(1,plane.power-1);plane.wing=max(0,plane.wing-1)
  boom(plane.x,plane.y,59);flash=.22;chain=streak=0;bonus=1
  hazards=hazards.filter(b=>hypot(b.x-plane.x,b.y-plane.y)>138)
- navigator.vibrate?.(60)
+ buzz(180,.76);navigator.vibrate?.(60)
  if(lives<=0)finish(true)
 }
 function roll(){
- if(state!=='play'||plane.wait>0||winTimer)return
- plane.roll=.85;plane.wait=4
+ if(deck||state!=='play'||plane.wait>0||winTimer)return
+ buzz(55,.26);plane.roll=.85;plane.wait=4
  note(140,920,.45,.21,'triangle');note(820,120,.38,.16,'triangle',.4)
-}
-// Surface coordinates use the same scrolling tile origin as the coast.
-const tileHeight=()=>W*sea.height/sea.width
-const tileImage=j=>stage>=5?[fort,base,sea][((j+stage-5)%3+3)%3]:abs(j+stage)%2?base:sea
-const mirror=()=>[1,3,6,8].includes(stage)
-let surface=[],payload=null,destroyed=0
-function placeTargets(){
- surface=[];payload=null
- const h=tileHeight(),end=waveEnd()*scrollSpeed()
- for(let n=0;n*h<end;n++){
-  const img=tileImage(-n)
-  const [x,y]=img===fort?[99,.461]:img===base?[525,.5]:[88,.365]
-  for(const [ship,cx,cy] of [[false,x,y],[true,235+((stage+n)*83)%160,.145]]){
-   const start=(cy-n)*h
-   if(start+end<650)continue
-   surface.push({ship,x:mirror()?W-cx:cx,start,y:start,fire:1.55,dead:false})
-  }
- }
 }
 function target(){
  let best=null,near=Infinity
@@ -288,7 +254,7 @@ function target(){
  return best
 }
 function bomb(){
- if(state!=='play'||!bombs||winTimer||payload)return
+ if(deck||state!=='play'||!bombs||winTimer||payload)return
  const mark=target()
  if(!mark)return
  bombs--;payload={mark,x:plane.x,y:plane.y,time:0}
@@ -296,7 +262,7 @@ function bomb(){
 }
 function updateSurface(dt){
  for(const u of surface){
-  u.y=mapY+u.start
+  moveTarget(u)
   if(u.dead||u.y<102||u.y>plane.y-125||boss)continue
   u.fire-=dt*rules().rate
   if(u.fire>0)continue
@@ -316,7 +282,8 @@ function updateSurface(dt){
  if(destroyed%2===0)drops.push({x:u.x,y:u.y,type:'B'})
  boom(u.x,u.y,u.ship?92:72)
  hazards=hazards.filter(b=>hypot(b.x-u.x,b.y-u.y)>216)
- notify((u.ship?'DESTRUCTOR':'BATERÍA')+'   +'+pts,1.05)
+ buzz(170,.78)
+ notify(({ship:stage===9?'PORTAAVIONES':'DESTRUCTOR',battery:'BATERÍA',depot:'HANGAR',convoy:'CONVOY'})[u.kind]+'   +'+pts,1.05)
 }
 function drawSurface(){
  const lock=payload?.mark||target()
@@ -331,13 +298,7 @@ function drawSurface(){
    }
    g.restore();continue
   }
-  if(u.ship){
-   glow(0,0,80,'#001321aa')
-   g.drawImage(targetArt,173,3,228,1248,-16,-84,32,168)
-  }else{
-   g.save();g.rotate(Math.atan2(plane.x-u.x,u.y-plane.y))
-   g.drawImage(targetArt,585,257,625,734,-33,-42,66,77);g.restore()
-  }
+  g.save();drawTarget(u);g.restore()
   if(u.fire<.38)glow(0,0,32,'#ff5222ec')
   if(u===lock&&u.y>0&&(bombs||payload)){
    const r=(u.ship?36:39)+2*sin(t*7)
@@ -372,7 +333,12 @@ function fire(){
  cannon()
 }
 function update(dt){
- t+=dt;mapY+=dt*(boss?54:scrollSpeed());music()
+ if(deck){
+  deck=max(0,deck-dt)
+  if(!deck)skipDeck()
+  return
+ }
+ t+=dt;mapY+=dt*(boss?(mapHeight-H-mapY)*.06:scrollSpeed());music()
  shake*=Math.exp(-11*dt);flash=max(0,flash-dt);toast-=dt
  if(toast<0)write('alert','')
  for(const f of effects){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}
@@ -380,7 +346,7 @@ function update(dt){
  if(winTimer>0){
   if(Math.floor(winTimer*6)!==Math.floor((winTimer-dt)*6)&&winTimer>.7)boom(boss.x+random(-125,125),boss.y+random(-74,74),random(30,75))
   winTimer-=dt;plane.y-=dt*(winTimer<1.3?745:44)
-  if(winTimer<=0)finish(false)
+  if(winTimer<=0){winTimer=0;launchDeck(true)}
   return
  }
  const p=plane
@@ -405,7 +371,8 @@ function update(dt){
   }else{
    const s=e.side
    e.y+=ed*(e.heavy?106:167+rank()*11)
-   if(e.pattern===1)e.x=e.base+s*(a*142+51*sin(2.5*a))
+   if(e.runway){e.x=278+e.side*172*clip((a-1)/2,0,1);e.y-=ed*max(0,1-a)*143}
+   else if(e.pattern===1)e.x=e.base+s*(a*142+51*sin(2.5*a))
    else if(e.pattern===3)e.x=300-s*224*cos(a*1.32)
    else if(e.pattern===4)e.x=e.base+54*sin(a*2.35+e.n)
    else if(e.pattern===6)e.x=300+e.side*222*sin(a*1.6+e.n*.8)
@@ -471,54 +438,19 @@ function aircraft(id,x,y,width,tilt=0,turn=0,hit=0){
  if(hit>0)glow(0,0,width*.37,'#fffdda95')
  g.restore()
 }
-function water(){
- const h=tileHeight(),tile=Math.floor(mapY/h),offset=mapY-tile*h
- const edge=Math.ceil(left/scale/W)
- for(let col=-edge;col<=edge;col++){
-  g.save();g.translate(col*W,0)
-  if(abs(col)%2){g.translate(W,0);g.scale(-1,1)}
-  for(let j=-4;j<=2;j++){
-   const y=offset+h*j
-   if(y+h< -topY/scale||y>(viewH-topY)/scale)continue
-   g.save();g.translate(0,y)
-   if(mirror()){g.translate(W,0);g.scale(-1,1)}
-   g.drawImage(tileImage(j-tile),0,0,W,h+.5)
-   const fog=g.createLinearGradient(0,0,0,h)
-   fog.addColorStop(0,'#043550');fog.addColorStop(.095,'#04355000')
-   fog.addColorStop(.91,'#04355000');fog.addColorStop(1,'#043550')
-   g.fillStyle=fog;g.fillRect(0,0,W,h+1);g.restore()
-  }
-  g.restore()
- }
- g.fillStyle=['#0627401a','#0d87633a','#c8611440','#39405457','#0b052f6b','#a6461c38','#94091135','#00747628','#1e213d68','#54234655'][stage]
- g.fillRect(-left/scale,-topY/scale,viewW/scale,viewH/scale)
- if(left>0){
-  g.fillStyle='#001322e0'
-  g.fillRect(-left/scale-1,0,left/scale+1,H);g.fillRect(W,0,left/scale+1,H)
-  g.fillStyle='#65b4bb8c';g.fillRect(0,0,1,H);g.fillRect(W-1,0,1,H)
- }
- for(let i=0;i<69;i++){
-  const y=(mapY*1.16+i*211)%(H+250)-95,x=(i*311)%600
-  g.fillStyle='rgba(180,240,255,'+(.065+.065*sin(t*4+i))+')'
-  g.fillRect(x,y,3+i%11,1)
- }
- if(stage===3||stage===8){
-  g.strokeStyle='#cbe9ff45';g.lineWidth=1.1;g.beginPath()
-  for(let j=0;j<125;j++){
-   const y=(t*990+j*197)%1040-60,x=(j*397-y*.23+610)%680
-   g.moveTo(x,y);g.lineTo(x-6,y+24)
-  }g.stroke()
- }
-}
 function render(){
  g.setTransform(ratio*scale,0,0,ratio*scale,left*ratio,topY*ratio)
- water()
+ routeBackdrop()
  g.save();g.beginPath();g.rect(0,-topY/scale,W,H+2*topY/scale);g.clip()
  g.translate(shake*sin(t*186),shake*sin(t*203))
+ if(deck){showDeck();g.restore();return}
  const p=plane
  drawSurface()
+ shadow(p.x,p.y,85,p.vx*.00022)
+ for(const e of enemies)shadow(e.x,e.y,e.big?245:e.heavy?97:55,PI+e.bank*.46)
+ weather()
  for(const e of enemies){
-  const w=e.big?282:e.heavy?104:62
+  const w=e.big?282:e.heavy?104:e.runway?30+32*min(1,e.age/1.1):62
   glow(e.x+10,e.y+24,w*.54,'#0312228a')
   if(e.big&&e.fire<.23)glow(e.x,e.y+57,41,'#ff4500cc')
   aircraft(e.big?3:e.heavy?2:1,e.x,e.y,w,e.bank,0,e.hit)
@@ -581,22 +513,6 @@ function frame(now){
  }
  last=now;requestAnimationFrame(frame)
 }
-function gamepad(){
- let a;try{a=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected)}catch{return}
- if(!a){if(padId!==null&&state==='play')pause();padId=null;prev=[];stickX=stickY=0;return}
- padId=a.index
- const buttons=a.buttons.map(b=>b.pressed),fresh=j=>buttons[j]&&!prev[j]
- const axis=x=>abs(x||0)>.16?x:0
- stickX=axis(a.axes[0])+(buttons[15]?1:0)-(buttons[14]?1:0)
- stickY=axis(a.axes[1])+(buttons[13]?1:0)-(buttons[12]?1:0)
- if(state==='play'){if(fresh(9))pause();else if(fresh(0))roll();else if(fresh(1))bomb()}
- else if(fresh(0)||fresh(9))accept()
- else if(fresh(1))home()
- else if(state==='home'&&fresh(2))guide()
- else if(state==='home'&&fresh(15))cycle()
- else if(state==='home'&&fresh(12))difficulty((level+1)%3)
- prev=buttons
-}
 function cycle(){
  if(!openStage){write('mission','COMPLETA ISLA BRUMA PARA AVANZAR');setTimeout(select,1800);return}
  stage=(stage+1)%(openStage+1);select()
@@ -612,6 +528,7 @@ for(const [id,action] of [['roll',roll],['bomb',bomb]]){
 }
 sky.onpointerdown=e=>{
  if(state!=='play'||drag)return
+ if(deck){skipDeck();return}
  sky.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,tx:plane.x,ty:plane.y}
 }
@@ -623,6 +540,7 @@ sky.onpointermove=e=>{
 }
 sky.onlostpointercapture=sky.onpointercancel=sky.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null}
 onkeydown=e=>{
+ if(settings.open)return
  const k=e.code
  if(!['Space','KeyX','KeyP','Escape','Enter','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyM','KeyF'].includes(k))return
  e.preventDefault();if(e.repeat)return
@@ -630,6 +548,7 @@ onkeydown=e=>{
  if(k==='KeyM')$('sound').click()
  else if(k==='KeyF')$('full').click()
  else if(state==='play'){
+  if(deck&&['Enter','Space'].includes(k)){skipDeck();return}
   if(k==='Space')roll()
   if(k==='KeyX')bomb()
   if(k==='KeyP'||k==='Escape')pause()
@@ -644,7 +563,7 @@ document.onvisibilitychange=()=>{if(document.hidden)pause()}
 for(const [i,el] of [...$('levels').children].entries())el.onclick=()=>difficulty(i)
 difficulty(level)
 $('play').disabled=true;soundLabel();home()
-Promise.all([targetArt.decode(),fort.decode(),sprites.decode(),sea.decode(),base.decode(),document.fonts.ready]).then(()=>{
- ready=true;$('play').disabled=false;requestAnimationFrame(frame)
+Promise.all([targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
+ ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
 }).catch(()=>write('play','ERROR AL CARGAR · REABRE EL JUEGO'))
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{})

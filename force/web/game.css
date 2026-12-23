@@ -82,3 +82,18 @@ footer{letter-spacing:.08em}
 #bomb:not(:disabled){color:#ffe28c;border-color:#ffcd50}
 article{font-size:min(1.63vw,2.29vh)}
 @media(max-aspect-ratio:1/1){article{font-size:min(4.5vw,1.87vh)}#levels button{font-size:.92em}}
+#extras{display:flex;justify-content:space-between;align-items:center}
+#padMenu{font-size:.84em;border:0;background:none;color:var(--gold);letter-spacing:.13em;padding:.44em 0}
+#pads{background:linear-gradient(145deg,#153f53,#031929);color:#fff3dc;border:1px solid #578599;border-top:4px solid var(--gold);width:min(94vw,540px);max-height:92dvh;overflow:auto;padding:clamp(15px,3vw,26px);font:18px Radio;touch-action:pan-y}
+#pads::backdrop{background:#031322d9}
+#pads h2{font-size:2em}
+#pads select,#pads button{font:16px Radio;letter-spacing:.035em;text-align:left;padding:.62em;background:#092338;color:#f7f6df;border:1px solid #486378;touch-action:pan-y}
+#pads select,#pads #padClose{width:100%}
+#pads #padClose{color:#102336;background:#ffc352;justify-content:center;margin-top:12px}
+#pads label{display:flex;justify-content:space-between;align-items:center;margin:15px 0}
+#pads input{accent-color:#ffc352}
+#pads #vibrate{width:20px;height:20px}
+#binds{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#pads button:disabled{opacity:.52}
+#pads button:hover{border-color:var(--gold)}
+#padRead{color:var(--gold);font-size:16px}

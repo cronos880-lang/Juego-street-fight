@@ -4,11 +4,13 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez enfrentamientos con fortalezas y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 2.0
+## Versión 3.0
 
-Elige Fácil, Normal o Difícil antes de despegar. Empiezas con cinco, cuatro o tres vidas respectivamente. También cambian la resistencia enemiga, la frecuencia de disparo y la velocidad de los proyectiles. El disparo automático alterna seis sonidos de cañón de tono grave.
+Cada misión tiene su propio recorrido y música. Despega del portaaviones y busca objetivos entre islas, muelles, selva, tormentas, ciudades, volcanes, pistas de aviación y montañas nevadas. Las dos últimas misiones transcurren bajo reflectores nocturnos y en una fortaleza naval. Puedes saltar el despegue y el aterrizaje con Intro, un toque en la pantalla o el botón de aceptar del mando.
 
-Después de Cabo Nocturno te esperan Costa de Ceniza, Arrecife Rojo, Canal del Viento, Tormenta Negra y Último Bastión. Al reiniciar una de estas misiones, el avión lleva el cañón triple. Para actualizar en Android, instala el nuevo APK sobre la versión anterior.
+![Los diez escenarios](force/captures/escenarios.jpg)
+
+Elige Fácil, Normal o Difícil antes de despegar. Empiezas con cinco, cuatro o tres vidas respectivamente. También cambian la resistencia enemiga, la frecuencia de disparo y la velocidad de los proyectiles. Para actualizar en Android, instala el nuevo APK sobre la versión anterior.
 
 ## Descargas
 
@@ -19,20 +21,23 @@ Después de Cabo Nocturno te esperan Costa de Ceniza, Arrecife Rojo, Canal del V
 
 ## Mandos
 
+Conecta el mando y pulsa un botón para que el navegador lo detecte. Abre **Mandos** en la portada, elige el dispositivo, pulsa la acción que quieras cambiar y mueve el eje o pulsa el botón deseado. La configuración se guarda por modelo. Puedes ajustar la zona muerta del stick y probar la vibración si el dispositivo la admite. La partida es individual. Si se desconecta el mando activo, el juego se pausa.
+
+En Windows 11 prueba el DualShock 4 por USB o Bluetooth. Para DualShock 3 prueba USB y DsHidMini si Windows no lo reconoce. Comprueba el dispositivo en joy.cpl y después en el juego. La asignación depende del controlador y de la compatibilidad del navegador con Gamepad API.
+
 El avión dispara automáticamente. El punto azul del centro de la cabina indica la zona vulnerable al fuego enemigo. Encadena derribos antes de que pasen 2,3 segundos para multiplicar los puntos hasta ×5.
 
 | Acción | Teclado | Mando estándar | Pantalla |
 | --- | --- | --- | --- |
 | Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
-| Despegar | Intro | Botón inferior | Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
-| Despegar |
+| Despegar | Intro | Botón inferior | Despegar |
 | Volar | Flechas o WASD | Stick izquierdo o cruceta | Arrastrar |
 | Tonel evasivo | Espacio | Botón inferior | Tonel |
 | Bomba | X | Botón derecho | Bomba |
 | Pausa | P o Esc | Start | II |
 | Precisión | Mayús izquierda | Inclinar ligeramente el stick | Arrastrar despacio |
 
-El tonel protege durante 0,85 segundos y vuelve a estar disponible a los cuatro segundos. Las bombas se reservan para destructores y baterías costeras. Acércate al objetivo para mover la mira amarilla y pulsa X. La explosión despeja los proyectiles cercanos. Si no hay blanco, no gastas munición. Cada dos objetivos destruidos se suelta una recarga B que debes recoger. Recoge P para mejorar el cañón, ✦ para añadir escoltas, B para reponer bombas y + para reparar el avión. Usa F para pantalla completa y M para sonido.
+El tonel protege durante 0,85 segundos y vuelve a estar disponible a los cuatro segundos. Las bombas se reservan para barcos, convoyes, hangares y baterías. Acércate al objetivo para mover la mira amarilla y pulsa X. La explosión despeja los proyectiles cercanos. Si no hay blanco, no gastas munición. Cada dos objetivos destruidos se suelta una recarga B que debes recoger. Recoge P para mejorar el cañón, ✦ para añadir escoltas, B para reponer bombas y + para reparar el avión. Usa F para pantalla completa y M para sonido.
 
 ![Combate](force/captures/mission1280.jpg)
 

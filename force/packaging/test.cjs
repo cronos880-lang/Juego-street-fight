@@ -27,6 +27,11 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.evaluate(()=>{window.requestAnimationFrame=()=>{};muted=true;window.step=n=>{while(n-->0&&state==='play')update(1/120)}})
   await p.waitForTimeout(140)
   assert.equal(await p.evaluate(()=>sky.width),width*deviceScaleFactor)
+  await p.evaluate(()=>{step(82);render()})
+  await p.screenshot({path:'build/takeoff'+width+'.jpg',scale:'css',quality:92})
+  await p.keyboard.press('Enter')
+  assert(await p.evaluate(()=>deck===0))
+  await p.evaluate(()=>{muted=false;for(stage=0;stage<10;stage++){nextBeat=beat=0;music();if(!beat)throw Error("Music "+stage)} stage=0;muted=true})
   await p.keyboard.down('ArrowLeft');assert(await p.evaluate(()=>{step(27);return plane.x<250}));await p.keyboard.up('ArrowLeft')
   await p.keyboard.press('Space');await p.keyboard.press('x')
   assert(await p.evaluate(()=>bombs===2&&plane.wait>0))
@@ -69,22 +74,42 @@ server.listen(0,'127.0.0.1',async()=>{
     plane.inv=300
     step(120*waveEnd())
     if(!boss)throw Error('Missing boss')
-    step(540);render()
+    step(60);render()
     damage(boss,10000);step(330);render()
+    if(!returning)throw Error('Missing landing '+[j,state,boss.hp,winTimer,deck,t])
+    step(400)
     results.push([state,openStage]);if(j===4){accept();if(stage!==5||state!=='play')throw Error('transition')}
    }
    deploy();lives=1;plane.inv=0;hurt();results.push(state)
    home();deploy()
    const pad={index:0,connected:true,axes:[.75,0],buttons:Array.from({length:16},(_,i)=>({pressed:i===0}))}
-   Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]})
+   Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]})
    gamepad();step(15);results.push(plane.x>300&&plane.roll>0)
    return results
   })
   assert.deepEqual(checks,[...Array.from({length:9},(_,i)=>['clear',i+1]),['won',9],'lost',true])
+  assert(await p.evaluate(()=>{
+   home()
+   const pad={index:1,id:'DualShock 3',connected:true,axes:[0,0],buttons:Array.from({length:18},()=>({pressed:false}))}
+   let connected=[pad]
+   Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>connected})
+   gamepad();openPads();$('binds').children[4].click()
+   pad.buttons[8].pressed=true;gamepad()
+   if(buttonsMap[4]!=='B8')return false
+   pad.buttons[8].pressed=false;gamepad();settings.close();deploy()
+   pad.buttons[8].pressed=true;gamepad()
+   if(plane.wait===0)return false
+   connected=[];gamepad()
+   return state==='pause'
+  }))
   await p.context().setOffline(true);await p.reload();await p.waitForFunction(()=>ready)
   assert.equal(await p.evaluate(()=>openStage),9)
   await p.evaluate(()=>{window.requestAnimationFrame=()=>{};muted=true;deploy();plane.inv=40;for(let i=0;i<275;i++)update(1/120);render()})
   await p.screenshot({path:'build/mission'+width+'.jpg',scale:'css',quality:94})
+  if(width===393)for(let j=0;j<10;j++){
+   await p.evaluate(j=>{stage=j;deploy();plane.inv=200;for(let i=0;i<Math.floor(120*waveEnd()*.44);i++)update(1/120);render()},j)
+   await p.screenshot({path:'build/mission-'+j+'.jpg',scale:'css',quality:85})
+  }
   console.log(width,height,'OK',checks)
   await p.close()
  }

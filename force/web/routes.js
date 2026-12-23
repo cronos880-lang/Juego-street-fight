@@ -1,0 +1,192 @@
+// The map is anchored to the ground. Air and cloud motion are independent.
+const mapHeight=2150
+const scenery=Array.from({length:5},(_,i)=>imageFile('route'+i+'.png'))
+const carrier=imageFile('routecarrier.png')
+function imageFile(file){const img=new Image();img.src=file;return img}
+const terrain=[
+ [0,0,'Isla Bruma','#02264026'],
+ [1,0,'Puerto Coral','#071c2a42'],
+ [1,1,'Río Esmeralda','#00190f38'],
+ [2,0,'Ojo de Tifón','#12203b44'],
+ [2,1,'Ciudad Ámbar','#300f113d'],
+ [3,0,'Costa de Ceniza','#2e120c33'],
+ [3,1,'Base Halcón','#05182644'],
+ [4,0,'Sierra del Viento','#05204061'],
+ [4,1,'Guardia Nocturna','#03082229'],
+ [0,1,'Último Bastión','#031b2733']
+]
+// [type, x, height in thousandths of the map]. Vehicles use route coordinates.
+const targetsByStage=[
+ [['battery',89,731],['ship',300,657],['battery',488,555],['ship',245,412],['battery',101,263],['depot',457,153]],
+ [['depot',81,706],['ship',318,655],['battery',522,550],['ship',350,433],['depot',103,321],['battery',539,228],['ship',343,132]],
+ [['battery',123,738],['convoy',0,640],['depot',174,465],['convoy',0,372],['battery',471,260],['depot',129,160]],
+ [['ship',390,748],['ship',205,652],['ship',498,522],['ship',277,415],['ship',96,293],['ship',444,178]],
+ [['depot',413,742],['ship',100,681],['battery',254,572],['ship',94,443],['depot',470,361],['battery',283,247],['ship',71,154]],
+ [['battery',109,752],['ship',516,649],['depot',152,513],['ship',541,432],['battery',174,342],['depot',435,276],['battery',425,153]],
+ [['depot',148,765],['battery',436,645],['depot',108,524],['depot',470,427],['battery',106,321],['depot',439,218],['battery',133,117]],
+ [['depot',182,754],['battery',465,666],['convoy',0,561],['depot',215,364],['battery',476,270],['depot',458,123]],
+ [['battery',93,688],['ship',318,657],['depot',489,529],['battery',497,404],['ship',284,321],['battery',96,221],['depot',453,133]],
+ [['battery',494,833],['ship',254,676],['battery',533,642],['ship',413,504],['battery',69,385],['battery',434,284],['battery',87,220],['depot',487,131]]
+]
+const jungleRoad=[[308,490],[331,473],[355,448],[374,430],[397,452],[425,504],[450,535],[472,511],[512,456],[536,496],[564,514],[595,468],[606,442],[624,456],[655,526],[670,519]]
+const snowRoad=[[389,520],[422,500],[451,491],[475,484],[493,456],[505,387],[502,288],[506,213],[524,153],[537,193],[550,215],[566,159],[583,109],[610,67]]
+function roadPosition(u){
+ const road=stage===2?jungleRoad:snowRoad
+ const distance=clip((u.y+100)/940,0,1)
+ const b=(road.length-1)*(u.fraction>.6?1-distance:distance)
+ const n=min(road.length-2,Math.floor(b)),f=b-n
+ const [y,x]=road[n],[ey,ex]=road[n+1]
+ u.x=x+(ex-x)*f;u.offset=(y+(ey-y)*f-u.fraction*1000)*mapHeight/1000
+ u.dir=Math.atan2(ex-x,y-ey)+(u.fraction>.6?PI:0)
+}
+let surface=[],payload=null,destroyed=0
+function placeTargets(){
+ payload=null
+ surface=targetsByStage[stage].map(([kind,x,h],j)=>{
+  const fraction=h/1000,start=fraction*mapHeight-(mapHeight-H)
+  return {kind,x,origin:x,fraction,start,y:start,fire:1.55+j%2*.34,dead:false,ship:kind==='ship',dir:0,offset:0}
+ })
+}
+function moveTarget(u){
+ const y=u.start+mapY
+ u.y=y
+ if(!u.dead){
+  if(u.ship){
+   const progress=clip((y+120)/950,0,1)
+   u.offset=-progress*142
+   u.x=u.origin+sin(progress*PI*2)*(stage===3?39:12)
+   u.dir=.09*cos(progress*PI*2)
+  }else if(u.kind==='convoy')roadPosition(u)
+ }
+ u.y+=u.offset
+}
+function drawTarget(u){
+ if(u.ship){
+  g.rotate(u.dir)
+  for(const sign of [-1,1]){
+   for(let j=0;j<20;j++){
+    const d=(j/20+t*.54)%1
+    g.fillStyle='rgba(185,245,249,'+(.56*(1-d))+')'
+    g.fillRect(sign*(8+23*d+3*sin(j*12))+1,58+99*d,3+d*6,7)
+   }
+  }
+  glow(0,0,80,'#001321aa')
+  if(stage===9){
+   g.drawImage(carrier,-39,-117,78,234)
+   for(let i=0;i<4;i++)aircraft(1,(i%2?1:-1)*10,20+Math.floor(i/2)*25,17)
+  }else g.drawImage(targetArt,173,3,228,1248,-16,-84,32,168)
+ }else if(u.kind==='depot'){
+  g.fillStyle='#13222b99';g.fillRect(-44,-36,90,81)
+  for(let i=-1;i<=1;i++){
+   const x=i*27
+   const roof=g.createLinearGradient(x-12,0,x+12,0)
+   ;['#202831','#838e87','#bdc6b5','#667373','#25343e'].forEach((c,j)=>roof.addColorStop(j/4,c))
+   g.fillStyle=roof;g.fillRect(x-12,-28,24,55)
+   g.fillStyle='#18202a45';for(let j=-25;j<28;j+=6)g.fillRect(x-12,j,24,1)
+   g.fillStyle='#233039';g.fillRect(x-11,26,22,6)
+   g.fillStyle='#ed6138';g.fillRect(x-11,-9,22,6)
+  }
+  g.drawImage(targetArt,585,257,625,734,-15,-19,30,35)
+ }else if(u.kind==='convoy'){
+  g.rotate(u.dir)
+  for(let n=-1;n<=1;n++){
+   const y=31*n
+   g.fillStyle='#1f221d';g.fillRect(-9,y-13,18,26)
+   g.fillStyle='#82836b';g.fillRect(-7,y-14,14,24)
+   g.fillStyle='#233342';g.fillRect(-6,y-9,12,4)
+   g.fillStyle='#e77831';g.fillRect(-6,y,12,4)
+  }
+ }else{
+  g.rotate(Math.atan2(plane.x-u.x,u.y-plane.y))
+  g.drawImage(targetArt,585,257,625,734,-33,-42,66,77)
+ }
+}
+function routeBackdrop(){
+ const [img,half,,shade]=terrain[stage]
+ const sx=half?474:3
+ const atlas=scenery[img]
+ const pad=topY/scale
+ g.fillStyle='#021624';g.fillRect(-left/scale-2,-pad-2,viewW/scale+4,viewH/scale+4)
+ const y=H-mapHeight+mapY
+ for(const sign of [-1,0,1]){
+  if(sign&&left<=0)continue
+  g.save()
+  if(sign){g.translate(sign===1?2*W:0,0);g.scale(-1,1);g.globalAlpha=.16}
+  g.drawImage(atlas,sx,0,463,1672,0,y,W,mapHeight)
+  g.fillStyle=shade;g.fillRect(0,y,W,mapHeight)
+  g.restore()
+ }
+ if(pad>0){
+  const fade=g.createLinearGradient(0,-pad,0,H+pad)
+  fade.addColorStop(0,'#041728');fade.addColorStop(.21,'#04172800');fade.addColorStop(.79,'#04172800');fade.addColorStop(1,'#041728')
+  g.fillStyle=fade;g.fillRect(0,-pad,W,H+2*pad)
+ }
+ if(left>0){g.fillStyle='#65b4bb8c';g.fillRect(0,0,1,H);g.fillRect(W-1,0,1,H)}
+}
+function weather(){
+ if(stage===3||stage===7||stage===5){
+  const snow=stage===7,ash=stage===5
+  g.strokeStyle=ash?'#ff8b38a6':snow?'#ffffffab':'#cbe9ff59';g.lineWidth=snow?2.4:1.4
+  g.beginPath()
+  for(let j=0;j<135;j++){
+   const y=((t*(ash?-95:snow?210:990)+j*197)%1040+1040)%1040-60
+   const x=(j*397-y*.23+610+14*sin(j+t*2))%680
+   g.moveTo(x,y);g.lineTo(x-(snow?2:ash?1:6),y+(snow?4:ash?5:24))
+  }g.stroke()
+  if(stage===3&&t%8<.38){
+   g.fillStyle='rgba(181,210,255,'+.21*Math.pow(sin(26*t),6)+')'
+   g.fillRect(0,0,W,H)
+  }
+ }
+ if(stage===8){
+  for(const u of surface)if(!u.dead&&!u.ship){
+   g.save();g.translate(u.x,u.y);g.rotate(sin(t*.9+u.start)*.86+(u.x>300?PI:0))
+   const beam=g.createLinearGradient(0,0,390,0)
+   beam.addColorStop(0,'#d7f0ff98');beam.addColorStop(1,'#aecfff00')
+   g.fillStyle=beam;g.beginPath();g.moveTo(0,0);g.lineTo(390,85);g.lineTo(390,-85);g.fill();g.restore()
+  }
+ }
+ for(let n=0;n<6;n++){
+  const y=((t*(n%2?115:67)+n*239)%1450)-270
+  const x=(n%2?545:38)+105*sin(n*14+t*.29)
+  for(let k=0;k<6;k++)glow(x+53*sin(3*k+n),y+46*cos(k),65+11*k,stage===3?'#71849146':'#e5f4ff27')
+ }
+}
+function shadow(x,y,w,angle){
+ g.save();g.translate(x+17,y+27);g.rotate(angle);g.scale(w,w)
+ g.fillStyle='#00102666';g.beginPath()
+ for(const [x,y] of [[0,-.39],[.085,-.14],[.48,-.06],[.49,.05],[.06,.08],[.03,.29],[.19,.33],[.18,.4],[-.18,.4],[-.19,.33],[-.03,.29],[-.06,.08],[-.49,.05],[-.48,-.06],[-.085,-.14]])g.lineTo(x,y)
+ g.fill();g.restore()
+}
+// The carrier sequence is outside the combat clock and can be skipped.
+let deck=0,returning=false
+function launchDeck(landing){
+ deck=landing?3.5:2.6;returning=landing
+ $('hud').hidden=true
+ keys.clear();drag=null
+ if(landing)note(450,58,1.35,.17,'triangle')
+ else note(49,205,1.4,.15,'triangle')
+}
+function skipDeck(){
+ deck=0
+ if(returning){returning=false;finish(false)}
+ else $('hud').hidden=false
+}
+function showDeck(){
+ const q=1-deck/(returning?3.5:2.6)
+ const ease=q*q*(3-2*q)
+ const y=returning?-516+960*min(1,ease*1.52):430+1050*q*q
+ const py=returning?1020-601*(1-(1-q)**3):717-335*q*q
+ const size=returning?113-50*ease:63+55*ease
+ const drift=returning?sin(q*PI)*55:0
+ const h=sea.height*W/sea.width,offset=(q*520)%h
+ for(let j=-1;j<2;j++)g.drawImage(sea,0,offset+j*h,W,h+1)
+ g.drawImage(carrier,160,y-420,280,840)
+ shadow(300+drift,py,size,0);aircraft(0,300+drift,py,size)
+ g.fillStyle='#02172cce';g.fillRect(0,0,W,107)
+ g.textAlign='center';g.fillStyle='#ffcb62';g.font='23px Radio'
+ g.fillText('MISIÓN '+missionNo()+'   /   '+missions[stage].toUpperCase(),300,36)
+ g.fillStyle='#fff4d8';g.font='40px Force'
+ g.fillText(returning?'ATERRIZAJE':'DESPEGUE',300,83)
+ g.font='18px Radio';g.fillText('TOCA O PULSA INTRO PARA OMITIR',300,900)
+}

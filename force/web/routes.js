@@ -44,7 +44,7 @@ function placeTargets(){
  payload=null
  surface=targetsByStage[stage].map(([kind,x,h],j)=>{
   const fraction=h/1000,start=fraction*mapHeight-(mapHeight-H)
-  const hp=Math.round(({battery:6,ship:22,depot:9,convoy:4})[kind]*rules().armor)
+  const hp=Math.round(({battery:8,ship:29,depot:9,convoy:4})[kind]*rules().armor)
   return {kind,hp,max:hp,x,origin:x,fraction,start,y:start,fire:1.55+j%2*.34,dead:false,ship:kind==='ship',dir:0,offset:0}
  })
 }
@@ -162,8 +162,7 @@ function launchDeck(landing){
  deck=landing?3.5:2.6;returning=landing
  $('hud').hidden=true
  keys.clear();drag=null
- if(landing)note(450,58,1.35,.17,'triangle')
- else note(49,205,1.4,.15,'triangle')
+ fx('pass',.54,landing?.82:1)
 }
 function skipDeck(){
  deck=0

@@ -46,7 +46,7 @@ function resize(){
  if(state!=='home'&&ready&&plane)render()
 }
 onresize=resize;resize()
-let ac,master,noise,nextBeat=0,beat=0
+let ac,master,noise
 const fleet=imageFile('fleet.png')
 let reports=[],shotIndex=0
 function cannonBuffer(ctx,variant){
@@ -60,17 +60,21 @@ function cannonBuffer(ctx,variant){
 }
 function cannon(){
  if(!ac||muted)return
+ if(effectBank.gun&&shotIndex%3!==2){
+  fx('gun',shotIndex%3===0?.43:.34,random(.91,1.08)*(plane.power===4?.93:1),plane.x)
+  shotIndex++;return
+ }
  const src=ac.createBufferSource(),gain=ac.createGain()
  src.buffer=reports[shotIndex++%reports.length]
  src.playbackRate.value=(plane.power>=3?.88:1)*random(.96,1.04)
- gain.gain.value=(shotIndex%4===1?.59:.44)*(plane.power===4?.82:1)
+ gain.gain.value=(shotIndex%4===1?.35:.28)*(plane.power===4?.82:1)
  src.connect(gain);gain.connect(master);src.start()
 }
 function audio(){
  if(muted)return
  try{
   if(!ac){
-   ac=new AudioContext();reports=Array.from({length:3},(_,i)=>cannonBuffer(ac,i));master=ac.createGain();master.gain.value=.46
+   ac=new AudioContext();loadEffects();reports=Array.from({length:3},(_,i)=>cannonBuffer(ac,i));master=ac.createGain();master.gain.value=.46
    const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination)
    noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
    const d=noise.getChannelData(0);for(let n=0;n<d.length;n++)d[n]=random(-1,1)
@@ -94,7 +98,8 @@ function note(from,to,len,vol,kind='sine',at=0){
  env.connect(master);src.start(now);src.stop(now+len+.01)
 }
 function boom(x,y,size){
- note(125,29,.26+size*.003,.47);note(3200,90,.32+size*.005,.65,'noise')
+ fx('blast',min(.79,.24+size/188),clip(1.58-size*.008,.68,1.38)*random(.92,1.07),x)
+ if(size>65)fx('impact',.42,.65,x,.08)
  effects.push({x,y,life:.36,ttl:.36,vx:0,vy:40,r:size,ring:true})
  for(let i=0;i<min(size,45);i++){
   const a=random(0,TAU),v=random(25,175+size*2),life=random(.16,.76)
@@ -111,6 +116,7 @@ function select(){
  $('mission').title='Elegir misión o modo de juego'
 }
 function home(){
+ stopTrack()
  deck=0;returning=false;state='home';drag=null;keys.clear();record();select()
  $('home').hidden=false;$('panel').hidden=true;$('hud').hidden=true
 }
@@ -130,7 +136,7 @@ function pause(){
  ac?.suspend().catch(()=>{})
 }
 function resume(){
- audio();state='play';$('panel').hidden=true;$('hud').hidden=!!deck;last=performance.now();acc=0
+ audio();state='play';music();$('panel').hidden=true;$('hud').hidden=!!deck;last=performance.now();acc=0
 }
 function deploy(fresh=true){
  deck=0;returning=false;audio()
@@ -139,10 +145,17 @@ function deploy(fresh=true){
  const upgrade=fresh?(stage>=5?2:1):plane.power
  plane={groundCD:0,x:300,y:744,vx:0,vy:0,cd:0,inv:2,roll:0,wait:0,power:upgrade,wing:fresh?0:plane.wing}
  keys.clear();drag=null;events=[];enemies=[];shots=[];hazards=[];drops=[];effects=[];boss=null
- t=mapY=chain=streak=winTimer=beat=nextBeat=0;bonus=1
+ t=mapY=chain=streak=winTimer=0;bonus=1
  placeTargets()
  const waves=waveCount()
- for(let j=0;j<waves;j++){
+ // Three staggered pairs leave the centre line clear on entry.
+ const order=[0,1,2,5,3,4]
+ for(let n=0;n<6;n++){
+  const side=n%2?1:-1,row=Math.floor(n/2)
+  const model=order[n^(stage%2)]
+  events.push({time:.15+row*.16,pattern:9,n,side,row,model,heavy:row===2,count:6})
+ }
+ for(let j=1;j<waves;j++){
   const pattern=stage>=5&&j%3===0?6+(stage+j/3)%3:(j+stage*2)%6,at=1+j*3.25,side=j%2?1:-1
   const count=[5,6,3,7,5,4,5,4,6][pattern]+(stage>2?1:0)
   for(let n=0;n<count;n++){
@@ -152,8 +165,8 @@ function deploy(fresh=true){
  }
  events.sort((a,b)=>a.time-b.time)
  write('op',missionNo());write('area',missions[stage].toUpperCase())
- $('home').hidden=true;resume();notify(missionNo()+'   /   '+missions[stage].toUpperCase(),2.3)
- note(330,660,.36,.25,'triangle');note(660,990,.45,.18,'triangle',.2)
+ $('home').hidden=true;resume();notify(missionNo()+'   /   '+missions[stage].toUpperCase(),1.15)
+
 }
 function accept(){
  if(!ready||settings.open||$('sorties').open)return
@@ -167,6 +180,7 @@ function accept(){
  else if(state==='won'){stage=0;deploy();launchDeck(false)}
 }
 function finish(dead){
+ stopTrack()
  record()
  if(dead){
   panel('lost','MISIÓN '+missionNo()+'  /  '+missions[stage].toUpperCase(),'DERRIBADO','<p><b>'+number(score)+' puntos</b> · '+kills+' derribos · '+destroyed+' blancos de superficie</p><p>Vuelve a despegar desde esta misión con '+rules().lives+' vidas.</p>','REINTENTAR')
@@ -202,13 +216,13 @@ function drawRaider(e,w){
 }
 function spawn(e){
  const {pattern:k,n,side:s,count}=e
- const x=[300+(n-2)*104,s>0?30:570,125+n*145,s>0?65:535,70+460*n/(count-1),90+n*103,300,90+n*105,300][k]
+ const x=k===9?300+s*[212,123,166][e.row]:[300+(n-2)*104,s>0?30:570,125+n*145,s>0?65:535,70+460*n/(count-1),90+n*103,300,90+n*105,300][k]
  const wave=e.wave??0
- const model=e.heavy?3+((wave+stage+n)%2):[0,1,2,5][(stage+wave+Math.floor(n/2))%4]
+ const model=e.model??(e.heavy?3+(Math.floor(wave/2)+stage+n)%2:[0,1,2,5][(stage+wave+n)%4])
  const [,,,,width,speed,armor]=airframes[model]
  const hp=Math.max(1,Math.round(armor*(e.heavy?12+rank()*1.7:2+Math.floor(min(4,rank())/2))*rules().armor))
  const runway=stage===6&&e.n===0&&!e.heavy&&t>3&&t<waveEnd()*.88
- enemies.push({...e,model,width,speed,x:runway?278:x,y:runway?115:-65,runway,base:x,hp,max:hp,age:0,r:width*.44,fire:random(.8,2.1),bank:0,hit:0})
+ enemies.push({...e,model,width,speed,x:runway?278:x,y:runway?115:-65,runway,base:x,hp,max:hp,age:0,r:width*.44,fire:k===9?2.9+e.row*.53:random(.8,2.1),bank:0,hit:0})
 }
 function bullet(x,y,a,speed){
  speed*=rules().speed
@@ -227,6 +241,7 @@ function attack(e){
 }
 function damage(e,d){
  if(e.hp<=0)return
+ if(e.hit<=0&&e.hp>d)fx('impact',e.big?.16:.23,random(1.04,1.3),e.x)
  e.hp-=d;e.hit=.065
  if(e.hp>0)return
  if(e.big&&e.model.type!=='air')destroyed++;else kills++
@@ -252,7 +267,7 @@ function hurt(){
 function roll(){
  if(deck||state!=='play'||plane.wait>0||winTimer)return
  buzz(55,.26);plane.roll=.85;plane.wait=4
- note(140,920,.45,.21,'triangle');note(820,120,.38,.16,'triangle',.4)
+ fx('pass',.55,1.85,plane.x)
 }
 function target(){
  if(boss&&boss.hp>0&&boss.model.type!=='air'&&boss.y>105)return boss
@@ -269,7 +284,7 @@ function bomb(){
  const mark=target()
  if(!mark)return
  bombs--;payload={mark,x:plane.x,y:plane.y,time:0}
- note(465,86,.39,.2,'sine')
+ fx('impact',.38,.66,plane.x)
 }
 const groundNames={ship:'BARCO',battery:'TORRETA',depot:'HANGAR',convoy:'CONVOY'}
 function groundLock(){
@@ -293,7 +308,7 @@ function updateSurface(dt){
   const count=u.ship&&level>0?1:0
   for(let n=-count;n<=count;n++)bullet(u.x,u.y,heading+n*.25,148+stage*6)
   u.fire=u.ship?2.75:2.05
-  note(129,48,.2,.17)
+  fx('gun',.31,.74,u.x)
  }
  plane.groundCD-=dt
  if(plane.groundCD<=0){
@@ -391,7 +406,7 @@ function update(dt){
   if(!deck)skipDeck()
   return
  }
- t+=dt;mapY+=dt*(boss?(mapHeight-H-mapY)*.06:scrollSpeed());music()
+ t+=dt;mapY+=dt*(boss?(mapHeight-H-mapY)*.06:scrollSpeed())
  toast-=dt
  if(toast<0)write('alert','')
  for(const f of effects){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}
@@ -424,7 +439,12 @@ function update(dt){
    moveBoss(e)
   }else{
    const s=e.side
-   e.y+=ed*e.speed*(e.heavy?106:167+rank()*11)
+   if(e.pattern===9){
+    const cruise=[233,187,144][e.row]
+    const exit=clip((a-2.65)/1.45,0,1)
+    e.y+=ed*(cruise+(e.speed*160-cruise)*exit)
+    e.x=e.base+s*(14*sin(a*1.6+stage)-exit*(e.row===2?128:92))
+   }else e.y+=ed*e.speed*(e.heavy?106:167+rank()*11)
    if(e.runway){e.x=278+e.side*172*clip((a-1)/2,0,1);e.y-=ed*max(0,1-a)*143}
    else if(e.pattern===1)e.x=e.base+s*(a*142+51*sin(2.5*a))
    else if(e.pattern===3)e.x=300-s*224*cos(a*1.32)
@@ -432,7 +452,7 @@ function update(dt){
    else if(e.pattern===6)e.x=300+e.side*222*sin(a*1.6+e.n*.8)
    else if(e.pattern===7)e.x=e.base+e.side*52*sin(a*2)
    else if(e.pattern===8)e.x=300+(e.n%2?1:-1)*(198-149*sin(a*1.4))
-   else e.x=e.base+32*sin(a*1.7)
+   else if(e.pattern!==9)e.x=e.base+32*sin(a*1.7)
    e.bank=clip((old-e.x)/ed*.002,-.84,.84)
   }
   if(e.fire<=0&&e.y>104&&(e.big||e.y<p.y-95))attack(e)
@@ -445,7 +465,7 @@ function update(dt){
    if(d<20){
     s.used=true
     effects.push({x:u.x,y:u.y,vx:0,vy:0,r:19,life:.17,ttl:.17,ring:true})
-    note(720,145,.08,.14,'noise')
+    fx('impact',.35,random(.9,1.15),u.x)
     if(--u.hp<=0)destroySurface(u,false)
    }else{
     s.x+=dt*1140*dx/d;s.y+=dt*1140*dy/d
@@ -469,6 +489,7 @@ function update(dt){
    if(abs(s.x-u.x)>w||abs(s.y-u.y)>h)continue
    s.used=true
    effects.push({x:s.x,y:s.y,vx:random(-55,55),vy:55,r:5,life:.15,ttl:.15})
+   fx('impact',.23,1.12,u.x)
    if(--u.hp<=0)destroySurface(u,false)
    break
   }
@@ -633,7 +654,7 @@ function cycle(){
 $('cancelMap').onclick=()=>sorties.close()
 for(const [i,b] of [...$('modes').children].entries())b.onclick=()=>browseMode(i)
 function soundLabel(){write('sound',muted?'SILENCIO':'◖))  AUDIO')}
-$('sound').onclick=()=>{muted=!muted;save('mute',+muted);if(master)master.gain.value=muted?0:.46;audio();soundLabel()}
+$('sound').onclick=()=>{muted=!muted;save('mute',+muted);if(master)master.gain.value=muted?0:.46;audio();if(muted)stopTrack();else music();soundLabel()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{write('full','—')}}
 $('full').hidden=!document.fullscreenEnabled||location.protocol==='file:'&&/; wv\)/.test(navigator.userAgent)
 $('mission').onclick=cycle;$('play').onclick=accept;$('accept').onclick=accept;$('pause').onclick=pause;$('back').onclick=home;$('help').onclick=guide

@@ -17,7 +17,7 @@ function fortress(){
  boss={model,x:model.x,y:-185,hp:Math.round((230+rank()*67)*rules().armor),age:0,fire:3.3,phase:0,hit:0,big:true}
  boss.max=boss.hp;enemies.push(boss)
  notify(model.name.toUpperCase(),2.4)
- note(245,125,.86,.27,'sawtooth')
+ fx('pass',.57,.72)
 }
 function moveBoss(e){
  const m=e.model,a=e.age
@@ -101,7 +101,7 @@ function bossAttack(e){
  if(e.model.id===6&&e.phase%3===0)spawn({pattern:6,n:e.phase%2,side:e.phase%2?1:-1,count:1,heavy:false})
  e.volley=null;e.phase++
  e.fire=e.phase%6?e.model.interval*(e.hp<e.max*.4?.84:1):1.5
- note(e.model.type==='air'?190:101,39,.2,.16,'triangle')
+ fx('gun',.45,e.model.type==='air'?.87:.6,e.x)
 }
 function drawBoss(e){
  const m=e.model,n=m.id-1,w=m.size

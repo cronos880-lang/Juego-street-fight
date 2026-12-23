@@ -48,7 +48,16 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.screenshot({path:'build/takeoff'+width+'.jpg',scale:'css',quality:92})
   await p.keyboard.press('Enter')
   assert(await p.evaluate(()=>deck===0))
-  await p.evaluate(()=>{muted=false;for(stage=0;stage<10;stage++){nextBeat=beat=0;music();if(!beat)throw Error("Music "+stage)} stage=0;muted=true})
+  await p.evaluate(async()=>{
+   muted=false
+   stopTrack()
+   for(stage=0;stage<10;stage++){
+    await music()
+    if(!trackNode||trackId!==stage||trackNode.buffer.duration<29||!trackNode.loop)throw Error('Music '+[stage,trackNode?.buffer.duration,trackId])
+   }
+   if(Object.keys(effectBank).length!==4)throw Error('Missing samples')
+   stopTrack();stage=0;muted=true
+  })
   await p.keyboard.down('ArrowLeft');assert(await p.evaluate(()=>{step(27);return plane.x<250}));await p.keyboard.up('ArrowLeft')
   await p.keyboard.press('Space');await p.keyboard.press('x')
   assert(await p.evaluate(()=>bombs===2&&plane.wait>0))
@@ -61,11 +70,20 @@ server.listen(0,'127.0.0.1',async()=>{
   }
   assert(await p.evaluate(()=>plane.x>255))
   assert(await p.evaluate(()=>destroyed===1&&surface.some(u=>u.dead)))
+  for(let j=0;j<10;j++){
+   await p.evaluate(j=>{
+    stage=j;deploy();step(300);render()
+    const visible=enemies.filter(e=>e.hp>0&&e.y>140&&e.y<800&&e.x>e.width/2&&e.x<W-e.width/2)
+    if(new Set(visible.map(e=>e.model)).size!==6)throw Error('Formation '+j+' '+visible.map(e=>e.model))
+   },j)
+   if(!j)await p.screenshot({path:'build/formation'+width+'.jpg',scale:'css',quality:94})
+  }
   const combat=await p.evaluate(()=>{
    stage=0;deploy()
    const stockStart=bombs
-   step(640)
-   if(!surface[0].dead||!surface[1].dead||bombs!==stockStart)throw Error('Opening salvo')
+   step(730)
+   if(surface[0].max!==8||surface[1].max!==28)throw Error('Armour')
+   if(!surface[0].dead||!surface[1].dead||bombs<stockStart)throw Error('Opening salvo '+[surface[0].hp,surface[1].hp,bombs,stockStart,t,state])
    deploy()
    events.forEach(spawn)
    if(new Set(enemies.map(e=>e.model)).size!==6)throw Error('Missing aircraft')

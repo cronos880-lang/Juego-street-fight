@@ -1,3 +1,4 @@
+const reinforcements=imageFile('reinforcements.png')
 const bossArt=imageFile('bosses.png')
 // Sprite size, horizontal weak spots, height of the sight, movement and firing cadence.
 const commanders=[
@@ -10,7 +11,9 @@ const commanders=[
  ['Superbombardero Fénix','air',345,[-85,85],20,300,117,.73,.92],
  ['Tanque Tempestad','land',245,[0],-35,300,111,.56,.67],
  ['Caza doble Eclipse','air',304,[-48,48],16,300,137,1.17,.54],
- ['Fortaleza Coloso','sea',323,[0],-29,300,0,0,.69]
+ ['Fortaleza Coloso','sea',323,[0],-29,300,0,0,.69],
+ ['Blindado Siroco','land',282,[-62,62],-44,330,96,.49,.87],
+ ['Dreadnought Kraken','sea',363,[0],-24,289,38,.68,.82]
 ].map(([name,type,size,spots,sight,x,range,freq,interval],id)=>({name,type,size,spots,sight,x,range,freq,interval,id}))
 function fortress(){
  const model=commanders[stage]
@@ -46,6 +49,8 @@ function bossContact(e,x,y){
   case 5:inside=abs(v)<.32||v<-.32&&u<.32||abs(u-.29)<.08;break
   case 7:inside=u<.36&&v<.38||u<.09&&v>0;break
   case 8:inside=abs(u-.16)<.065||abs(v+.04)<.16&&u<.45+v*.45||v<-.28&&u<.3&&u>.05;break
+  case 10:inside=u<.37&&v<.4||u<.07&&v>0;break
+  case 11:inside=u<.176*(1-.69*(v*2)**4);break
   case 9:inside=u+abs(v)<.83
  }
  if(!inside)return 0
@@ -92,6 +97,14 @@ function planVolley(e){
   case 8:
    for(const s of [-1,1])fan(48*s,106,4,.24,s*.64*sin(p*.73))
    break
+  case 10:
+   if(p%3===2)fan(0,84,9,.24,0,speed*.78)
+   else for(const s of [-1,1])fan(s*12,132,3,.32,s*.32+side*.26,speed+25)
+   break
+  case 11:
+   if(p%3===2)fan(0,95,5,.24)
+   else for(const s of [-1,1])fan(45*s,30,4,.21,s*(.63+.32*sin(p)),speed*.86)
+   break
   case 9:
    for(const s of [-1,1]){
     fan(94*s,94,5,.26,s*.55*sin(p*.8))
@@ -130,7 +143,9 @@ function drawBoss(e){
   }
  }
  if(e.hp>0)g.globalAlpha=1
- if(n<0){
+ if(m.id===10)g.drawImage(reinforcements,60,558,510,685,-w*.37,-w/2,w*.74,w)
+ else if(m.id===11)g.drawImage(reinforcements,810,541,264,713,-w*.185,-w/2,w*.37,w)
+ else if(n<0){
   g.drawImage(carrier,-w/6,-w/2,w/3,w)
   for(const side of [-1,1]){
    disc(38*side,72,10,'#253444');disc(38*side,72,5,'#ff612b')

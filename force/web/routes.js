@@ -1,6 +1,6 @@
 // The map is anchored to the ground. Air and cloud motion are independent.
 const mapHeight=2150
-const scenery=Array.from({length:5},(_,i)=>imageFile('route'+i+'.png'))
+const scenery=Array.from({length:6},(_,i)=>imageFile('route'+i+'.png'))
 const carrier=imageFile('routecarrier.png')
 function imageFile(file){const img=new Image();img.src=file;return img}
 const terrain=[
@@ -13,7 +13,9 @@ const terrain=[
  [3,1,'Base Halcón','#05182644'],
  [4,0,'Sierra del Viento','#05204061'],
  [4,1,'Guardia Nocturna','#03082229'],
- [0,1,'Último Bastión','#031b2733']
+ [0,1,'Último Bastión','#031b2733'],
+ [5,0,'Rieles de Fuego','#42210c42'],
+ [5,1,'Fiordo de Acero','#081e3638']
 ]
 // [type, x, height in thousandths of the map]. Vehicles use route coordinates.
 const targetsByStage=[
@@ -26,7 +28,9 @@ const targetsByStage=[
  [['depot',148,765],['battery',436,645],['depot',108,524],['depot',470,427],['battery',139,409],['battery',106,321],['depot',439,218],['battery',133,117]],
  [['depot',182,754],['battery',465,666],['convoy',0,561],['depot',215,364],['battery',476,270],['depot',458,123]],
  [['battery',93,688],['ship',318,657],['depot',489,529],['battery',497,404],['ship',284,321],['battery',96,221],['depot',453,133]],
- [['battery',494,833],['ship',254,676],['battery',533,642],['ship',413,504],['battery',69,385],['battery',434,284],['battery',87,220],['depot',487,131]]
+ [['battery',494,833],['ship',254,676],['battery',533,642],['ship',413,504],['battery',69,385],['battery',434,284],['battery',87,220],['depot',487,131]],
+ [['battery',409,776],['depot',237,670],['battery',102,567],['depot',501,405],['battery',202,344],['battery',392,244],['depot',534,151],['battery',178,105]],
+ [['ship',293,787],['depot',525,738],['battery',98,661],['ship',345,557],['depot',506,419],['battery',104,315],['ship',252,269],['battery',471,184],['depot',68,114]]
 ]
 const jungleRoad=[[308,490],[331,473],[355,448],[374,430],[397,452],[425,504],[450,535],[472,511],[512,456],[536,496],[564,514],[595,468],[606,442],[624,456],[655,526],[670,519]]
 const snowRoad=[[389,520],[422,500],[451,491],[475,484],[493,456],[505,387],[502,288],[506,213],[524,153],[537,193],[550,215],[566,159],[583,109],[610,67]]
@@ -211,13 +215,48 @@ const roofPlans={
  4:[[131,47,19],[195,80,11],[139,204,14],[199,222,11],[169,310,13],[117,363,11],[186,386,13],[138,428,14],[184,445,18],[168,500,11],[202,553,12],[135,600,12],[165,630,11],[109,709,12],[175,731,13],[151,787,11],[205,829,12]],
  6:[[47,316,10],[47,348,10],[42,441,10],[181,225,12],[47,267,11],[191,323,16],[202,361,17],[202,403,17],[52,333,10],[51,395,10],[55,458,10]],
  8:[[216,108,14],[219,164,11],[215,480,12],[214,511,11],[211,697,16],[192,679,10]],
- 9:[[151,69,14],[194,106,10],[80,90,12],[42,75,12],[117,110,15],[201,87,10],[80,40,12],[22,234,11],[217,246,11]]
+ 9:[[151,69,14],[194,106,10],[80,90,12],[42,75,12],[117,110,15],[201,87,10],[80,40,12],[22,234,11],[217,246,11]],
+ 10:[[105,78,16],[81,116,14],[104,165,16],[110,208,16],[216,115,17],[216,152,17],[216,190,17],[79,258,14],[84,286,14],[84,315,14],[130,322,13],[205,279,24],[205,321,24],[217,397,12],[44,391,21],[108,473,21],[108,504,21],[108,535,21],[214,502,13],[216,530,13],[191,570,12],[80,606,20],[72,655,14],[209,660,17],[101,722,20],[108,767,18]],
+ 11:[[20,100,14],[194,95,13],[33,194,14],[214,173,22],[214,208,22],[24,252,13],[24,281,13],[215,321,22],[215,362,22],[28,388,11],[11,451,11],[11,484,11],[212,492,21],[212,531,21],[195,624,11],[222,626,13],[35,711,14],[209,723,18],[228,759,14]]
+}
+// Service buildings beside existing roads and quays. Coordinates share the roof survey.
+const compounds={
+ 0:[[210,72],[46,341],[32,663],[76,793]],
+ 1:[[76,110],[36,360],[214,415],[46,730]],
+ 2:[[165,171],[54,261],[104,447],[178,693]],
+ 4:[[201,128],[153,274],[210,480],[152,676],[190,788]],
+ 5:[[45,294],[76,477],[112,680]],
+ 6:[[55,178],[191,494],[46,598],[177,752]],
+ 7:[[153,110],[64,323],[181,595],[61,734]],
+ 8:[[224,231],[209,446],[215,726]]
+}
+function drawWorkshop(b,y){
+ g.save();g.translate(b.x,y);g.rotate(b.angle)
+ g.fillStyle='#100e0cb0';g.fillRect(0,-11,24,46)
+ g.fillStyle='#342e29';g.fillRect(-14,-22,28,47)
+ const roof=g.createLinearGradient(-14,0,14,0)
+ const swatch=stage===7?['#c8d6db','#758996']:stage===4?['#b06040','#5c3025']:['#9b9380','#4c4943']
+ roof.addColorStop(0,swatch[0]);roof.addColorStop(.48,swatch[0]);roof.addColorStop(.51,swatch[1]);roof.addColorStop(1,'#363435')
+ g.fillStyle=roof;g.fillRect(-14,-22,28,43)
+ g.fillStyle='#160f124a';for(let j=-20;j<21;j+=4)g.fillRect(-14,j,28,1)
+ g.fillStyle='#ffffff55';g.fillRect(-1,-22,1,43)
+ g.fillStyle='#2c2d2e';g.fillRect(-10,-13,6,9);g.fillRect(-10,6,6,9)
+ g.fillStyle=stage===8?'#ffd36b':'#9eb1af';g.fillRect(-10,-13,5,7);g.fillRect(-10,6,5,7)
+ g.restore()
 }
 let roofs=[]
 function placeRoofs(){
  roofs=(roofPlans[stage]||[]).map(([x,y,r])=>({
   x:x*W/240,base:y*mapHeight/860+H-mapHeight,r:r*W/240,hits:0,last:-1
  }))
+ for(const [x,y] of compounds[stage]||[]){
+  const angle=.32*sin(x+y)
+  for(const side of [-1,1]){
+   const cx=x*W/240+side*19*cos(angle),cy=y*mapHeight/860+side*19*sin(angle)
+   if(targetsByStage[stage].some(([,tx,h])=>hypot(tx-cx,h*mapHeight/1000-cy)<68))continue
+   roofs.push({x:cx,base:cy+H-mapHeight,r:20,hits:0,last:-1,angle})
+  }
+ }
 }
 function damageRoofs(x,y,blast=0){
  for(const b of roofs){
@@ -294,6 +333,7 @@ function drawRuin(x,y,r,damage,age){
 function drawRoofs(){
  for(const b of roofs){
   const y=b.base+mapY
+  if(b.angle!==undefined&&y>-50&&y<H+50)drawWorkshop(b,y)
   if(b.hits&&y>-50&&y<H+140)drawRuin(b.x,y,b.r,b.hits,t-b.last)
  }
 }

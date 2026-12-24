@@ -25,6 +25,8 @@ const save=(k,v)=>{try{localStorage.setItem('f42.'+k,String(v))}catch{}}
 function read(k,d){try{return Number(localStorage.getItem('f42.'+k)??d)}catch{return d}}
 let level=clip(read('level',1),0,2)
 let high=read(scoreKey(),0),openStage=clip(read('stage',0),0,lastStage),muted=!!read('mute',0)
+// A victory saved before the expansion unlocks the first new mission.
+if(read('victory',0)&&openStage===9){openStage=10;save('stage',10)}
 let stage=openStage,state='home',score=0,lives=3,bombs=3,chain=0,streak=0,bonus=1,kills=0
 let plane,enemies=[],shots=[],hazards=[],drops=[],effects=[],events=[],boss=null
 let t=0,mapY=0,last=0,acc=0,toast=0,winTimer=0,ready=false
@@ -140,9 +142,9 @@ window.addEventListener('hashchange',applyFireLink)
 showFireMode()
 applyFireLink()
 const modes=['CAMPAÑA','LIBRE','JEFES']
-let mode=0,finished=!!read('victory',0)
+let mode=0,finished=read('victory',0)===missions.length
 function select(){
- write('modeLabel',modes[mode]+'   /   '+(mode===0?(finished?10:openStage)+' DE 10 COMPLETADAS':mode===1?'10 MISIONES':'COMBATE DIRECTO'))
+ write('modeLabel',modes[mode]+'   /   '+(mode===0?(finished?missions.length:openStage)+' DE '+missions.length+' COMPLETADAS':mode===1?missions.length+' MISIONES':'COMBATE DIRECTO'))
  write('current',missionNo()+'   '+(mode===2?commanders[stage].name:missions[stage]).toUpperCase())
  $('mission').title='Elegir misión o modo de juego'
 }
@@ -173,7 +175,7 @@ function resume(){
 function trimWaves(){
  // Per-mission rounding removes 51. The last wave budget absorbs the
  // remaining aircraft to reach round(1034 * .05) across the campaign.
- const quota=Math.round(events.length*.05)+(stage===lastStage?1:0)
+ const quota=Math.round(events.length*.05)+(stage===9?1:0)
  const waves=new Map()
  for(const e of events){
   if(e.pattern===9)continue
@@ -205,7 +207,7 @@ function deploy(fresh=true){
  placeTargets()
  const waves=waveCount()
  // Three staggered pairs leave the centre line clear on entry.
- const order=[0,1,2,5,3,4]
+ const order=stage>=10?[6,1,2,5,7,4]:[0,1,2,5,3,4]
  for(let n=0;n<6;n++){
   const side=n%2?1:-1,row=Math.floor(n/2)
   const model=order[n^(stage%2)]
@@ -246,7 +248,7 @@ function finish(dead){
    panel('practice',modes[mode]+'  /  '+missionNo(),'VICTORIA','<p>'+commanders[stage].name+' · '+number(score)+' puntos</p><p>El progreso de campaña se conserva.</p>','ELEGIR OTRO COMBATE')
    return
   }
-  if(stage===lastStage){finished=true;save('victory',1)}
+  if(stage===lastStage){finished=true;save('victory',missions.length)}
   openStage=max(openStage,min(lastStage,stage+1));save('stage',openStage)
   panel(stage===lastStage?'won':'clear','VICTORIA SOBRE '+commanders[stage].name.toUpperCase(),stage===lastStage?'CIELO LIBRE':'MISIÓN CUMPLIDA','<p><b>'+number(score)+' puntos</b> · '+kills+' derribos · '+destroyed+' blancos de superficie</p><p>'+(stage===lastStage?'El archipiélago está a salvo.':'Rumbo a '+missions[stage+1]+'. Recibes una reparación y tres bombas.')+'</p>',stage===lastStage?'NUEVA CAMPAÑA':'SIGUIENTE MISIÓN')
  }
@@ -258,13 +260,15 @@ const airframes=[
  [1034,11,500,445,93,.96,1.35],
  [5,482,493,487,126,1.06,1],
  [503,474,530,526,166,.84,1.32],
- [1035,563,498,425,106,.9,1.5]
+ [1035,563,498,425,106,.9,1.5],
+ [62,22,502,525,78,1.33,1],
+ [627,0,627,539,147,.92,1.11]
 ]
 function wingspan(e){return e.width*(e.runway?.43+.57*min(1,e.age/1.1):1)}
 function drawRaider(e,w){
  const [x,y,a,b]=airframes[e.model],h=w*b/a
  g.save();g.translate(e.x,e.y);g.rotate(e.bank*.32)
- g.drawImage(fleet,x,y,a,b,-w/2,-h/2,w,h)
+ g.drawImage(e.model>=6?reinforcements:fleet,x,y,a,b,-w/2,-h/2,w,h)
  if(e.model===1||e.model===5){
   for(const sign of [-1,1])glow(w*sign*.09,-h*.23,w*.085,'#ff8735bb')
  }
@@ -275,7 +279,8 @@ function spawn(e){
  const {pattern:k,n,side:s,count}=e
  const x=k===9?300+s*[212,123,166][e.row]:[300+(n-2)*104,s>0?30:570,125+n*145,s>0?65:535,70+460*n/(count-1),90+n*103,300,90+n*105,300][k]
  const wave=e.wave??0
- const model=e.model??(e.heavy?3+(Math.floor(wave/2)+stage+n)%2:[0,1,2,5][(stage+wave+n)%4])
+ const reinforce=stage>=10||wave%4===2
+ const model=e.model??((stage>=10||wave%2===0)&&e.heavy&&n%2===1?7:reinforce&&!e.heavy&&n===0?6:e.heavy?3+(Math.floor(wave/2)+stage+n)%2:[0,1,2,5][(stage+wave+n)%4])
  const [,,,,width,speed,armor]=airframes[model]
  const hp=Math.max(1,Math.round(armor*(e.heavy?12+rank()*1.7:2+Math.floor(min(4,rank())/2))*rules().armor))
  const runway=stage===6&&e.n===0&&!e.heavy&&t>3&&t<waveEnd()*.88
@@ -288,6 +293,14 @@ function bullet(x,y,a,speed){
 function attack(e){
  const a=Math.atan2(plane.x-e.x,plane.y-e.y)
  if(e.big)return bossAttack(e)
+ if(e.model===6){
+  bullet(e.x,e.y+24,a,274+rank()*8);e.fire=3
+  return
+ }
+ if(e.model===7){
+  for(const side of [-1,1])for(const offset of [-.13,.13])bullet(e.x+side*27,e.y+24,a+offset+side*.12,191+rank()*9)
+  e.fire=2.1;return
+ }
  if(e.model===2||e.model===5){
   for(const sign of [-1,1])bullet(e.x+sign*17,e.y+12,a+sign*(e.model===5?.18:.03),180+rank()*12)
   e.fire=3.45;return
@@ -522,6 +535,10 @@ function update(dt){
    else if(e.pattern===7)e.x=e.base+e.side*52*sin(a*2)
    else if(e.pattern===8)e.x=300+(e.n%2?1:-1)*(198-149*sin(a*1.4))
    else if(e.pattern!==9)e.x=e.base+32*sin(a*1.7)
+   if(e.model===6&&e.pattern!==9&&!e.runway){
+    if(e.lockX===undefined)e.lockX=clip(p.x,52,W-52)
+    e.x=e.base+(e.lockX-e.base)*clip((a-.2)/1.32,0,1)
+   }
    e.bank=clip((old-e.x)/ed*.002,-.84,.84)
   }
   if(e.fire<=0&&e.y>104&&(e.big||e.y<p.y-95))attack(e)
@@ -694,7 +711,7 @@ function frame(now){
 const sorties=$('sorties')
 let cursor=0,browse=0
 function focusMission(i){
- cursor=(i+10)%10
+ cursor=(i+missions.length)%missions.length
  $('grid').children[cursor].focus()
 }
 function browseMode(i){
@@ -791,7 +808,7 @@ document.onvisibilitychange=()=>{if(document.hidden)pause()}
 for(const [i,el] of [...$('levels').children].entries())el.onclick=()=>difficulty(i)
 difficulty(level)
 $('play').disabled=true;soundLabel();home()
-Promise.all([fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
+Promise.all([reinforcements.decode(),fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
  ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
 }).catch(()=>write('play','ERROR AL CARGAR · REABRE EL JUEGO'))
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})

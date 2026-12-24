@@ -23,12 +23,12 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.screenshot({path:'build/pick'+width+'.jpg',scale:'css',quality:94})
   await p.click('#fireMode [data-fire=auto]')
   await p.click('#mission')
-  assert.equal(await p.locator('#grid button').count(),10)
-  assert.equal(await p.locator('#grid [aria-disabled=true]').count(),9)
+  assert.equal(await p.locator('#grid button').count(),12)
+  assert.equal(await p.locator('#grid [aria-disabled=true]').count(),11)
   await p.screenshot({path:'build/grid'+width+'.jpg',scale:'css',quality:94})
   await p.keyboard.press('x')
   await p.click('#grid button:last-child')
-  assert(await p.evaluate(()=>mode===1&&stage===9))
+  assert(await p.evaluate(()=>mode===1&&stage===11))
   await p.click('#play')
   assert(await p.evaluate(()=>{finish(false);home();return openStage===0&&read('stage',0)===0}))
   await p.click('#mission')
@@ -56,7 +56,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.evaluate(async()=>{
    muted=false
    stopTrack()
-   for(stage=0;stage<10;stage++){
+   for(stage=0;stage<12;stage++){
     await music()
     if(!trackNode||trackId!==stage||trackNode.buffer.duration<29||!trackNode.loop)throw Error('Music '+[stage,trackNode?.buffer.duration,trackId])
    }
@@ -96,10 +96,11 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.evaluate(()=>home())
   await p.click('#fireMode [data-fire=auto]')
   assert(await p.evaluate(()=>!manual&&read('manual',1)===0))
-  for(let j=0;j<10;j++){
+  for(let j=0;j<12;j++){
    await p.evaluate(j=>{
     stage=j;deploy();step(300);render()
     const visible=enemies.filter(e=>e.hp>0&&e.y>140&&e.y<800&&e.x>e.width/2&&e.x<W-e.width/2)
+    if(j>=10&&![6,7].every(id=>visible.some(e=>e.model===id)))throw Error("Missing reinforcement")
     if(new Set(visible.map(e=>e.model)).size!==6)throw Error('Formation '+j+' '+visible.map(e=>e.model))
    },j)
    if(!j)await p.screenshot({path:'build/formation'+width+'.jpg',scale:'css',quality:94})
@@ -110,7 +111,7 @@ server.listen(0,'127.0.0.1',async()=>{
     difficulty(l)
     const counts=[],hp={}
     let land=0,ships=0,heavy=0
-    for(stage=0;stage<10;stage++){
+    for(stage=0;stage<12;stage++){
      deploy()
      fortress()
      const oldHP=Math.round((230+rank()*67)*rules().armor)
@@ -130,9 +131,10 @@ server.listen(0,'127.0.0.1',async()=>{
    return rows
   })
   for(const [l,row] of balance.entries()){
-   assert.deepEqual(row.counts,[58,69,77,103,116,99,103,124,116,117])
-   assert.equal(row.land,49)
-   assert.equal(row.ships,20)
+   assert(row.counts.slice(10).every(count=>count>110))
+   assert.deepEqual(row.counts.slice(0,10),[58,69,77,103,116,99,103,124,116,117])
+   assert.equal(row.land,63)
+   assert.equal(row.ships,23)
    assert.deepEqual(row.hp,{battery:[10,12,12][l],ship:[22,28,32][l],depot:[11,13,13][l],convoy:[6,7,7][l]})
   }
   assert(balance[2].heavy<balance[1].heavy)
@@ -157,7 +159,7 @@ server.listen(0,'127.0.0.1',async()=>{
    damageRoofs(roof.x+60,roof.base+mapY,105)
    if(roof.hits!==4)throw Error('Blast damage')
    difficulty(2)
-   for(stage=0;stage<10;stage++){
+   for(stage=0;stage<12;stage++){
     deploy();events=[];surface=[];fortress()
     plane.power=2;plane.inv=0;hurt()
     if(plane.power<2||plane.inv!==2.45)throw Error('Hard boss recovery')
@@ -177,7 +179,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(!surface[0].dead||!surface[1].dead||bombs<stockStart)throw Error('Opening salvo '+[surface[0].hp,surface[1].hp,bombs,stockStart,t,state])
    deploy()
    events.forEach(spawn)
-   if(new Set(enemies.map(e=>e.model)).size!==6)throw Error('Missing aircraft')
+   if(new Set(enemies.map(e=>e.model)).size!==8)throw Error('Missing aircraft')
    if(enemies.some(e=>!Number.isFinite(e.width+e.hp+e.speed)))throw Error('Invalid aircraft')
    const variants=[]
    for(let i=0;i<3;i++){
@@ -211,7 +213,7 @@ server.listen(0,'127.0.0.1',async()=>{
    return variants
   })
   for(let n=1;n<3;n++)assert(combat[n][0]<combat[n-1][0]&&combat[n].slice(1).every((v,i)=>v>combat[n-1][i+1]))
-  for(let j=0;j<10;j++){
+  for(let j=0;j<12;j++){
    await p.evaluate(j=>{
     stage=j;deploy();events=[];surface=[];mapY=mapHeight-H-140;plane.inv=90;plane.cd=60
     fortress();step(390);render()
@@ -234,7 +236,7 @@ server.listen(0,'127.0.0.1',async()=>{
   }
   const checks=await p.evaluate(()=>{
    const results=[]
-   for(let j=0;j<10;j++){
+   for(let j=0;j<12;j++){
     stage=j;deploy()
     plane.inv=300;step(215);render()
     step(120*waveEnd())
@@ -252,7 +254,7 @@ server.listen(0,'127.0.0.1',async()=>{
    gamepad();step(15);results.push(plane.x>300&&plane.roll>0)
    return results
   })
-  assert.deepEqual(checks,[...Array.from({length:9},(_,i)=>['clear',i+1]),['won',9],'lost',true])
+  assert.deepEqual(checks,[...Array.from({length:11},(_,i)=>['clear',i+1]),['won',11],'lost',true])
   assert(await p.evaluate(()=>{
    home()
    const pad={index:1,id:'DualShock 3',connected:true,axes:[0,0],buttons:Array.from({length:18},()=>({pressed:false}))}
@@ -272,11 +274,11 @@ server.listen(0,'127.0.0.1',async()=>{
    return state==='pause'
   }))
   await p.context().setOffline(true);await p.reload();await p.waitForFunction(()=>ready)
-  assert(await p.evaluate(()=>manual&&openStage===9))
+  assert(await p.evaluate(()=>manual&&openStage===11))
   await p.click('#fireMode [data-fire=auto]')
   await p.evaluate(()=>{window.requestAnimationFrame=()=>{};muted=true;deploy();plane.inv=40;for(let i=0;i<275;i++)update(1/120);render()})
   await p.screenshot({path:'build/mission'+width+'.jpg',scale:'css',quality:94})
-  if(width===393)for(let j=0;j<10;j++){
+  if(width===393)for(let j=0;j<12;j++){
    await p.evaluate(j=>{stage=j;deploy();plane.inv=200;for(let i=0;i<Math.floor(120*waveEnd()*.44);i++)update(1/120);render()},j)
    await p.screenshot({path:'build/mission-'+j+'.jpg',scale:'css',quality:85})
   }
@@ -285,6 +287,9 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.waitForFunction(()=>manual&&!location.hash)
   await p.reload();await p.waitForFunction(()=>ready)
   assert(await p.evaluate(()=>manual&&$('fireMode').querySelector('[data-fire=manual]').getAttribute('aria-pressed')==='true'))
+  await p.evaluate(()=>{save('stage',9);save('victory',1)})
+  await p.reload();await p.waitForFunction(()=>ready)
+  assert(await p.evaluate(()=>openStage===10&&stage===10&&!finished))
   await p.close()
  }
  assert.deepEqual(errors,[])

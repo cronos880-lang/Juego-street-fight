@@ -6,10 +6,10 @@ InstallDir "$LOCALAPPDATA\Programs\1942 Force"
 RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor /SOLID lzma
-VIProductVersion "7.6.0.0"
+VIProductVersion "7.7.0.0"
 VIAddVersionKey "ProductName" "1942 Force"
 VIAddVersionKey "FileDescription" "Instalador de 1942 Force"
-VIAddVersionKey "FileVersion" "7.6.0"
+VIAddVersionKey "FileVersion" "7.7.0"
 VIAddVersionKey "LegalCopyright" "© 1942 Force"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Force1942"
 !define MUI_ICON "force.ico"
@@ -32,7 +32,7 @@ Section
   CreateShortcut "$SMPROGRAMS\1942 Force.lnk" "$INSTDIR\Force.exe"
   CreateShortcut "$DESKTOP\1942 Force.lnk" "$INSTDIR\Force.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "1942 Force"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "7.6.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "7.7.0"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Force.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1

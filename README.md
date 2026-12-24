@@ -2,7 +2,15 @@
 
 ![Pantalla de inicio](force/captures/menu1280.jpg)
 
-Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
+Arcade aéreo vertical original. Doce misiones, oleadas de cazas y bombarderos, doce jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
+
+## Versión 7.7
+
+Misiones → Libre permite probar Rieles de Fuego y Fiordo de Acero. Cada mapa tiene su propio tema musical. En la campaña, una victoria guardada en la versión 7.6 desbloquea la misión 11.
+
+El interceptor rojo cambia de rumbo hacia la posición que ocupabas al entrar en pantalla. El bimotor amarillo dispara cuatro proyectiles desde las alas. Ambos aparecen ya en la primera misión. Hay 55 talleres destructibles nuevos repartidos entre ocho de las rutas anteriores.
+
+![Desierto, fiordo y nuevos jefes](force/captures/expansion.jpg)
 
 ## Versión 7.6
 
@@ -22,7 +30,7 @@ Los puntos débiles siguen dando el doble de daño.
 
 ## Equilibrio de las oleadas
 
-Hay 982 aviones en las oleadas programadas de la campaña, 49 objetivos terrestres y 20 barcos, sin contar jefes. Torretas, hangares y convoyes aguantan al menos un 30 % más de impactos que en la versión 7.2. Los barcos normales mantienen su resistencia.
+Hay 63 objetivos terrestres y 23 barcos, sin contar jefes. Torretas, hangares y convoyes aguantan al menos un 30 % más de impactos que en la versión 7.2. Los barcos normales mantienen su resistencia.
 
 | Impactos de cañón | Fácil | Normal | Difícil |
 | --- | ---: | ---: | ---: |
@@ -37,7 +45,7 @@ Cada misión de Campaña y Libre empieza con una formación de seis aviones dist
 
 ![Primera formación](force/captures/formation1280.jpg)
 
-Cada escenario tiene un tema instrumental independiente de unos 29 segundos en bucle. Hay nuevas muestras de disparos, impactos, explosiones y motor. La música y los efectos funcionan sin conexión.
+Cada escenario tiene un tema instrumental independiente de unos 30 segundos en bucle. Hay nuevas muestras de disparos, impactos, explosiones y motor. La música y los efectos funcionan sin conexión.
 
 Las bombas siguen destruyendo estos objetivos de un solo golpe.
 
@@ -47,9 +55,9 @@ Las trazadoras azules atacan automáticamente un blanco de superficie por delant
 
 ## Modos de juego
 
-En la portada pulsa **Misiones** o la flecha derecha. Verás los diez escenarios, sus jefes y el estado de cada misión.
+En la portada pulsa **Misiones** o la flecha derecha. Verás los doce escenarios, sus jefes y el estado de cada misión.
 
-- **Campaña** conserva tus desbloqueos y selecciona la misión más avanzada al iniciar. Las versiones anteriores guardaban la última misión desbloqueada. Si ya tenías acceso a la décima, tendrás que volver a ganarla para registrar la victoria final.
+- **Campaña** conserva tus desbloqueos y selecciona la misión más avanzada al iniciar. Las versiones anteriores guardaban la última misión desbloqueada. La victoria final se registra al superar la duodécima.
 - **Libre** permite volar cualquier misión desde el principio.
 - **Jefes** permite combatir directamente contra cualquier jefe con el cañón triple.
 
@@ -61,7 +69,7 @@ El cañón daña torretas, convoyes, hangares y barcos. Mantén el blanco en la 
 
 ## Jefes
 
-![Los diez jefes de misión](force/captures/jefes.jpg)
+![Los primeros diez jefes de misión](force/captures/jefes.jpg)
 
 Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles entre un 9 y un 12 % de salud por bomba. Todos se pueden derrotar con el cañón.
 
@@ -77,12 +85,14 @@ Alinea los disparos con los círculos dorados para infligir el doble de daño. L
 | 08 | Tanque Tempestad | Muévete después de que apunte el doble cañón. |
 | 09 | Caza doble Eclipse | Cruza las ráfagas con un tonel cuando converjan. |
 | 10 | Fortaleza Coloso | Reserva el tonel para los anillos de la última fase. |
+| 11 | Blindado Siroco | Alterna entre los dos puntos débiles al esquivar los cañones centrales. |
+| 12 | Dreadnought Kraken | Aprovecha el hueco entre las salvas laterales y esquiva la ráfaga dirigida de proa. |
 
 ## Escenarios
 
-Cada misión tiene su propio recorrido y música. Despega del portaaviones y busca objetivos entre islas, muelles, selva, tormentas, ciudades, volcanes, pistas de aviación y montañas nevadas. Las dos últimas misiones transcurren bajo reflectores nocturnos y en una fortaleza naval. Puedes saltar el despegue y el aterrizaje con Intro, un toque en la pantalla o el botón de aceptar del mando.
+Cada misión tiene su propio recorrido y música. Despega del portaaviones y busca objetivos entre islas, muelles, selva, tormentas, ciudades, volcanes, pistas de aviación y montañas nevadas. Las dos últimas misiones transcurren en un complejo ferroviario del desierto y en un fiordo industrial. Puedes saltar el despegue y el aterrizaje con Intro, un toque en la pantalla o el botón de aceptar del mando.
 
-![Los diez escenarios](force/captures/escenarios.jpg)
+![Los primeros diez escenarios](force/captures/escenarios.jpg)
 
 Elige Fácil, Normal o Difícil antes de despegar. Empiezas con cinco, cuatro o tres vidas respectivamente. También cambian la resistencia enemiga, la frecuencia de disparo y la velocidad de los proyectiles. Para actualizar en Android, instala el nuevo APK sobre la versión anterior.
 

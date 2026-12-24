@@ -123,8 +123,14 @@ article{font-size:min(1.63vw,2.29vh)}
 #modeLabel{width:max-content;max-width:100%;padding:.4em .65em;letter-spacing:.13em;background:#03182be6;border-radius:3px}
 #mission b{flex-shrink:0}
 #current{line-height:1.04}
-.fireMode{font-size:.87em;letter-spacing:.11em;padding:.57em .25em;background:#09253de8;color:#fff4d8}
-.fireMode[aria-pressed=true]{color:#86f5ff;border-color:#51c6d6}
+.fireMode{display:grid;grid-template-columns:1fr 1.4fr 1.1fr;gap:.32em;align-items:center;font-size:.87em;color:var(--pale);letter-spacing:.1em}
+.fireMode span{text-shadow:0 1px 3px #001}
+.fireMode button,.card .fireMode button{margin:0;padding:.65em .1em;background:#09253de8;letter-spacing:.045em;text-transform:uppercase}
+.fireMode button[aria-pressed=true]{color:#102336;background:#ffca66;border-color:#ffc35c}
+.fireMode button[aria-pressed=true]:before{content:'✓ '}
+.fireMode button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#liveMode{font-size:.84em;letter-spacing:.03em;padding:.85em .45em;color:var(--gold);border-color:#ffbf4690}
+@media(max-width:370px){.data{padding-inline:1.5%;font-size:.88em}}
 #actions:has(#trigger:not([hidden])) button{min-width:0;width:32%;padding:.85em .1em;font-size:.9em}
 #actions #trigger{background:#ffbf46;color:#042032;border:1px solid #fff3cc;touch-action:none}
 #actions #trigger:active{background:#fff3cb}

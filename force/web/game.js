@@ -114,18 +114,31 @@ function resetTrigger(){
 }
 function firing(){return !manual||tapFire||keys.has('KeyZ')||triggerId!==null||padFire}
 function showFireMode(){
- for(const id of ['fireMode','pauseFire']){
-  write(id,'DISPARO   ‹   '+(manual?'MANUAL':'AUTOMÁTICO')+'   ›')
-  $(id).setAttribute('aria-pressed',String(manual))
+ for(const btn of document.querySelectorAll('[data-fire]')){
+  btn.setAttribute('aria-pressed',String((btn.dataset.fire==='manual')===manual))
  }
- write('fireInfo',manual?'DISPARO MANUAL · Z / FUEGO':'DISPARO AUTOMÁTICO')
+ write('liveMode',manual?'MANUAL':'AUTO')
+ $('liveMode').setAttribute('aria-label','Disparo '+(manual?'manual':'automático')+'. Pulsa para cambiar')
+ write('fireInfo',manual?'MANUAL · Z / R2 / FUEGO':'AUTOMÁTICO · C PARA CAMBIAR')
  $('trigger').hidden=!manual
 }
-function toggleFireMode(){
- manual=!manual;save('manual',+manual);resetTrigger();showFireMode()
+function setFireMode(value){
+ manual=value;save('manual',+value);resetTrigger();showFireMode()
+ if(state==='play'&&!deck)notify(manual?'MANUAL · Z / R2 / FUEGO':'DISPARO AUTOMÁTICO',1.25)
 }
-$('fireMode').onclick=$('pauseFire').onclick=toggleFireMode
+function toggleFireMode(){setFireMode(!manual)}
+for(const btn of document.querySelectorAll('[data-fire]')){
+ btn.onclick=()=>setFireMode(btn.dataset.fire==='manual')
+}
+$('liveMode').onclick=toggleFireMode
+function applyFireLink(){
+ if(location.hash!=='#manual')return
+ setFireMode(true)
+ try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+window.addEventListener('hashchange',applyFireLink)
 showFireMode()
+applyFireLink()
 const modes=['CAMPAÑA','LIBRE','JEFES']
 let mode=0,finished=!!read('victory',0)
 function select(){
@@ -146,7 +159,7 @@ function panel(mode,tag,title,copy,button){
 }
 function guide(){
  panel('guide','MANUAL DE VUELO','A LOS MANDOS',
- '<p><b>Disparo.</b> Cambia entre automático y manual en el menú o la pausa con C o la cruceta hacia abajo. En manual mantén Z, R2 o FUEGO. Las trazadoras azules atacan los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
+ '<p><b>Disparo.</b> Elige Manual o Automático en portada o pausa. Con mando pulsa abajo en esos menús. En vuelo pulsa C o toca AUTO / MANUAL. En manual mantén Z, R2 o FUEGO. Las trazadoras azules atacan los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
 }
 function pause(){
  if(state!=='play')return
@@ -741,11 +754,11 @@ onkeydown=e=>{
   }
   return
  }
- if(state==='home'&&k==='Enter'&&e.target.tagName==='BUTTON')return
+ if(state==='home'&&k==='Enter'&&e.target.tagName==='BUTTON'&&!e.target.dataset.fire)return
  if(!['KeyZ','KeyC','Space','KeyX','KeyP','Escape','Enter','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyM','KeyF'].includes(k))return
  e.preventDefault();if(e.repeat)return
  keys.add(k)
- if(k==='KeyC'&&(state==='home'||state==='pause'))toggleFireMode()
+ if(k==='KeyC'&&['home','pause','play'].includes(state))toggleFireMode()
  else if(k==='KeyM')$('sound').click()
  else if(k==='KeyF')$('full').click()
  else if(state==='play'){

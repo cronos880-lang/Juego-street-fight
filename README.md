@@ -4,9 +4,9 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 7.3
+## Versión 7.4
 
-Cambia el disparo en la portada o en pausa. La elección se guarda en el dispositivo. El modo automático está activo al instalar. En manual mantén pulsado Z, R2 o Fuego para disparar tanto al aire como a tierra. Puedes reasignar el gatillo en Mandos. En móvil usa un dedo para mover el avión y otro para disparar.
+Pulsa **Manual** o **Automático** en la portada o en pausa. Durante el vuelo puedes pulsar C o tocar el botón AUTO o MANUAL junto a la pausa. La elección se guarda en el dispositivo. El modo automático está activo al instalar. En manual mantén pulsado Z, R2 o Fuego para disparar tanto al aire como a tierra. Puedes reasignar el gatillo en Mandos. En móvil usa un dedo para mover el avión y otro para disparar.
 
 Los diez jefes ganan al menos un 25 % de salud sobre la versión 7.2. Las bombas conservan su daño anterior y los puntos débiles siguen dando el doble de daño.
 
@@ -93,7 +93,7 @@ El punto azul del centro de la cabina indica la zona vulnerable al fuego enemigo
 
 | Acción | Teclado | Mando estándar | Pantalla |
 | --- | --- | --- | --- |
-| Cambiar modo de disparo | C en portada o pausa | Cruceta abajo | Disparo |
+| Cambiar modo de disparo | C | Cruceta abajo en portada o pausa | Manual o Automático |
 | Disparar en manual | Z | R2 | Fuego |
 | Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
 | Despegar | Intro | Botón inferior | Despegar |

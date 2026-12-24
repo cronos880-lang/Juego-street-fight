@@ -13,14 +13,14 @@
 <aside id="right"><small>ARMAMENTO</small><h2 id="weapon"></h2><small id="escorts"></small><hr><small>MANIOBRAS</small>
 <p><kbd>ESPACIO</kbd> TONEL</p><p><kbd>X</kbd> BOMBA</p><p><kbd>P</kbd> PAUSA</p><hr><small id="fireInfo">DISPARO AUTOMÁTICO</small></aside>
 <div id="hud" hidden>
-<div class="data"><div><small>PUNTOS</small><b id="points">000000</b></div><div class="center"><small id="sector"></small><b id="life"></b></div><div class="end"><small id="gun"></small><b id="bonus"></b></div><button id="pause" aria-label="Pausa">II</button></div>
+<div class="data"><div><small>PUNTOS</small><b id="points">000000</b></div><div class="center"><small id="sector"></small><b id="life"></b></div><div class="end"><small id="gun"></small><b id="bonus"></b></div><button id="liveMode" title="Cambiar disparo (C)"></button><button id="pause" aria-label="Pausa">II</button></div>
 <div id="boss" hidden><span id="bossName"></span><div class="track"><i id="bossHP"></i></div></div>
 <div id="alert"></div>
 <div id="actions"><button id="roll">⟳ <span>TONEL</span></button><button id="trigger" hidden>◎ FUEGO</button><button id="bomb">✹ <span>BOMBA</span></button></div>
 </div>
 <section id="home">
 <div class="cover"></div>
-<header><span class="badge">✦</span> <span>1942 FORCE　V7.3</span><div class="grow"></div><button id="sound" aria-label="Alternar sonido">◖)) &nbsp; AUDIO</button><button id="full" aria-label="Pantalla completa">⛶</button></header>
+<header><span class="badge">✦</span> <span>1942 FORCE　V7.4</span><div class="grow"></div><button id="sound" aria-label="Alternar sonido">◖)) &nbsp; AUDIO</button><button id="full" aria-label="Pantalla completa">⛶</button></header>
 <article>
 <div id="modeLabel" class="stripe">CAMPAÑA &nbsp; / &nbsp; 10 MISIONES</div>
 <h1>1942<strong>FORCE</strong></h1>
@@ -29,7 +29,9 @@
 <button id="play" class="primary">DESPEGAR <span>▶</span></button>
 <button id="mission"><span id="current"></span><b>MISIONES　›</b></button>
 <div id="levels" role="group" aria-label="Dificultad"><button>FÁCIL</button><button>NORMAL</button><button>DIFÍCIL</button></div>
-<button id="fireMode" class="fireMode"></button>
+<div id="fireMode" class="fireMode" role="group" aria-label="Modo de disparo">
+<span>DISPARO</span><button data-fire="auto">Automático</button><button data-fire="manual">Manual</button>
+</div>
 <div id="extras"><button id="help">CÓMO JUGAR</button><button id="padMenu">MANDOS</button></div>
 </div>
 </article>
@@ -37,7 +39,9 @@
 </section>
 <section id="panel" hidden><div class="card">
 <div class="stripe" id="tag"></div><h2 id="heading"></h2><div id="copy"></div>
-<button id="pauseFire" class="fireMode" hidden></button>
+<div id="pauseFire" class="fireMode" role="group" aria-label="Modo de disparo" hidden>
+<span>DISPARO</span><button data-fire="auto">Automático</button><button data-fire="manual">Manual</button>
+</div>
 <button class="primary" id="accept">CONTINUAR</button><button id="back">MENÚ PRINCIPAL</button>
 </div></section>
 <dialog id="sorties" aria-label="Elegir misión">

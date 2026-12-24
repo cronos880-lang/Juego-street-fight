@@ -4,6 +4,14 @@
 
 Arcade aéreo vertical original. Doce misiones, oleadas de cazas y bombarderos, doce jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
+## Versión 7.8
+
+Elige **Halcón** (original) o **Rayo** (bimotor) en la portada, con un toque, un clic, la flecha izquierda o la cruceta izquierda. El juego recuerda tu elección. Ambos conservan la misma potencia, velocidad y zona de impacto. La selección se aplica al despegue, al combate y al aterrizaje.
+
+Los edificios y las unidades de superficie se deben ver completos bajo el marcador durante 0,85 segundos antes de recibir daño. Durante ese tiempo los disparos los atraviesan, las bombas no los seleccionan y las defensas esperan antes de abrir fuego.
+
+El plan de vuelo muestra las doce misiones en dos o tres columnas según el espacio disponible. Para probar Rieles de Fuego o Fiordo de Acero sin desbloquearlas, entra en **Misiones → Libre**.
+
 ## Versión 7.7
 
 Misiones → Libre permite probar Rieles de Fuego y Fiordo de Acero. Cada mapa tiene su propio tema musical. En la campaña, una victoria guardada en la versión 7.6 desbloquea la misión 11.
@@ -115,6 +123,7 @@ El punto azul del centro de la cabina indica la zona vulnerable al fuego enemigo
 | --- | --- | --- | --- |
 | Cambiar modo de disparo | C | Cruceta abajo en portada o pausa | Manual o Automático |
 | Disparar en manual | Z | R2 | Fuego |
+| Cambiar avión | ← en portada | Izquierda en la cruceta | Halcón o Rayo |
 | Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
 | Despegar | Intro | Botón inferior | Despegar |
 | Volar | Flechas o WASD | Stick izquierdo o cruceta | Arrastrar |

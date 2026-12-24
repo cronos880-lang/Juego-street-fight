@@ -76,7 +76,7 @@ function gamepad(){
   if(fresh(5))sorties.close()
   else if(fresh(7))browseMode((browse+1)%3)
   else if(fresh(4)||fresh(6))$('grid').children[cursor].click()
-  else for(let j=0;j<4;j++)if(fresh(j))focusMission(cursor+[-1,1,-2,2][j])
+  else for(let j=0;j<4;j++)if(fresh(j))focusMission(cursor+[-1,1,-missionColumns(),missionColumns()][j])
   prev=buttons;return
  }
  if(settings.open){
@@ -102,6 +102,7 @@ function gamepad(){
  else if(fresh(5))home()
  else if(state==='home'&&fresh(7))guide()
  else if(state==='home'&&fresh(8))openPads()
+ else if(state==='home'&&fresh(0))chooseFighter(1-fighter)
  else if(state==='home'&&fresh(1))cycle()
  else if(state==='home'&&fresh(2))difficulty((level+1)%3)
  prev=buttons

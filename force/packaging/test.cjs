@@ -17,6 +17,11 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.goto(url);await p.waitForFunction(()=>ready)
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   await p.screenshot({path:'build/menu'+width+'.jpg',scale:'css',quality:92})
+  await p.tap('#hangar button:last-child')
+  await p.reload();await p.waitForFunction(()=>ready)
+  assert(await p.evaluate(()=>fighter===1))
+  await p.keyboard.press('ArrowLeft');assert(await p.evaluate(()=>fighter===0))
+  await p.keyboard.press('ArrowLeft')
   await p.tap('#fireMode [data-fire=manual]')
   await p.tap('#fireMode [data-fire=manual]')
   assert(await p.evaluate(()=>manual&&read('manual',0)===1))
@@ -24,6 +29,8 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.click('#fireMode [data-fire=auto]')
   await p.click('#mission')
   assert.equal(await p.locator('#grid button').count(),12)
+  assert(await p.evaluate(()=>$('grid').lastChild.getBoundingClientRect().bottom<=$('sorties').getBoundingClientRect().bottom))
+  await p.keyboard.press('ArrowDown');assert(await p.evaluate(()=>cursor===missionColumns()))
   assert.equal(await p.locator('#grid [aria-disabled=true]').count(),11)
   await p.screenshot({path:'build/grid'+width+'.jpg',scale:'css',quality:94})
   await p.keyboard.press('x')
@@ -64,6 +71,7 @@ server.listen(0,'127.0.0.1',async()=>{
    stopTrack();stage=0;muted=true
   })
   await p.keyboard.down('ArrowLeft');assert(await p.evaluate(()=>{step(27);return plane.x<250}));await p.keyboard.up('ArrowLeft')
+  await p.evaluate(()=>step(90))
   await p.keyboard.press('Space');await p.keyboard.press('x')
   assert(await p.evaluate(()=>bombs===2&&plane.wait>0))
   await p.keyboard.press('p');assert(await p.evaluate(()=>state==='pause'))
@@ -78,7 +86,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.keyboard.press('p')
   await p.click('#pauseFire [data-fire=manual]')
   await p.keyboard.press('p')
-  assert(await p.evaluate(()=>{deploy();step(45);render();return manual&&!shots.length&&!$('trigger').hidden}))
+  assert(await p.evaluate(()=>{deploy();step(110);render();return manual&&!shots.length&&!$('trigger').hidden}))
   await p.keyboard.press('c')
   assert(await p.evaluate(()=>{step(3);return !manual&&shots.length>0}))
   await p.tap('#liveMode')
@@ -156,8 +164,18 @@ server.listen(0,'127.0.0.1',async()=>{
    deploy()
    if(roofs.some(b=>b.hits))throw Error('Scenery reset')
    const roof=roofs[0]
+   damageRoofs(roof.x,roof.base+mapY,105)
+   if(roof.hits)throw Error('Hidden blast')
+   events=[];manual=true;roof.base=310;step(120)
    damageRoofs(roof.x+60,roof.base+mapY,105)
    if(roof.hits!==4)throw Error('Blast damage')
+   deploy();events=[];plane.power=4;plane.wing=2;manual=false
+   const hangar=surface[0];surface=[hangar];hangar.start=groundEdge+32
+   plane.x=hangar.x;plane.y=340;const house=roofs[0];house.x=plane.x;house.base=hangar.start
+   step(140)
+   if(hangar.hp!==hangar.max||house.hits||groundLock()||target())throw Error('Early ground damage')
+   step(260)
+   if(!hangar.dead||!house.hits)throw Error('Visible ground target')
    difficulty(2)
    for(stage=0;stage<12;stage++){
     deploy();events=[];surface=[];fortress()
@@ -188,7 +206,7 @@ server.listen(0,'127.0.0.1',async()=>{
    }
    difficulty(1);deploy()
    const targets=surface.slice(0,2)
-   plane.inv=50;plane.groundCD=10;plane.cd=10;step(215)
+   plane.inv=50;plane.groundCD=10;plane.cd=10;step(326)
    if(!hazards.length||targets.some(u=>u.dead))throw Error('Surface guns')
    for(const u of targets){
     plane.x=u.x
@@ -208,7 +226,7 @@ server.listen(0,'127.0.0.1',async()=>{
     if(!u.dead||destroyed!==1||bombs!==stock)throw Error('Strafe '+kind)
    }
    stage=0;deploy();events=[];plane.x=surface[0].x;surface[0].hp=1
-   bomb();step(90)
+   manual=true;step(110);bomb();step(90);manual=false
    if(destroyed!==1||!surface[0].dead||score!==650)throw Error('Duplicate score')
    return variants
   })

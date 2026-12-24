@@ -187,7 +187,7 @@ function launchDeck(landing){
 function skipDeck(){
  deck=0
  if(returning){returning=false;finish(false)}
- else $('hud').hidden=false
+ else{$('hud').hidden=false;measureGroundEdge()}
 }
 function showDeck(){
  const q=1-deck/(returning?3.5:2.6)
@@ -199,7 +199,7 @@ function showDeck(){
  const h=sea.height*W/sea.width,offset=(q*520)%h
  for(let j=-1;j<2;j++)g.drawImage(sea,0,offset+j*h,W,h+1)
  g.drawImage(carrier,160,y-420,280,840)
- shadow(300+drift,py,size,0);aircraft(0,300+drift,py,size)
+ shadow(300+drift,py,size,0);playerAircraft(300+drift,py,size)
  g.fillStyle='#02172cce';g.fillRect(0,0,W,107)
  g.textAlign='center';g.fillStyle='#ffcb62';g.font='23px Radio'
  g.fillText('MISIÓN '+missionNo()+'   /   '+missions[stage].toUpperCase(),300,36)
@@ -261,7 +261,7 @@ function placeRoofs(){
 function damageRoofs(x,y,blast=0){
  for(const b of roofs){
   const dy=b.base+mapY-y
-  if(b.hits===4||abs(b.x-x)>b.r+blast||abs(dy)>b.r+blast)continue
+  if(!b.exposed||b.hits===4||abs(b.x-x)>b.r+blast||abs(dy)>b.r+blast)continue
   if(hypot(b.x-x,dy)>b.r+blast||(!blast&&t-b.last<.115))continue
   b.hits=min(4,b.hits+(blast>=100?4:blast?2:1));b.last=t
   if(b.hits===1||blast)fx('impact',.14,.8,b.x)

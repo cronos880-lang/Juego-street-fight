@@ -34,6 +34,10 @@ let viewW,viewH,scale,left,topY,ratio,drag=null,stickX=0,stickY=0,padId=null,pre
 const targetArt=imageFile('targets.png'),sea=imageFile('sea.png'),sprites=imageFile('planes.png')
 const number=x=>String(x).padStart(6,'0')
 const write=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v}
+function measureGroundEdge(){
+ const bottom=document.querySelector('.data').getBoundingClientRect().bottom
+ groundEdge=max(105,(bottom-topY)/scale+4)
+}
 function resize(){
  viewW=innerWidth;viewH=innerHeight;ratio=devicePixelRatio||1
  const limit=Math.sqrt(16588800/(viewW*viewH))
@@ -45,10 +49,18 @@ function resize(){
  g.imageSmoothingQuality='high'
  $('hud').style.width=W*scale+'px'
  $('input').textContent=matchMedia('(pointer:coarse)').matches?'CONTROL TÁCTIL':'TECLADO  /  MANDO'
- if(state!=='home'&&ready&&plane)render()
+ if(state!=='home'&&ready&&plane){measureGroundEdge();render()}
 }
 onresize=resize;resize()
 let ac,master,noise
+const twinArt=imageFile('rayo.png')
+let fighter=read('fighter',0)===1?1:0
+function chooseFighter(index){
+ fighter=index;save('fighter',fighter)
+ for(const [i,b] of [...$('hangar').children].entries())b.setAttribute('aria-pressed',String(i===fighter))
+}
+for(const [i,b] of [...$('hangar').children].entries())b.onclick=()=>chooseFighter(i)
+chooseFighter(fighter)
 const fleet=imageFile('fleet.png')
 let reports=[],shotIndex=0
 function cannonBuffer(ctx,variant){
@@ -161,7 +173,7 @@ function panel(mode,tag,title,copy,button){
 }
 function guide(){
  panel('guide','MANUAL DE VUELO','A LOS MANDOS',
- '<p><b>Disparo.</b> Elige Manual o Automático en portada o pausa. Con mando pulsa abajo en esos menús. En vuelo pulsa C o toca AUTO / MANUAL. En manual mantén Z, R2 o FUEGO. Las trazadoras azules atacan los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
+ '<p>Elige Halcón o Rayo en portada con ← o la cruceta izquierda.</p><p><b>Disparo.</b> Elige Manual o Automático en portada o pausa. Con mando pulsa abajo en esos menús. En vuelo pulsa C o toca AUTO / MANUAL. En manual mantén Z, R2 o FUEGO. Las trazadoras azules atacan los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
 }
 function pause(){
  if(state!=='play')return
@@ -169,7 +181,7 @@ function pause(){
  ac?.suspend().catch(()=>{})
 }
 function resume(){
- audio();state='play';music();$('panel').hidden=true;$('hud').hidden=!!deck;last=performance.now();acc=0
+ audio();state='play';music();$('panel').hidden=true;$('hud').hidden=!!deck;measureGroundEdge();last=performance.now();acc=0
 }
 // Drop one aircraft per selected wave, keeping formation coordinates and timing.
 function trimWaves(){
@@ -339,11 +351,18 @@ function roll(){
  buzz(55,.26);plane.roll=.85;plane.wait=4
  fx('pass',.55,1.85,plane.x)
 }
+// Ground targets must first clear the HUD. Use simulation time so pauses do not count.
+let groundEdge=105
+function updateVisibility(obj,y,r){
+ if(y-r<groundEdge||y+r>H){obj.seenAt=null;obj.exposed=false;return}
+ obj.seenAt??=t
+ obj.exposed=t-obj.seenAt>=.85
+}
 function target(){
  if(boss&&boss.hp>0&&boss.model.type!=='air'&&boss.y>105)return boss
  let best=null,near=Infinity
  for(const u of surface){
-  if(u.dead||u.y<105||u.y>min(plane.y+60,810))continue
+  if(u.dead||!u.exposed||u.y<105||u.y>min(plane.y+60,810))continue
   const dist=hypot(u.x-plane.x,(plane.y-u.y)*.45)
   if(dist<near){best=u;near=dist}
  }
@@ -362,16 +381,18 @@ function groundLock(){
  let mark=null,best=Infinity
  for(const u of surface){
   const dy=plane.y-u.y,dx=abs(plane.x-u.x)
-  if(u.dead||u===payload?.mark||u.y<106||dy<62||dx>min(260,dy*.74))continue
+  if(u.dead||!u.exposed||u===payload?.mark||u.y<106||dy<62||dx>min(260,dy*.74))continue
   const cost=dx+dy*.19+(u.ship?160:0)
   if(cost<best){best=cost;mark=u}
  }
  return mark
 }
 function updateSurface(dt){
+ for(const b of roofs)updateVisibility(b,b.base+mapY,max(26,b.r))
  for(const u of surface){
   moveTarget(u)
-  if(u.dead||u.y<102||u.y>plane.y-125||boss)continue
+  updateVisibility(u,u.y,u.ship?85:u.kind==='convoy'?54:42)
+  if(u.dead||!u.exposed||u.y<102||u.y>plane.y-125||boss)continue
   u.fire-=dt*rules().rate
   if(u.fire>0)continue
   const heading=Math.atan2(plane.x-u.x,plane.y-u.y)
@@ -393,6 +414,7 @@ function updateSurface(dt){
  if(payload.time<.38)return
  const u=payload.mark
  payload=null
+ if(!u.big&&!u.exposed){bombs++;return}
  damageRoofs(u.x,u.y,105)
  if(u.big){
   boom(u.x,u.y,105);buzz(165,.72)
@@ -547,7 +569,7 @@ function update(dt){
  for(const s of shots){
   if(s.mark){
    const u=s.mark,dx=u.x-s.x,dy=u.y-s.y,d=hypot(dx,dy)
-   if(u.dead||payload?.mark===u){s.used=true;continue}
+   if(u.dead||!u.exposed||payload?.mark===u){s.used=true;continue}
    if(d<20){
     s.used=true
     effects.push({x:u.x,y:u.y,vx:0,vy:0,r:19,life:.17,ttl:.17,ring:true})
@@ -571,7 +593,7 @@ function update(dt){
   if(s.used||winTimer)continue
   if(p.y-s.y<280)damageRoofs(s.x,s.y)
   for(const u of surface){
-   if(u.dead||u.y<55||payload?.mark===u)continue
+   if(u.dead||!u.exposed||u.y<55||payload?.mark===u)continue
    const w=u.ship?20:u.kind==='convoy'?17:32,h=u.ship?67:u.kind==='convoy'?21:32
    if(abs(s.x-u.x)>w||abs(s.y-u.y)>h)continue
    s.used=true
@@ -622,6 +644,19 @@ function aircraft(id,x,y,width,tilt=0,turn=0,hit=0){
   if(id===3)disc(cx,cy+4,2.4,'#ffb948')
  }
  if(hit>0)glow(0,0,width*.18,'#ffb15644')
+ g.restore()
+}
+function playerAircraft(x,y,width,tilt=0,turn=0){
+ if(!fighter)return aircraft(0,x,y,width,tilt,turn)
+ const w=width*1.1,h=w*twinArt.height/twinArt.width
+ g.save();g.translate(x,y);g.rotate(-tilt*.46)
+ g.scale(cos(turn*TAU)*(1-abs(tilt)*.22),1)
+ // Keep the vulnerable point inside the cockpit, above the tail booms.
+ g.drawImage(twinArt,-w*.5,-h*.34,w,h)
+ for(const side of [-1,1]){
+  g.fillStyle='#fffeee88';g.beginPath()
+  g.ellipse(side*w*.153,-h*.207,w*(.127+.015*cos(t*39)),w*.011,0,0,TAU);g.fill()
+ }
  g.restore()
 }
 function render(){
@@ -681,9 +716,9 @@ function render(){
  for(let j=0;j<p.wing;j++)aircraft(0,p.x+(j?64:-64),p.y+35,47,-p.vx*.0004,p.roll/.85)
  for(let s of [-1,1]){
   const a=g.createLinearGradient(0,p.y,0,p.y+84);a.addColorStop(0,'#cdfbffb5');a.addColorStop(1,'#cdfbff00')
-  g.fillStyle=a;g.fillRect(p.x+s*24-1.3,p.y,2.6,84)
+  g.fillStyle=a;g.fillRect(p.x+s*(fighter?15:24)-1.3,p.y,2.6,84)
  }
- aircraft(0,p.x,p.y,91,-p.vx*.0005,p.roll/.85)
+ playerAircraft(p.x,p.y,91,-p.vx*.0005,p.roll/.85)
  disc(p.x,p.y,5,'#001c35');disc(p.x,p.y,3.1,'#78fff4')
  for(const b of hazards){
   disc(b.x,b.y,8.3,'#391320');disc(b.x,b.y,7,'#ff3e1a');disc(b.x,b.y,4.4,'#ffdc45');disc(b.x-1,b.y-1,2.8,'#fffbea')
@@ -710,6 +745,7 @@ function frame(now){
 }
 const sorties=$('sorties')
 let cursor=0,browse=0
+function missionColumns(){return Number(getComputedStyle($('grid')).getPropertyValue('--columns'))}
 function focusMission(i){
  cursor=(i+missions.length)%missions.length
  $('grid').children[cursor].focus()
@@ -776,7 +812,7 @@ onkeydown=e=>{
  if(settings.open)return
  const k=e.code
  if(sorties.open){
-  const shift={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[k]
+  const shift={ArrowLeft:-1,ArrowRight:1,ArrowUp:-missionColumns(),ArrowDown:missionColumns()}[k]
   if(shift||k==='KeyX'){
    e.preventDefault()
    if(shift)focusMission(cursor+shift)
@@ -799,6 +835,7 @@ onkeydown=e=>{
   if(k==='KeyP'||k==='Escape')pause()
  }else if(k==='Enter'||k==='Space'||state==='pause'&&(k==='KeyP'||k==='Escape'))accept()
  else if(k==='Escape')home()
+ else if(state==='home'&&k==='ArrowLeft')chooseFighter(1-fighter)
  else if(state==='home'&&k==='ArrowRight')cycle()
  else if(state==='home'&&k==='ArrowUp')difficulty((level+1)%3)
 }
@@ -808,7 +845,7 @@ document.onvisibilitychange=()=>{if(document.hidden)pause()}
 for(const [i,el] of [...$('levels').children].entries())el.onclick=()=>difficulty(i)
 difficulty(level)
 $('play').disabled=true;soundLabel();home()
-Promise.all([reinforcements.decode(),fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
+Promise.all([twinArt.decode(),reinforcements.decode(),fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
  ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
 }).catch(()=>write('play','ERROR AL CARGAR · REABRE EL JUEGO'))
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})

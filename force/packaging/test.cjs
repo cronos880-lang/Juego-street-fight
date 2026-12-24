@@ -70,6 +70,23 @@ server.listen(0,'127.0.0.1',async()=>{
   }
   assert(await p.evaluate(()=>plane.x>255))
   assert(await p.evaluate(()=>destroyed===1&&surface.some(u=>u.dead)))
+  await p.keyboard.press('p')
+  await p.click('#pauseFire')
+  await p.keyboard.press('p')
+  assert(await p.evaluate(()=>{deploy();step(45);render();return manual&&!shots.length&&!$('trigger').hidden}))
+  await p.keyboard.down('z')
+  assert(await p.evaluate(()=>{step(20);return shots.some(s=>s.mark)&&shots.some(s=>!s.mark)}))
+  await p.keyboard.up('z')
+  assert(await p.evaluate(()=>{shots=[];step(35);return !shots.length}))
+  const rect=await p.locator('#trigger').boundingBox()
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rect.x+rect.width/2,y:rect.y+rect.height/2}]})
+  assert(await p.evaluate(()=>{step(30);render();return shots.length>3}))
+  await p.screenshot({path:'build/manual'+width+'.jpg',scale:'css',quality:92})
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  assert(await p.evaluate(()=>{shots=[];step(35);return !shots.length}))
+  await p.evaluate(()=>home())
+  await p.click('#fireMode')
+  assert(await p.evaluate(()=>!manual&&read('manual',1)===0))
   for(let j=0;j<10;j++){
    await p.evaluate(j=>{
     stage=j;deploy();step(300);render()
@@ -88,7 +105,7 @@ server.listen(0,'127.0.0.1',async()=>{
      deploy()
      fortress()
      const oldHP=Math.round((230+rank()*67)*rules().armor)
-     if(boss.max!==Math.ceil(oldHP*11/10)||boss.hp!==boss.max)throw Error('Boss HP '+[l,stage])
+     if(boss.max!==Math.ceil(Math.ceil(oldHP*11/10)*1.25)||boss.hp!==boss.max)throw Error('Boss HP '+[l,stage])
      if(boss.bombDamage!==Math.ceil(oldHP*.13))throw Error('Bomb damage '+[l,stage])
      counts.push(events.length)
      heavy+=events.filter(e=>e.heavy).length
@@ -106,14 +123,14 @@ server.listen(0,'127.0.0.1',async()=>{
    assert.deepEqual(row.counts,[58,69,77,103,116,99,103,124,116,117])
    assert.equal(row.land,49)
    assert.equal(row.ships,20)
-   assert.deepEqual(row.hp,{battery:[7,9,9][l],ship:[22,28,32][l],depot:[8,10,10][l],convoy:[4,5,4][l]})
+   assert.deepEqual(row.hp,{battery:[10,12,12][l],ship:[22,28,32][l],depot:[11,13,13][l],convoy:[6,7,7][l]})
   }
   assert(balance[2].heavy<balance[1].heavy)
   const combat=await p.evaluate(()=>{
    stage=0;deploy()
    const stockStart=bombs
    step(730)
-   if(surface[0].max!==9||surface[1].max!==28)throw Error('Armour')
+   if(surface[0].max!==12||surface[1].max!==28)throw Error('Armour')
    if(!surface[0].dead||!surface[1].dead||bombs<stockStart)throw Error('Opening salvo '+[surface[0].hp,surface[1].hp,bombs,stockStart,t,state])
    deploy()
    events.forEach(spawn)
@@ -204,11 +221,16 @@ server.listen(0,'127.0.0.1',async()=>{
    pad.buttons[8].pressed=false;gamepad();settings.close();deploy()
    pad.buttons[8].pressed=true;gamepad()
    if(plane.wait===0)return false
+   toggleFireMode();pad.buttons[7].pressed=true;gamepad();step(5)
+   if(!shots.length)return false
+   pad.buttons[7].pressed=false;gamepad();shots=[];step(25)
+   if(shots.length)return false
    connected=[];gamepad()
    return state==='pause'
   }))
   await p.context().setOffline(true);await p.reload();await p.waitForFunction(()=>ready)
-  assert.equal(await p.evaluate(()=>openStage),9)
+  assert(await p.evaluate(()=>manual&&openStage===9))
+  await p.click('#fireMode')
   await p.evaluate(()=>{window.requestAnimationFrame=()=>{};muted=true;deploy();plane.inv=40;for(let i=0;i<275;i++)update(1/120);render()})
   await p.screenshot({path:'build/mission'+width+'.jpg',scale:'css',quality:94})
   if(width===393)for(let j=0;j<10;j++){

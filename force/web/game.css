@@ -123,3 +123,9 @@ article{font-size:min(1.63vw,2.29vh)}
 #modeLabel{width:max-content;max-width:100%;padding:.4em .65em;letter-spacing:.13em;background:#03182be6;border-radius:3px}
 #mission b{flex-shrink:0}
 #current{line-height:1.04}
+.fireMode{font-size:.87em;letter-spacing:.11em;padding:.57em .25em;background:#09253de8;color:#fff4d8}
+.fireMode[aria-pressed=true]{color:#86f5ff;border-color:#51c6d6}
+#actions:has(#trigger:not([hidden])) button{min-width:0;width:32%;padding:.85em .1em;font-size:.9em}
+#actions #trigger{background:#ffbf46;color:#042032;border:1px solid #fff3cc;touch-action:none}
+#actions #trigger:active{background:#fff3cb}
+@media(min-aspect-ratio:1/1){article{font-size:min(1.59vw,2.13vh)}}

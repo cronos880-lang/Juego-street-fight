@@ -1,5 +1,5 @@
-const padActions=['Izquierda','Derecha','Arriba','Abajo','Tonel / aceptar','Bomba / volver','Pausa / inicio','Ayuda','Mandos']
-const standard=['B14','B15','B12','B13','B0','B1','B9','B2','B3']
+const padActions=['Izquierda','Derecha','Arriba','Abajo','Tonel / aceptar','Bomba / volver','Pausa / inicio','Ayuda','Mandos','Disparo manual']
+const standard=['B14','B15','B12','B13','B0','B1','B9','B2','B3','B7']
 let selected='',activePad=null,buttonsMap=standard.slice(),capture=-1,previousCodes=[],lastDevices='',rumble=true,deadZone=.18
 const settings=$('pads')
 function padKey(){return 'f42.pad.'+activePad?.id}
@@ -7,6 +7,10 @@ function loadPad(){
  let config
  try{config=JSON.parse(localStorage.getItem(padKey()))}catch{}
  buttonsMap=config?.buttons?.length===standard.length?config.buttons.slice():standard.slice()
+ if(config?.buttons?.length===standard.length-1){
+  const free=['B7','B5','B6','B4','B8','B10','B11','B2','B3','B0'].find(b=>!config.buttons.includes(b))
+  buttonsMap=[...config.buttons,free]
+ }
  rumble=config?.rumble??true;deadZone=config?.deadZone??.18
  capture=-1;previousCodes=[];prev=[]
  refreshPad()
@@ -46,6 +50,7 @@ $('zone').oninput=e=>{deadZone=Number(e.target.value);savePad()}
 $('vibrate').onchange=e=>{rumble=e.target.checked;savePad()}
 $('testPad').onclick=()=>buzz(260,.83)
 function gamepad(){
+ padFire=false
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.connected)}catch{}
  const list=pads.map(p=>p.index+' '+p.id).join('|')
@@ -87,11 +92,13 @@ function gamepad(){
  stickX=axis(a.axes[0],0)+Number(buttons[1])-Number(buttons[0])
  stickY=axis(a.axes[1],1)+Number(buttons[3])-Number(buttons[2])
  if(state==='play'){
+  padFire=manual&&buttons[9]
   if(fresh(6))pause()
   else if(deck&&(fresh(4)||fresh(5)))skipDeck()
   else if(fresh(4))roll()
   else if(fresh(5))bomb()
- }else if(fresh(4)||fresh(6))accept()
+ }else if((state==='home'||state==='pause')&&fresh(3))toggleFireMode()
+ else if(fresh(4)||fresh(6))accept()
  else if(fresh(5))home()
  else if(state==='home'&&fresh(7))guide()
  else if(state==='home'&&fresh(8))openPads()

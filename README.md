@@ -4,21 +4,21 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 7.2
+## Versión 7.3
 
-Los diez jefes ganan un 10 % de salud en todas las dificultades, redondeando hacia arriba. El cañón, los puntos débiles y las bombas conservan su daño anterior.
+Cambia el disparo en la portada o en pausa. La elección se guarda en el dispositivo. El modo automático está activo al instalar. En manual mantén pulsado Z, R2 o Fuego para disparar tanto al aire como a tierra. Puedes reasignar el gatillo en Mandos. En móvil usa un dedo para mover el avión y otro para disparar.
+
+Los diez jefes ganan al menos un 25 % de salud sobre la versión 7.2. Las bombas conservan su daño anterior y los puntos débiles siguen dando el doble de daño.
 
 ## Equilibrio de las oleadas
 
-La campaña pasa de 1.034 a 982 aviones en las oleadas programadas. En Difícil se retira un bombardero por misión dentro de ese recorte. Río Esmeralda y Base Halcón reciben una torreta nueva cada una. En total hay 49 objetivos terrestres y 20 barcos, sin contar jefes.
+Hay 982 aviones en las oleadas programadas de la campaña, 49 objetivos terrestres y 20 barcos, sin contar jefes. Torretas, hangares y convoyes aguantan al menos un 30 % más de impactos que en la versión 7.2. Los barcos normales mantienen su resistencia.
 
-En Fácil y Normal, las torretas, los hangares y los convoyes resisten un impacto más que en la versión 7.0. En Difícil se conserva el blindaje anterior.
-
-| Objetivo | Fácil | Normal | Difícil |
+| Impactos de cañón | Fácil | Normal | Difícil |
 | --- | ---: | ---: | ---: |
-| Torreta | 7 | 9 | 9 |
-| Hangar | 8 | 10 | 10 |
-| Convoy | 4 | 5 | 4 |
+| Torreta | 10 | 12 | 12 |
+| Hangar | 11 | 13 | 13 |
+| Convoy | 6 | 7 | 7 |
 | Barco | 22 | 28 | 32 |
 
 ## Combate
@@ -47,13 +47,13 @@ Libre y Jefes no cambian tu campaña ni el récord. Elige el modo con X o el bot
 
 ![Plan de vuelo](force/captures/grid1280.jpg)
 
-El cañón automático daña torretas, convoyes, hangares y barcos. Mantén el blanco en la línea de tiro y observa su barra de salud. La bomba destruye un objetivo normal de un solo impacto. Se han retirado los fogonazos a pantalla completa, los relámpagos y las sacudidas de cámara.
+El cañón daña torretas, convoyes, hangares y barcos. Mantén el blanco en la línea de tiro y observa su barra de salud. La bomba destruye un objetivo normal de un solo impacto. Se han retirado los fogonazos a pantalla completa, los relámpagos y las sacudidas de cámara.
 
 ## Jefes
 
 ![Los diez jefes de misión](force/captures/jefes.jpg)
 
-Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles aproximadamente un 12 % de salud por bomba. Todos se pueden derrotar con el cañón.
+Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles aproximadamente un 9,5 % de salud por bomba. Todos se pueden derrotar con el cañón.
 
 | Misión | Jefe | Cómo esquivarlo |
 | --- | --- | --- |
@@ -89,10 +89,12 @@ Conecta el mando y pulsa un botón para que el navegador lo detecte. Abre **Mand
 
 En Windows 11 prueba el DualShock 4 por USB o Bluetooth. Para DualShock 3 prueba USB y DsHidMini si Windows no lo reconoce. Comprueba el dispositivo en joy.cpl y después en el juego. La asignación depende del controlador y de la compatibilidad del navegador con Gamepad API.
 
-El avión dispara automáticamente. El punto azul del centro de la cabina indica la zona vulnerable al fuego enemigo. Encadena derribos antes de que pasen 2,3 segundos para multiplicar los puntos hasta ×5.
+El punto azul del centro de la cabina indica la zona vulnerable al fuego enemigo. Encadena derribos antes de que pasen 2,3 segundos para multiplicar los puntos hasta ×5.
 
 | Acción | Teclado | Mando estándar | Pantalla |
 | --- | --- | --- | --- |
+| Cambiar modo de disparo | C en portada o pausa | Cruceta abajo | Disparo |
+| Disparar en manual | Z | R2 | Fuego |
 | Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
 | Despegar | Intro | Botón inferior | Despegar |
 | Volar | Flechas o WASD | Stick izquierdo o cruceta | Arrastrar |

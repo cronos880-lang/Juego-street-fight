@@ -108,6 +108,24 @@ function boom(x,y,size){
 }
 function notify(text,duration=1.6){write('alert',text);toast=duration}
 function record(){if(mode)return;high=max(high,score);save(scoreKey(),high);write('record',number(high));write('best',number(high))}
+let manual=!!read('manual',0),triggerId=null,padFire=false,tapFire=false
+function resetTrigger(){
+ triggerId=null;padFire=false;tapFire=false;keys.delete('KeyZ')
+}
+function firing(){return !manual||tapFire||keys.has('KeyZ')||triggerId!==null||padFire}
+function showFireMode(){
+ for(const id of ['fireMode','pauseFire']){
+  write(id,'DISPARO   ‹   '+(manual?'MANUAL':'AUTOMÁTICO')+'   ›')
+  $(id).setAttribute('aria-pressed',String(manual))
+ }
+ write('fireInfo',manual?'DISPARO MANUAL · Z / FUEGO':'DISPARO AUTOMÁTICO')
+ $('trigger').hidden=!manual
+}
+function toggleFireMode(){
+ manual=!manual;save('manual',+manual);resetTrigger();showFireMode()
+}
+$('fireMode').onclick=$('pauseFire').onclick=toggleFireMode
+showFireMode()
 const modes=['CAMPAÑA','LIBRE','JEFES']
 let mode=0,finished=!!read('victory',0)
 function select(){
@@ -121,14 +139,14 @@ function home(){
  $('home').hidden=false;$('panel').hidden=true;$('hud').hidden=true
 }
 function panel(mode,tag,title,copy,button){
- state=mode;keys.clear();drag=null
+ state=mode;keys.clear();drag=null;resetTrigger();$('pauseFire').hidden=mode!=='pause'
  $('home').hidden=true;$('panel').hidden=false;$('hud').hidden=true
  write('tag',tag);write('heading',title);$('copy').innerHTML=copy;write('accept',button)
  $('back').hidden=false
 }
 function guide(){
  panel('guide','MANUAL DE VUELO','A LOS MANDOS',
- '<p><b>Disparo automático.</b> Las trazadoras azules atacan automáticamente los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
+ '<p><b>Disparo.</b> Cambia entre automático y manual en el menú o la pausa con C o la cruceta hacia abajo. En manual mantén Z, R2 o FUEGO. Las trazadoras azules atacan los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
 }
 function pause(){
  if(state!=='play')return
@@ -169,7 +187,7 @@ function deploy(fresh=true){
  else{lives=min(5,lives+1);bombs=min(5,bombs+3)}
  const upgrade=fresh?(stage>=5?2:1):plane.power
  plane={groundCD:0,x:300,y:744,vx:0,vy:0,cd:0,inv:2,roll:0,wait:0,power:upgrade,wing:fresh?0:plane.wing}
- keys.clear();drag=null;events=[];enemies=[];shots=[];hazards=[];drops=[];effects=[];boss=null
+ resetTrigger();keys.clear();drag=null;events=[];enemies=[];shots=[];hazards=[];drops=[];effects=[];boss=null
  t=mapY=chain=streak=winTimer=0;bonus=1
  placeTargets()
  const waves=waveCount()
@@ -337,7 +355,7 @@ function updateSurface(dt){
   fx('gun',.31,.74,u.x)
  }
  plane.groundCD-=dt
- if(plane.groundCD<=0){
+ if(plane.groundCD<=0&&firing()){
   const mark=groundLock()
   if(mark){
    shots.push({x:plane.x,y:plane.y-22,mark})
@@ -452,10 +470,11 @@ function update(dt){
  const speed=(drag?720:keys.has('ShiftLeft')?193:417)/max(1,hypot(dx,dy))
  p.vx+=(dx*speed-p.vx)*min(1,dt*29);p.vy+=(dy*speed-p.vy)*min(1,dt*29)
  p.x=clip(p.x+p.vx*dt,32,W-32);p.y=clip(p.y+p.vy*dt,119,H-76)
- p.cd-=dt;if(p.cd<=0)fire()
+ p.cd-=dt;if(p.cd<=0&&firing())fire()
  while(events.length&&t>=events[0].time)spawn(events.shift())
  if(!boss&&t>waveEnd())fortress()
  updateSurface(dt)
+ tapFire=false
  if(winTimer){enemies=[];return}
  const ed=dt
  for(const e of enemies){
@@ -688,6 +707,15 @@ for(const [id,action] of [['roll',roll],['bomb',bomb]]){
  $(id).onpointerdown=e=>{e.preventDefault();action()}
  $(id).onclick=e=>{if(!e.detail)action()}
 }
+const trigger=$('trigger')
+trigger.onpointerdown=e=>{
+ if(!manual||deck||state!=='play'||triggerId!==null)return
+ e.preventDefault();trigger.setPointerCapture(e.pointerId)
+ triggerId=e.pointerId;tapFire=true
+}
+trigger.onlostpointercapture=trigger.onpointerup=trigger.onpointercancel=e=>{
+ if(triggerId===e.pointerId)triggerId=null
+}
 sky.onpointerdown=e=>{
  if(state!=='play'||drag)return
  if(deck){skipDeck();return}
@@ -714,13 +742,15 @@ onkeydown=e=>{
   return
  }
  if(state==='home'&&k==='Enter'&&e.target.tagName==='BUTTON')return
- if(!['Space','KeyX','KeyP','Escape','Enter','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyM','KeyF'].includes(k))return
+ if(!['KeyZ','KeyC','Space','KeyX','KeyP','Escape','Enter','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyM','KeyF'].includes(k))return
  e.preventDefault();if(e.repeat)return
  keys.add(k)
- if(k==='KeyM')$('sound').click()
+ if(k==='KeyC'&&(state==='home'||state==='pause'))toggleFireMode()
+ else if(k==='KeyM')$('sound').click()
  else if(k==='KeyF')$('full').click()
  else if(state==='play'){
   if(deck&&['Enter','Space'].includes(k)){skipDeck();return}
+  if(k==='KeyZ'&&manual&&!deck)tapFire=true
   if(k==='Space')roll()
   if(k==='KeyX')bomb()
   if(k==='KeyP'||k==='Escape')pause()

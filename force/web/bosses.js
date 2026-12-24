@@ -15,7 +15,7 @@ const commanders=[
 function fortress(){
  const model=commanders[stage]
  const baseHP=Math.round((230+rank()*67)*rules().armor)
- const hp=baseHP+Math.ceil(baseHP/10)
+ const hp=Math.ceil((baseHP+Math.ceil(baseHP/10))*1.25)
  boss={model,x:model.x,y:-185,hp,bombDamage:Math.ceil(baseHP*.13),age:0,fire:3.3,phase:0,hit:0,big:true}
  boss.max=boss.hp;enemies.push(boss)
  notify(model.name.toUpperCase(),2.4)

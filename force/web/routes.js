@@ -44,8 +44,10 @@ function placeTargets(){
  payload=null
  surface=targetsByStage[stage].map(([kind,x,h],j)=>{
   const fraction=h/1000,start=fraction*mapHeight-(mapHeight-H)
-  const baseHP={battery:8,ship:29,depot:9,convoy:4}[kind]
-  const hp=Math.round(baseHP*rules().armor)+(level<2&&kind!=='ship'?1:0)
+  // At least 30% more than 7.2, keeping hard convoys at least as strong as normal.
+  const hp=kind==='ship'?Math.round(29*rules().armor):{
+   battery:[10,12,12],depot:[11,13,13],convoy:[6,7,7]
+  }[kind][level]
   return {kind,hp,max:hp,x,origin:x,fraction,start,y:start,fire:1.55+j%2*.34,dead:false,ship:kind==='ship',dir:0,offset:0}
  })
 }

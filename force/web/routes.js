@@ -41,6 +41,7 @@ function roadPosition(u){
 }
 let surface=[],payload=null,destroyed=0
 function placeTargets(){
+ placeRoofs()
  payload=null
  surface=targetsByStage[stage].map(([kind,x,h],j)=>{
   const fraction=h/1000,start=fraction*mapHeight-(mapHeight-H)
@@ -189,4 +190,75 @@ function showDeck(){
  g.fillStyle='#fff4d8';g.font='40px Force'
  g.fillText(returning?'ATERRIZAJE':'DESPEGUE',300,83)
  g.font='18px Radio';g.fillText('TOCA O PULSA INTRO PARA OMITIR',300,900)
+}
+
+// Roof footprints in a 240 × 860 survey of each illustrated route.
+// Scenery never absorbs bullets or awards points.
+const roofPlans={
+ 1:[[62,146,17],[66,237,17],[209,338,17],[46,473,21],[188,560,16],[47,650,18],[41,761,12]],
+ 4:[[131,47,19],[195,80,11],[139,204,14],[199,222,11],[169,310,13],[117,363,11],[186,386,13],[138,428,14],[184,445,18],[168,500,11],[202,553,12],[135,600,12],[165,630,11],[109,709,12],[175,731,13],[151,787,11],[205,829,12]],
+ 6:[[181,225,12],[47,267,11],[191,323,16],[202,361,17],[202,403,17],[52,333,10],[51,395,10],[55,458,10]],
+ 8:[[216,108,14],[219,164,11],[215,480,12],[214,511,11],[211,697,16],[192,679,10]],
+ 9:[[42,75,12],[117,110,15],[202,94,12],[80,40,12],[22,234,11],[217,246,11]]
+}
+let roofs=[]
+function placeRoofs(){
+ roofs=(roofPlans[stage]||[]).map(([x,y,r])=>({
+  x:x*W/240,base:y*mapHeight/860+H-mapHeight,r:r*W/240,hits:0,last:-1
+ }))
+}
+function damageRoofs(x,y,blast=0){
+ for(const b of roofs){
+  const dy=b.base+mapY-y
+  if(b.hits===3||abs(b.x-x)>b.r+blast||abs(dy)>b.r+blast)continue
+  if(hypot(b.x-x,dy)>b.r+blast||(!blast&&t-b.last<.14))continue
+  b.hits=min(3,b.hits+(blast?2:1));b.last=t
+  if(b.hits===1||blast)fx('impact',.14,.8,b.x)
+ }
+}
+function drawRuin(x,y,r,damage,age){
+ g.save();g.translate(x,y)
+ const size=r*(.22+.2*damage)
+ glow(0,0,size*1.65,'#100d0ae6')
+ // Stable broken edges, exposed rafters and fragments over the original roof.
+ g.save();g.scale(size,size*.76)
+ g.beginPath()
+ for(let n=0;n<19;n++){
+  const a=TAU*n/19,k=.78+.18*sin(n*53+x)
+  g.lineTo(cos(a)*k,sin(a)*k)
+ }
+ g.closePath();g.lineWidth=.09;g.strokeStyle='#756656';g.stroke()
+ g.fillStyle='#171416';g.fill();g.clip()
+ for(let n=-2;n<=2;n++){
+  g.fillStyle='#46362a';g.fillRect(n*.32,-.92,.07,.8+.32*sin(n+x))
+ }
+ for(let n=1;n<20;n++){
+  g.fillStyle=['#726353','#382e28','#51453a'][n%3]
+  g.fillRect(.75*sin(n*17+x),.72*cos(n*23),.19,.13)
+ }
+ g.restore()
+ const heat=clip(1-age/6,0,1)
+ if(heat>0){
+  g.globalAlpha=heat
+  glow(0,0,size*1.3,'#ff6303b0')
+  for(let n=0;n<5;n++){
+   const k=(age*1.9+n*.4+x*.03)%1
+   const dx=sin(n*8)*size*.48,dy=-k*size*.86
+   disc(dx,dy,1+size*.22*(1-k),'#ff7014')
+   disc(dx,dy+1,1+size*.12*(1-k),'#ffda77')
+  }
+ }
+ for(let n=0;n<9;n++){
+  const k=(age*.53+n/9)%1
+  if(k>age*.53)continue
+  g.globalAlpha=(1-k)*.64*clip(1-age/12,0,1)
+  disc(k*size*(.83+.32*sin(x+n)), -k*size*3.1, size*(.2+.65*k),'#302d2e')
+ }
+ g.restore()
+}
+function drawRoofs(){
+ for(const b of roofs){
+  const y=b.base+mapY
+  if(b.hits&&y>-50&&y<H+140)drawRuin(b.x,y,b.r,b.hits,t-b.last)
+ }
 }

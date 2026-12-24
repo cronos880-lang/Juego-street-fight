@@ -315,7 +315,7 @@ function damage(e,d){
 }
 function hurt(){
  if(plane.inv>0||plane.roll>0||winTimer)return
- lives--;plane.inv=2.15;plane.power=max(1,plane.power-1);plane.wing=max(0,plane.wing-1)
+ lives--;plane.inv=boss&&level===2?2.45:2.15;plane.power=max(boss&&level===2?2:1,plane.power-1);plane.wing=max(0,plane.wing-1)
  boom(plane.x,plane.y,59);chain=streak=0;bonus=1
  hazards=hazards.filter(b=>hypot(b.x-plane.x,b.y-plane.y)>138)
  buzz(180,.76);navigator.vibrate?.(60)
@@ -380,6 +380,7 @@ function updateSurface(dt){
  if(payload.time<.38)return
  const u=payload.mark
  payload=null
+ damageRoofs(u.x,u.y,105)
  if(u.big){
   boom(u.x,u.y,105);buzz(165,.72)
   hazards=hazards.filter(b=>hypot(b.x-u.x,b.y-u.y)>216)
@@ -390,7 +391,8 @@ function updateSurface(dt){
 }
 function destroySurface(u,byBomb){
  if(u.dead)return
- u.dead=true;destroyed++
+ u.dead=true;u.fell=t;destroyed++
+ if(!byBomb)damageRoofs(u.x,u.y,46)
  const pts=(u.ship?950:650)*bonus
  score+=pts
  if(destroyed%2===0)drops.push({x:u.x,y:u.y,type:'B'})
@@ -407,6 +409,11 @@ function drawSurface(){
   if(u.y< -100||u.y>H+120)continue
   g.save();g.translate(u.x,u.y)
   if(u.dead){
+   if(u.kind==='depot'){
+    drawTarget(u)
+    for(const offset of [-25,3,26])drawRuin(offset,offset*.25,26,3,t-u.fell)
+    g.restore();continue
+   }
    glow(0,0,45,'#13181ae5')
    for(let j=0;j<6;j++){
     const a=(t+j/6)%1
@@ -415,6 +422,10 @@ function drawSurface(){
    g.restore();continue
   }
   g.save();drawTarget(u);g.restore()
+  if(u.kind==='depot'&&u.hp<=u.max*.75){
+   drawRuin(-25,5,23,2,t-u.scar)
+   if(u.hp<=u.max*.4)drawRuin(3,-7,26,3,t-u.scar)
+  }
   if(u.y>75){
    const y=u.ship?-93:-54
    g.save();g.translate(0,y+44)
@@ -524,7 +535,7 @@ function update(dt){
     s.used=true
     effects.push({x:u.x,y:u.y,vx:0,vy:0,r:19,life:.17,ttl:.17,ring:true})
     fx('impact',.35,random(.9,1.15),u.x)
-    if(--u.hp<=0)destroySurface(u,false)
+    if(--u.hp<=0)destroySurface(u,false);else u.scar=t
    }else{
     s.x+=dt*1140*dx/d;s.y+=dt*1140*dy/d
    }
@@ -541,6 +552,7 @@ function update(dt){
    }
   }
   if(s.used||winTimer)continue
+  if(p.y-s.y<280)damageRoofs(s.x,s.y)
   for(const u of surface){
    if(u.dead||u.y<55||payload?.mark===u)continue
    const w=u.ship?20:u.kind==='convoy'?17:32,h=u.ship?67:u.kind==='convoy'?21:32
@@ -548,7 +560,7 @@ function update(dt){
    s.used=true
    effects.push({x:s.x,y:s.y,vx:random(-55,55),vy:55,r:5,life:.15,ttl:.15})
    fx('impact',.23,1.12,u.x)
-   if(--u.hp<=0)destroySurface(u,false)
+   if(--u.hp<=0)destroySurface(u,false);else u.scar=t
    break
   }
  }
@@ -601,6 +613,7 @@ function render(){
  g.save();g.beginPath();g.rect(0,-topY/scale,W,H+2*topY/scale);g.clip()
  if(deck){showDeck();g.restore();return}
  const p=plane
+ drawRoofs()
  drawSurface()
  shadow(p.x,p.y,85,p.vx*.00022)
  for(const e of enemies){

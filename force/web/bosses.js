@@ -15,7 +15,10 @@ const commanders=[
 function fortress(){
  const model=commanders[stage]
  const baseHP=Math.round((230+rank()*67)*rules().armor)
- const hp=Math.ceil((baseHP+Math.ceil(baseHP/10))*1.25)
+ const fullHP=Math.ceil((baseHP+Math.ceil(baseHP/10))*1.25)
+ // Keep hard bosses tougher than normal, but flatten the late campaign spike.
+ const hp=level===2?Math.ceil(fullHP*(.95-stage*.009)):fullHP
+ if(level===2)plane.power=max(2,plane.power)
  boss={model,x:model.x,y:-185,hp,bombDamage:Math.ceil(baseHP*.13),age:0,fire:3.3,phase:0,hit:0,big:true}
  boss.max=boss.hp;enemies.push(boss)
  notify(model.name.toUpperCase(),2.4)
@@ -27,7 +30,7 @@ function moveBoss(e){
  const lift=m.type==='air'?26*sin(a*1.6):m.range?8*sin(a):0
  const dive=m.id===3?144*max(0,sin((a-4)*1.25))**4:0
  e.y=min(248,-185+a*161)+lift+dive
- if(e.fire<.38&&!e.volley)e.volley=planVolley(e)
+ if(e.fire<(level===2?.55:.38)&&!e.volley)e.volley=planVolley(e)
 }
 // Return 2 for a shot aligned with a marked weak point, 1 for hull, 0 for a miss.
 function bossContact(e,x,y){
@@ -46,7 +49,7 @@ function bossContact(e,x,y){
   case 9:inside=u+abs(v)<.83
  }
  if(!inside)return 0
- return m.spots.some(dx=>abs(x-e.x-dx)<22)?2:1
+ return m.spots.some(dx=>abs(x-e.x-dx)<(level===2?26:22))?2:1
 }
 // Lock the direction before firing so a warning always predicts the actual salvo.
 function planVolley(e){
@@ -102,7 +105,9 @@ function bossAttack(e){
  for(const [x,y,a,s] of e.volley||planVolley(e))bullet(e.x+x,e.y+y,a,s)
  if(e.model.id===6&&e.phase%3===0)spawn({pattern:6,n:e.phase%2,side:e.phase%2?1:-1,count:1,heavy:false})
  e.volley=null;e.phase++
- e.fire=e.phase%6?e.model.interval*(e.hp<e.max*.4?.84:1):1.5
+ if(level===2){
+  e.fire=e.phase%5?e.model.interval*(e.hp<e.max*.4?.95:1.04):1.85
+ }else e.fire=e.phase%6?e.model.interval*(e.hp<e.max*.4?.84:1):1.5
  fx('gun',.45,e.model.type==='air'?.87:.6,e.x)
 }
 function drawBoss(e){

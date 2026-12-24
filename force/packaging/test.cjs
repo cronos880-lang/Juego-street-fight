@@ -114,7 +114,8 @@ server.listen(0,'127.0.0.1',async()=>{
      deploy()
      fortress()
      const oldHP=Math.round((230+rank()*67)*rules().armor)
-     if(boss.max!==Math.ceil(Math.ceil(oldHP*11/10)*1.25)||boss.hp!==boss.max)throw Error('Boss HP '+[l,stage])
+     const full=Math.ceil(Math.ceil(oldHP*11/10)*1.25)
+     if(boss.max!==(l===2?Math.ceil(full*(.95-stage*.009)):full)||boss.hp!==boss.max)throw Error('Boss HP '+[l,stage])
      if(boss.bombDamage!==Math.ceil(oldHP*.13))throw Error('Bomb damage '+[l,stage])
      counts.push(events.length)
      heavy+=events.filter(e=>e.heavy).length
@@ -135,6 +136,39 @@ server.listen(0,'127.0.0.1',async()=>{
    assert.deepEqual(row.hp,{battery:[10,12,12][l],ship:[22,28,32][l],depot:[11,13,13][l],convoy:[6,7,7][l]})
   }
   assert(balance[2].heavy<balance[1].heavy)
+  await p.evaluate(()=>{
+   stage=4;deploy();events=[];surface=[]
+   plane.x=422
+   if(!roofs.length)throw Error('Missing city block')
+   manual=true;step(35)
+   if(roofs.some(b=>b.hits))throw Error('Unprompted damage')
+   manual=false;step(180);render()
+   if(!roofs.some(b=>b.hits===3)||score||destroyed)throw Error('Scenery damage')
+  })
+  await p.screenshot({path:'build/ruins'+width+'.jpg',scale:'css',quality:94})
+  await p.evaluate(()=>{
+   const damaged=roofs.find(b=>b.hits===3)
+   const start=damaged.base+mapY
+   step(90)
+   if(damaged.hits!==3||damaged.base+mapY<=start)throw Error('Map anchoring')
+   deploy()
+   if(roofs.some(b=>b.hits))throw Error('Scenery reset')
+   const roof=roofs[0]
+   damageRoofs(roof.x+60,roof.base+mapY,105)
+   if(roof.hits!==2)throw Error('Blast damage')
+   difficulty(2)
+   for(stage=0;stage<10;stage++){
+    deploy();events=[];surface=[];fortress()
+    plane.power=2;plane.inv=0;hurt()
+    if(plane.power<2||plane.inv!==2.45)throw Error('Hard boss recovery')
+    plane.inv=90;step(390);render()
+    if(!boss.phase)throw Error('Missing attack')
+    boss.hp=boss.max;plane.power=3;bombs=0
+    for(let i=0;i<7200&&!winTimer;i++){plane.x=boss.x+boss.model.spots[0];step(1)}
+    if(!winTimer)throw Error('Hard boss '+stage)
+   }
+   difficulty(1)
+  })
   const combat=await p.evaluate(()=>{
    stage=0;deploy()
    const stockStart=bombs

@@ -4,11 +4,17 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 7.4
+## Versión 7.5
+
+En Difícil, los diez jefes pierden entre un 5 y un 13 % de salud respecto a la versión 7.4. Las salvas se anuncian antes, hay un respiro cada cinco ataques y los puntos débiles admiten un margen mayor. Al entrar en el combate final tienes como mínimo el cañón triple, incluso después de recibir un impacto. La protección tras un golpe dura 2,45 segundos en esos duelos. Fácil y Normal conservan el equilibrio anterior.
+
+Al ametrallar Puerto Coral, Ciudad Ámbar, Base Halcón, Guardia Nocturna y Último Bastión puedes dañar progresivamente los tejados. Los impactos cercanos y las bombas también causan desperfectos. El humo se dispersa y los daños permanecen hasta reiniciar la misión. Los edificios decorativos no otorgan puntos ni detienen proyectiles. Los hangares enemigos muestran daños antes de quedar destruidos.
+
+## Disparo
 
 Pulsa **Manual** o **Automático** en la portada o en pausa. Durante el vuelo puedes pulsar C o tocar el botón AUTO o MANUAL junto a la pausa. La elección se guarda en el dispositivo. El modo automático está activo al instalar. En manual mantén pulsado Z, R2 o Fuego para disparar tanto al aire como a tierra. Puedes reasignar el gatillo en Mandos. En móvil usa un dedo para mover el avión y otro para disparar.
 
-Los diez jefes ganan al menos un 25 % de salud sobre la versión 7.2. Las bombas conservan su daño anterior y los puntos débiles siguen dando el doble de daño.
+Los puntos débiles siguen dando el doble de daño.
 
 ## Equilibrio de las oleadas
 
@@ -53,7 +59,7 @@ El cañón daña torretas, convoyes, hangares y barcos. Mantén el blanco en la 
 
 ![Los diez jefes de misión](force/captures/jefes.jpg)
 
-Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles aproximadamente un 9,5 % de salud por bomba. Todos se pueden derrotar con el cañón.
+Alinea los disparos con los círculos dorados para infligir el doble de daño. Los trazos naranjas anticipan la dirección de la siguiente salva. A los jefes de tierra y mar puedes quitarles entre un 9 y un 12 % de salud por bomba. Todos se pueden derrotar con el cañón.
 
 | Misión | Jefe | Cómo esquivarlo |
 | --- | --- | --- |

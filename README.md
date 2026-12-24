@@ -2,7 +2,15 @@
 
 ![Pantalla de inicio](force/captures/menu1280.jpg)
 
-Arcade aéreo vertical original. Doce misiones, oleadas de cazas y bombarderos, doce jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
+Arcade aéreo vertical original. Catorce misiones, oleadas de cazas y bombarderos, catorce jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
+
+## Versión 8.0
+
+**Experto** empieza con tres vidas y dos bombas. Frente a Difícil, los proyectiles enemigos viajan un 9 % más rápido y la frecuencia de disparo aumenta un 11 % aproximadamente. Los enemigos tienen más resistencia. Se conservan las señales antes de las salvas y el cañón triple mínimo ante los jefes. El récord de Experto se guarda por separado.
+
+Atolón Turquesa y Ciudad Neón tienen música propia. Puedes jugarlas en **Misiones → Libre** o entrenar contra Tritón y Némesis en **Jefes**. Si ya completaste las doce misiones en la versión anterior, tu partida abre la misión 13.
+
+![Atolón Turquesa, Ciudad Neón y sus jefes](force/captures/final80.jpg)
 
 ## Versión 7.9
 
@@ -14,7 +22,7 @@ Elige **Halcón** (original) o **Rayo** (bimotor) en la portada, con un toque, u
 
 Los edificios y las unidades de superficie se deben ver completos bajo el marcador durante 0,85 segundos antes de recibir daño. Durante ese tiempo los disparos los atraviesan, las bombas no los seleccionan y las defensas esperan antes de abrir fuego.
 
-El plan de vuelo muestra las doce misiones en dos o tres columnas según el espacio disponible. Para probar Rieles de Fuego o Fiordo de Acero sin desbloquearlas, entra en **Misiones → Libre**.
+El plan de vuelo muestra las catorce misiones en dos, tres o cuatro columnas según el espacio disponible. Para probar Rieles de Fuego o Fiordo de Acero sin desbloquearlas, entra en **Misiones → Libre**.
 
 ## Versión 7.7
 
@@ -42,14 +50,14 @@ Los puntos débiles siguen dando el doble de daño.
 
 ## Equilibrio de las oleadas
 
-Hay 63 objetivos terrestres y 23 barcos, sin contar jefes. Torretas, hangares y convoyes aguantan al menos un 30 % más de impactos que en la versión 7.2. Los barcos normales mantienen su resistencia.
+Hay 79 objetivos terrestres y 27 barcos, sin contar jefes. Torretas, hangares y convoyes aguantan al menos un 30 % más de impactos que en la versión 7.2. Los barcos normales mantienen su resistencia.
 
-| Impactos de cañón | Fácil | Normal | Difícil |
-| --- | ---: | ---: | ---: |
-| Torreta | 10 | 12 | 12 |
-| Hangar | 11 | 13 | 13 |
-| Convoy | 6 | 7 | 7 |
-| Barco | 22 | 28 | 32 |
+| Impactos de cañón | Fácil | Normal | Difícil | Experto |
+| --- | ---: | ---: | ---: | ---: |
+| Torreta | 10 | 12 | 12 | 14 |
+| Hangar | 11 | 13 | 13 | 15 |
+| Convoy | 6 | 7 | 7 | 8 |
+| Barco | 22 | 28 | 32 | 35 |
 
 ## Combate
 
@@ -67,9 +75,9 @@ Las trazadoras azules atacan automáticamente un blanco de superficie por delant
 
 ## Modos de juego
 
-En la portada pulsa **Misiones** o la flecha derecha. Verás los doce escenarios, sus jefes y el estado de cada misión.
+En la portada pulsa **Misiones** o la flecha derecha. Verás los catorce escenarios, sus jefes y el estado de cada misión.
 
-- **Campaña** conserva tus desbloqueos y selecciona la misión más avanzada al iniciar. Las versiones anteriores guardaban la última misión desbloqueada. La victoria final se registra al superar la duodécima.
+- **Campaña** conserva tus desbloqueos y selecciona la misión más avanzada al iniciar. Las versiones anteriores guardaban la última misión desbloqueada. La victoria final se registra al superar la misión 14.
 - **Libre** permite volar cualquier misión desde el principio.
 - **Jefes** permite combatir directamente contra cualquier jefe con el cañón triple.
 
@@ -99,14 +107,16 @@ Alinea los disparos con los círculos dorados para infligir el doble de daño. L
 | 10 | Fortaleza Coloso | Reserva el tonel para los anillos de la última fase. |
 | 11 | Blindado Siroco | Alterna entre los dos puntos débiles al esquivar los cañones centrales. |
 | 12 | Dreadnought Kraken | Aprovecha el hueco entre las salvas laterales y esquiva la ráfaga dirigida de proa. |
+| 13 | Trimarán Tritón | Alterna entre el centro y los flancos para esquivar el fuego cruzado de los cascos laterales. |
+| 14 | Ala furtiva Némesis | Busca el hueco que se desplaza entre las ráfagas y esquiva el disparo dirigido de la cuarta salva. |
 
 ## Escenarios
 
-Cada misión tiene su propio recorrido y música. Despega del portaaviones y busca objetivos entre islas, muelles, selva, tormentas, ciudades, volcanes, pistas de aviación y montañas nevadas. Las dos últimas misiones transcurren en un complejo ferroviario del desierto y en un fiordo industrial. Puedes saltar el despegue y el aterrizaje con Intro, un toque en la pantalla o el botón de aceptar del mando.
+Cada misión tiene su propio recorrido y música. Despega del portaaviones y busca objetivos entre islas, muelles, selva, tormentas, ciudades, volcanes, pistas de aviación y montañas nevadas. Después del complejo ferroviario y el fiordo industrial, sobrevuela un atolón y una ciudad de noche bajo la lluvia. Puedes saltar el despegue y el aterrizaje con Intro, un toque en la pantalla o el botón de aceptar del mando.
 
 ![Los primeros diez escenarios](force/captures/escenarios.jpg)
 
-Elige Fácil, Normal o Difícil antes de despegar. Empiezas con cinco, cuatro o tres vidas respectivamente. También cambian la resistencia enemiga, la frecuencia de disparo y la velocidad de los proyectiles. Para actualizar en Android, instala el nuevo APK sobre la versión anterior.
+Elige Fácil, Normal, Difícil o Experto antes de despegar. Empiezas con cinco, cuatro, tres o tres vidas respectivamente. También cambian la resistencia enemiga, la frecuencia de disparo y la velocidad de los proyectiles. Para actualizar en Android, instala el nuevo APK sobre la versión anterior.
 
 ## Descargas
 

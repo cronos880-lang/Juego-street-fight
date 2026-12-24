@@ -37,14 +37,14 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.screenshot({path:'build/pick'+width+'.jpg',scale:'css',quality:94})
   await p.click('#fireMode [data-fire=auto]')
   await p.click('#mission')
-  assert.equal(await p.locator('#grid button').count(),12)
+  assert.equal(await p.locator('#grid button').count(),14)
   assert(await p.evaluate(()=>$('grid').lastChild.getBoundingClientRect().bottom<=$('sorties').getBoundingClientRect().bottom))
   await p.keyboard.press('ArrowDown');assert(await p.evaluate(()=>cursor===missionColumns()))
-  assert.equal(await p.locator('#grid [aria-disabled=true]').count(),11)
+  assert.equal(await p.locator('#grid [aria-disabled=true]').count(),13)
   await p.screenshot({path:'build/grid'+width+'.jpg',scale:'css',quality:94})
   await p.keyboard.press('x')
   await p.click('#grid button:last-child')
-  assert(await p.evaluate(()=>mode===1&&stage===11))
+  assert(await p.evaluate(()=>mode===1&&stage===13))
   await p.click('#play')
   assert(await p.evaluate(()=>{finish(false);home();return openStage===0&&read('stage',0)===0}))
   await p.click('#mission')
@@ -56,7 +56,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.click('#modes button:first-child')
   await p.click('#grid button:first-child')
   await p.click('#levels button:last-child')
-  assert.equal(await p.evaluate(()=>level),2)
+  assert.equal(await p.evaluate(()=>level),3)
   await p.keyboard.press('ArrowUp')
   assert.equal(await p.evaluate(()=>level),0)
   await p.click('#levels button:nth-child(2)')
@@ -72,7 +72,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.evaluate(async()=>{
    muted=false
    stopTrack()
-   for(stage=0;stage<12;stage++){
+   for(stage=0;stage<14;stage++){
     await music()
     if(!trackNode||trackId!==stage||trackNode.buffer.duration<29||!trackNode.loop)throw Error('Music '+[stage,trackNode?.buffer.duration,trackId])
    }
@@ -113,7 +113,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.evaluate(()=>home())
   await p.click('#fireMode [data-fire=auto]')
   assert(await p.evaluate(()=>!manual&&read('manual',1)===0))
-  for(let j=0;j<12;j++){
+  for(let j=0;j<14;j++){
    await p.evaluate(j=>{
     stage=j;deploy();step(300);render()
     const visible=enemies.filter(e=>e.hp>0&&e.y>140&&e.y<800&&e.x>e.width/2&&e.x<W-e.width/2)
@@ -124,16 +124,16 @@ server.listen(0,'127.0.0.1',async()=>{
   }
   const balance=await p.evaluate(()=>{
    const rows=[]
-   for(let l=0;l<3;l++){
+   for(let l=0;l<4;l++){
     difficulty(l)
     const counts=[],hp={}
     let land=0,ships=0,heavy=0
-    for(stage=0;stage<12;stage++){
+    for(stage=0;stage<14;stage++){
      deploy()
      fortress()
      const oldHP=Math.round((230+rank()*67)*rules().armor)
      const full=Math.ceil(Math.ceil(oldHP*11/10)*1.25)
-     if(boss.max!==(l===2?Math.ceil(full*(.95-stage*.009)):full)||boss.hp!==boss.max)throw Error('Boss HP '+[l,stage])
+     if(boss.max!==(l>=2?Math.ceil(full*(.95-Math.min(stage,11)*.009)):full)||boss.hp!==boss.max)throw Error('Boss HP '+[l,stage])
      if(boss.bombDamage!==Math.ceil(oldHP*.13))throw Error('Bomb damage '+[l,stage])
      counts.push(events.length)
      heavy+=events.filter(e=>e.heavy).length
@@ -150,9 +150,9 @@ server.listen(0,'127.0.0.1',async()=>{
   for(const [l,row] of balance.entries()){
    assert(row.counts.slice(10).every(count=>count>110))
    assert.deepEqual(row.counts.slice(0,10),[58,69,77,103,116,99,103,124,116,117])
-   assert.equal(row.land,63)
-   assert.equal(row.ships,23)
-   assert.deepEqual(row.hp,{battery:[10,12,12][l],ship:[22,28,32][l],depot:[11,13,13][l],convoy:[6,7,7][l]})
+   assert.equal(row.land,79)
+   assert.equal(row.ships,27)
+   assert.deepEqual(row.hp,{battery:[10,12,12,14][l],ship:[22,28,32,35][l],depot:[11,13,13,15][l],convoy:[6,7,7,8][l]})
   }
   assert(balance[2].heavy<balance[1].heavy)
   await p.evaluate(()=>{
@@ -185,8 +185,8 @@ server.listen(0,'127.0.0.1',async()=>{
    if(hangar.hp!==hangar.max||house.hits||groundLock()||target())throw Error('Early ground damage')
    step(260)
    if(!hangar.dead||!house.hits)throw Error('Visible ground target')
-   difficulty(2)
-   for(stage=0;stage<12;stage++){
+   for(const tier of [2,3])for(stage=0;stage<14;stage++){
+    difficulty(tier)
     deploy();events=[];surface=[];fortress()
     plane.power=2;plane.inv=0;hurt()
     if(plane.power<2||plane.inv!==2.45)throw Error('Hard boss recovery')
@@ -209,7 +209,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(new Set(enemies.map(e=>e.model)).size!==8)throw Error('Missing aircraft')
    if(enemies.some(e=>!Number.isFinite(e.width+e.hp+e.speed)))throw Error('Invalid aircraft')
    const variants=[]
-   for(let i=0;i<3;i++){
+   for(let i=0;i<4;i++){
     difficulty(i);deploy();bullet(0,0,0,200);fortress()
     variants.push([lives,rules().rate,hazards[0].vy,boss.hp])
    }
@@ -239,8 +239,8 @@ server.listen(0,'127.0.0.1',async()=>{
    if(destroyed!==1||!surface[0].dead||score!==650)throw Error('Duplicate score')
    return variants
   })
-  for(let n=1;n<3;n++)assert(combat[n][0]<combat[n-1][0]&&combat[n].slice(1).every((v,i)=>v>combat[n-1][i+1]))
-  for(let j=0;j<12;j++){
+  for(let n=1;n<4;n++)assert(combat[n][0]<=combat[n-1][0]&&combat[n].slice(1).every((v,i)=>v>combat[n-1][i+1]))
+  for(let j=0;j<14;j++){
    await p.evaluate(j=>{
     stage=j;deploy();events=[];surface=[];mapY=mapHeight-H-140;plane.inv=90;plane.cd=60
     fortress();step(390);render()
@@ -263,7 +263,7 @@ server.listen(0,'127.0.0.1',async()=>{
   }
   const checks=await p.evaluate(()=>{
    const results=[]
-   for(let j=0;j<12;j++){
+   for(let j=0;j<14;j++){
     stage=j;deploy()
     plane.inv=300;step(215);render()
     step(120*waveEnd())
@@ -281,7 +281,7 @@ server.listen(0,'127.0.0.1',async()=>{
    gamepad();step(15);results.push(plane.x>300&&plane.roll>0)
    return results
   })
-  assert.deepEqual(checks,[...Array.from({length:11},(_,i)=>['clear',i+1]),['won',11],'lost',true])
+  assert.deepEqual(checks,[...Array.from({length:13},(_,i)=>['clear',i+1]),['won',13],'lost',true])
   assert(await p.evaluate(()=>{
    home()
    const pad={index:1,id:'DualShock 3',connected:true,axes:[0,0],buttons:Array.from({length:18},()=>({pressed:false}))}
@@ -306,11 +306,11 @@ server.listen(0,'127.0.0.1',async()=>{
    return state==='pause'
   }))
   await p.context().setOffline(true);await p.reload();await p.waitForFunction(()=>ready)
-  assert(await p.evaluate(()=>manual&&openStage===11))
+  assert(await p.evaluate(()=>manual&&openStage===13))
   await p.click('#fireMode [data-fire=auto]')
   await p.evaluate(()=>{window.requestAnimationFrame=()=>{};muted=true;deploy();plane.inv=40;for(let i=0;i<275;i++)update(1/120);render()})
   await p.screenshot({path:'build/mission'+width+'.jpg',scale:'css',quality:94})
-  if(width===393)for(let j=0;j<12;j++){
+  if(width===393)for(let j=0;j<14;j++){
    await p.evaluate(j=>{stage=j;deploy();plane.inv=200;for(let i=0;i<Math.floor(120*waveEnd()*.44);i++)update(1/120);render()},j)
    await p.screenshot({path:'build/mission-'+j+'.jpg',scale:'css',quality:85})
   }
@@ -322,6 +322,9 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.evaluate(()=>{save('stage',9);save('victory',1)})
   await p.reload();await p.waitForFunction(()=>ready)
   assert(await p.evaluate(()=>openStage===10&&stage===10&&!finished))
+  await p.evaluate(()=>{save('stage',11);save('victory',12);difficulty(3)})
+  await p.reload();await p.waitForFunction(()=>ready)
+  assert(await p.evaluate(()=>openStage===12&&stage===12&&!finished&&level===3))
   await p.goto(url+'?avion=halcon');await p.waitForFunction(()=>ready)
   assert(await p.evaluate(()=>fighter===0))
   await p.goto(url+'?avion=rayo');await p.waitForFunction(()=>ready)

@@ -1,3 +1,4 @@
+const finaleArt=imageFile('finale.png')
 const reinforcements=imageFile('reinforcements.png')
 const bossArt=imageFile('bosses.png')
 // Sprite size, horizontal weak spots, height of the sight, movement and firing cadence.
@@ -13,15 +14,17 @@ const commanders=[
  ['Caza doble Eclipse','air',304,[-48,48],16,300,137,1.17,.54],
  ['Fortaleza Coloso','sea',323,[0],-29,300,0,0,.69],
  ['Blindado Siroco','land',282,[-62,62],-44,330,96,.49,.87],
- ['Dreadnought Kraken','sea',363,[0],-24,289,38,.68,.82]
+ ['Dreadnought Kraken','sea',363,[0],-24,289,38,.68,.82],
+ ['Trimarán Tritón','sea',363,[0],-49,302,47,.52,.9],
+ ['Ala furtiva Némesis','air',378,[-59,59],-47,300,99,.92,.79]
 ].map(([name,type,size,spots,sight,x,range,freq,interval],id)=>({name,type,size,spots,sight,x,range,freq,interval,id}))
 function fortress(){
  const model=commanders[stage]
  const baseHP=Math.round((230+rank()*67)*rules().armor)
  const fullHP=Math.ceil((baseHP+Math.ceil(baseHP/10))*1.25)
  // Keep hard bosses tougher than normal, but flatten the late campaign spike.
- const hp=level===2?Math.ceil(fullHP*(.95-stage*.009)):fullHP
- if(level===2)plane.power=max(2,plane.power)
+ const hp=level>=2?Math.ceil(fullHP*(.95-min(stage,11)*.009)):fullHP
+ if(level>=2)plane.power=max(2,plane.power)
  boss={model,x:model.x,y:-185,hp,bombDamage:Math.ceil(baseHP*.13),age:0,fire:3.3,phase:0,hit:0,big:true}
  boss.max=boss.hp;enemies.push(boss)
  notify(model.name.toUpperCase(),2.4)
@@ -33,7 +36,7 @@ function moveBoss(e){
  const lift=m.type==='air'?26*sin(a*1.6):m.range?8*sin(a):0
  const dive=m.id===3?144*max(0,sin((a-4)*1.25))**4:0
  e.y=min(248,-185+a*161)+lift+dive
- if(e.fire<(level===2?.55:.38)&&!e.volley)e.volley=planVolley(e)
+ if(e.fire<(level>=2?.55:.38)&&!e.volley)e.volley=planVolley(e)
 }
 // Return 2 for a shot aligned with a marked weak point, 1 for hull, 0 for a miss.
 function bossContact(e,x,y){
@@ -51,10 +54,12 @@ function bossContact(e,x,y){
   case 8:inside=abs(u-.16)<.065||abs(v+.04)<.16&&u<.45+v*.45||v<-.28&&u<.3&&u>.05;break
   case 10:inside=u<.37&&v<.4||u<.07&&v>0;break
   case 11:inside=u<.176*(1-.69*(v*2)**4);break
+  case 12:inside=u<.128&&v>-.44&&v<.5-u*1.35||abs(u-.208)<.054&&v>-.29&&v<.31||u<.22&&abs(abs(v+.06)-.12)<.028;break
+  case 13:inside=v>-.205&&v<.315-u*.97||u<.055&&abs(v)<.25;break
   case 9:inside=u+abs(v)<.83
  }
  if(!inside)return 0
- return m.spots.some(dx=>abs(x-e.x-dx)<(level===2?26:22))?2:1
+ return m.spots.some(dx=>abs(x-e.x-dx)<(level>=2?26:22))?2:1
 }
 // Lock the direction before firing so a warning always predicts the actual salvo.
 function planVolley(e){
@@ -105,6 +110,17 @@ function planVolley(e){
    if(p%3===2)fan(0,95,5,.24)
    else for(const s of [-1,1])fan(45*s,30,4,.21,s*(.63+.32*sin(p)),speed*.86)
    break
+  case 12:
+   if(p%3===2)fan(0,68,5,.22)
+   else for(const s of [-1,1])fan(s*76,41,4,.27,s*side*.48,speed*.86)
+   break
+  case 13:
+   if(p%4===3)fan(0,99,3,.18,null,speed*1.1)
+   else for(let j=-4;j<=4;j++){
+    // The safe lane shifts between bursts.
+    if(abs(j-((p%3)-1)*2)> .5)fan(j*32,12-abs(j)*14,1,0,j*.155,speed*.9)
+   }
+   break
   case 9:
    for(const s of [-1,1]){
     fan(94*s,94,5,.26,s*.55*sin(p*.8))
@@ -118,7 +134,7 @@ function bossAttack(e){
  for(const [x,y,a,s] of e.volley||planVolley(e))bullet(e.x+x,e.y+y,a,s)
  if(e.model.id===6&&e.phase%3===0)spawn({pattern:6,n:e.phase%2,side:e.phase%2?1:-1,count:1,heavy:false})
  e.volley=null;e.phase++
- if(level===2){
+ if(level>=2){
   e.fire=e.phase%5?e.model.interval*(e.hp<e.max*.4?.95:1.04):1.85
  }else e.fire=e.phase%6?e.model.interval*(e.hp<e.max*.4?.84:1):1.5
  fx('gun',.45,e.model.type==='air'?.87:.6,e.x)
@@ -143,7 +159,9 @@ function drawBoss(e){
   }
  }
  if(e.hp>0)g.globalAlpha=1
- if(m.id===10)g.drawImage(reinforcements,60,558,510,685,-w*.37,-w/2,w*.74,w)
+ if(m.id===12)g.drawImage(finaleArt,140,0,610,1114,-w*.274,-w/2,w*.548,w)
+ else if(m.id===13)g.drawImage(finaleArt,0,1140,887,612,-w/2,-w*.35,w,w*.69)
+ else if(m.id===10)g.drawImage(reinforcements,60,558,510,685,-w*.37,-w/2,w*.74,w)
  else if(m.id===11)g.drawImage(reinforcements,810,541,264,713,-w*.185,-w/2,w*.37,w)
  else if(n<0){
   g.drawImage(carrier,-w/6,-w/2,w/3,w)

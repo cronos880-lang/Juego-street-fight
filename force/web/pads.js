@@ -104,6 +104,6 @@ function gamepad(){
  else if(state==='home'&&fresh(8))openPads()
  else if(state==='home'&&fresh(0))chooseFighter(1-fighter)
  else if(state==='home'&&fresh(1))cycle()
- else if(state==='home'&&fresh(2))difficulty((level+1)%3)
+ else if(state==='home'&&fresh(2))difficulty((level+1)%profiles.length)
  prev=buttons
 }

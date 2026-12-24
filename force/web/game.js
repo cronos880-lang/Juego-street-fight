@@ -6,7 +6,8 @@ const missions=terrain.map(v=>v[2])
 const profiles=[
  {name:'Fácil',lives:5,bombs:5,speed:.77,rate:.73,armor:.75},
  {name:'Normal',lives:4,bombs:3,speed:.94,rate:.94,armor:.95},
- {name:'Difícil',lives:3,bombs:3,speed:1.09,rate:1.11,armor:1.11}
+ {name:'Difícil',lives:3,bombs:3,speed:1.09,rate:1.11,armor:1.11},
+ {name:'Experto',lives:3,bombs:2,speed:1.19,rate:1.23,armor:1.19}
 ]
 const missionNo=()=>String(stage+1).padStart(2,'0')
 const lastStage=missions.length-1
@@ -23,10 +24,11 @@ function difficulty(n){
 }
 const save=(k,v)=>{try{localStorage.setItem('f42.'+k,String(v))}catch{}}
 function read(k,d){try{return Number(localStorage.getItem('f42.'+k)??d)}catch{return d}}
-let level=clip(read('level',1),0,2)
+let level=clip(read('level',1),0,profiles.length-1)
 let high=read(scoreKey(),0),openStage=clip(read('stage',0),0,lastStage),muted=!!read('mute',0)
 // A victory saved before the expansion unlocks the first new mission.
 if(read('victory',0)&&openStage===9){openStage=10;save('stage',10)}
+if(read('victory',0)===12&&openStage===11){openStage=12;save('stage',12)}
 let stage=openStage,state='home',score=0,lives=3,bombs=3,chain=0,streak=0,bonus=1,kills=0
 let plane,enemies=[],shots=[],hazards=[],drops=[],effects=[],events=[],boss=null
 let t=0,mapY=0,last=0,acc=0,toast=0,winTimer=0,ready=false
@@ -207,7 +209,7 @@ function trimWaves(){
  const groups=[...waves.values()].sort((a,b)=>b.length-a.length)
  const removed=new Set()
  // On hard, spend one slot on a bomber. Preserve the lead aircraft.
- if(level===2){
+ if(level>=2){
   const bomber=groups.flatMap(group=>group.slice(1)).find(e=>e.heavy)
   if(bomber)removed.add(bomber)
  }
@@ -350,7 +352,7 @@ function damage(e,d){
 }
 function hurt(){
  if(plane.inv>0||plane.roll>0||winTimer)return
- lives--;plane.inv=boss&&level===2?2.45:2.15;plane.power=max(boss&&level===2?2:1,plane.power-1);plane.wing=max(0,plane.wing-1)
+ lives--;plane.inv=boss&&level>=2?2.45:2.15;plane.power=max(boss&&level>=2?2:1,plane.power-1);plane.wing=max(0,plane.wing-1)
  boom(plane.x,plane.y,59);chain=streak=0;bonus=1
  hazards=hazards.filter(b=>hypot(b.x-plane.x,b.y-plane.y)>138)
  buzz(180,.76);navigator.vibrate?.(60)
@@ -851,7 +853,7 @@ onkeydown=e=>{
  else if(k==='Escape')home()
  else if(state==='home'&&k==='ArrowLeft')chooseFighter(1-fighter)
  else if(state==='home'&&k==='ArrowRight')cycle()
- else if(state==='home'&&k==='ArrowUp')difficulty((level+1)%3)
+ else if(state==='home'&&k==='ArrowUp')difficulty((level+1)%profiles.length)
 }
 onkeyup=e=>keys.delete(e.code)
 onblur=()=>{keys.clear();pause()}
@@ -859,7 +861,7 @@ document.onvisibilitychange=()=>{if(document.hidden)pause()}
 for(const [i,el] of [...$('levels').children].entries())el.onclick=()=>difficulty(i)
 difficulty(level)
 $('play').disabled=true;soundLabel();home()
-Promise.all([twinArt.decode(),reinforcements.decode(),fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
+Promise.all([finaleArt.decode(),twinArt.decode(),reinforcements.decode(),fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
  ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
 }).catch(()=>write('play','ERROR AL CARGAR · REABRE EL JUEGO'))
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})

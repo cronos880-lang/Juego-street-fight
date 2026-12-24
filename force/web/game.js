@@ -411,7 +411,7 @@ function drawSurface(){
   if(u.dead){
    if(u.kind==='depot'){
     drawTarget(u)
-    for(const offset of [-25,3,26])drawRuin(offset,offset*.25,26,3,t-u.fell)
+    for(const offset of [-27,0,27])drawRuin(offset,offset*.25,22,4,t-u.fell)
     g.restore();continue
    }
    glow(0,0,45,'#13181ae5')
@@ -423,8 +423,8 @@ function drawSurface(){
   }
   g.save();drawTarget(u);g.restore()
   if(u.kind==='depot'&&u.hp<=u.max*.75){
-   drawRuin(-25,5,23,2,t-u.scar)
-   if(u.hp<=u.max*.4)drawRuin(3,-7,26,3,t-u.scar)
+   drawRuin(-27,5,21,u.hp<=u.max*.6?4:2,t-u.scar)
+   if(u.hp<=u.max*.4)drawRuin(0,-7,21,u.hp<=u.max*.3?4:3,t-u.scar)
   }
   if(u.y>75){
    const y=u.ship?-93:-54

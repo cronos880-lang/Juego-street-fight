@@ -4,7 +4,11 @@
 
 Arcade aéreo vertical original. Diez misiones, oleadas de cazas y bombarderos, diez jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
-## Versión 7.5
+## Versión 7.6
+
+Los edificios del decorado tienen cuatro niveles de daño. Una ráfaga sostenida o la explosión de una bomba cercana hunde la cubierta y deja vigas y cascotes. Los hangares pierden sus tejados por secciones y conservan los cimientos al quedar destruidos. Se han añadido más almacenes y depósitos vulnerables en Puerto Coral, Base Halcón y Último Bastión.
+
+## Equilibrio desde la versión 7.5
 
 En Difícil, los diez jefes pierden entre un 5 y un 13 % de salud respecto a la versión 7.4. Las salvas se anuncian antes, hay un respiro cada cinco ataques y los puntos débiles admiten un margen mayor. Al entrar en el combate final tienes como mínimo el cañón triple, incluso después de recibir un impacto. La protección tras un golpe dura 2,45 segundos en esos duelos. Fácil y Normal conservan el equilibrio anterior.
 

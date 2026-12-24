@@ -84,6 +84,18 @@ function drawTarget(u){
   g.fillStyle='#13222b99';g.fillRect(-44,-36,90,81)
   for(let i=-1;i<=1;i++){
    const x=i*27
+   // Each bay keeps its foundation when its roof gives way.
+   if(u.dead||u.hp<=u.max*(i===-1?.6:i===0?.3:0)){
+    g.fillStyle='#242123';g.fillRect(x-12,-28,24,59)
+    for(let j=0;j<13;j++){
+     g.fillStyle=j%3?'#594f45':'#a09882'
+     g.fillRect(x-11+(j*7)%16,j*4-26,5+j%3,3)
+    }
+    for(const edge of [-12,10]){
+     g.fillStyle='#847a67';g.fillRect(x+edge,-28,2,57)
+    }
+    continue
+   }
    const roof=g.createLinearGradient(x-12,0,x+12,0)
    ;['#202831','#838e87','#bdc6b5','#667373','#25343e'].forEach((c,j)=>roof.addColorStop(j/4,c))
    g.fillStyle=roof;g.fillRect(x-12,-28,24,55)
@@ -91,7 +103,7 @@ function drawTarget(u){
    g.fillStyle='#233039';g.fillRect(x-11,26,22,6)
    g.fillStyle='#ed6138';g.fillRect(x-11,-9,22,6)
   }
-  g.drawImage(targetArt,585,257,625,734,-15,-19,30,35)
+  if(!u.dead)g.drawImage(targetArt,585,257,625,734,-15,-19,30,35)
  }else if(u.kind==='convoy'){
   g.rotate(u.dir)
   for(let n=-1;n<=1;n++){
@@ -195,11 +207,11 @@ function showDeck(){
 // Roof footprints in a 240 × 860 survey of each illustrated route.
 // Scenery never absorbs bullets or awards points.
 const roofPlans={
- 1:[[62,146,17],[66,237,17],[209,338,17],[46,473,21],[188,560,16],[47,650,18],[41,761,12]],
+ 1:[[31,180,13],[219,192,14],[222,248,14],[67,288,16],[36,506,17],[53,547,16],[227,518,15],[26,678,15],[62,146,17],[66,237,17],[209,338,17],[46,473,21],[188,560,16],[47,650,18],[41,761,12]],
  4:[[131,47,19],[195,80,11],[139,204,14],[199,222,11],[169,310,13],[117,363,11],[186,386,13],[138,428,14],[184,445,18],[168,500,11],[202,553,12],[135,600,12],[165,630,11],[109,709,12],[175,731,13],[151,787,11],[205,829,12]],
- 6:[[181,225,12],[47,267,11],[191,323,16],[202,361,17],[202,403,17],[52,333,10],[51,395,10],[55,458,10]],
+ 6:[[47,316,10],[47,348,10],[42,441,10],[181,225,12],[47,267,11],[191,323,16],[202,361,17],[202,403,17],[52,333,10],[51,395,10],[55,458,10]],
  8:[[216,108,14],[219,164,11],[215,480,12],[214,511,11],[211,697,16],[192,679,10]],
- 9:[[42,75,12],[117,110,15],[202,94,12],[80,40,12],[22,234,11],[217,246,11]]
+ 9:[[151,69,14],[194,106,10],[80,90,12],[42,75,12],[117,110,15],[201,87,10],[80,40,12],[22,234,11],[217,246,11]]
 }
 let roofs=[]
 function placeRoofs(){
@@ -210,15 +222,15 @@ function placeRoofs(){
 function damageRoofs(x,y,blast=0){
  for(const b of roofs){
   const dy=b.base+mapY-y
-  if(b.hits===3||abs(b.x-x)>b.r+blast||abs(dy)>b.r+blast)continue
-  if(hypot(b.x-x,dy)>b.r+blast||(!blast&&t-b.last<.14))continue
-  b.hits=min(3,b.hits+(blast?2:1));b.last=t
+  if(b.hits===4||abs(b.x-x)>b.r+blast||abs(dy)>b.r+blast)continue
+  if(hypot(b.x-x,dy)>b.r+blast||(!blast&&t-b.last<.115))continue
+  b.hits=min(4,b.hits+(blast>=100?4:blast?2:1));b.last=t
   if(b.hits===1||blast)fx('impact',.14,.8,b.x)
  }
 }
 function drawRuin(x,y,r,damage,age){
  g.save();g.translate(x,y)
- const size=r*(.22+.2*damage)
+ const size=r*(damage===4?1.13:.22+.22*damage)
  glow(0,0,size*1.65,'#100d0ae6')
  // Stable broken edges, exposed rafters and fragments over the original roof.
  g.save();g.scale(size,size*.76)
@@ -237,6 +249,29 @@ function drawRuin(x,y,r,damage,age){
   g.fillRect(.75*sin(n*17+x),.72*cos(n*23),.19,.13)
  }
  g.restore()
+ if(damage===4){
+  // Falling masonry settles at fixed positions as the map scrolls.
+  const fall=clip(age/.56,0,1)
+  for(let j=0;j<32;j++){
+   const a=j*2.4+x,d=size*(.35+.65*fall)*(.5+.5*sin(j*17)**2)
+   g.save();g.translate(cos(a)*d,sin(a)*d*.72-4*fall*(1-fall)*size*.48)
+   g.rotate(a+fall*2)
+   const w=size*(j%5===0?.36:.13),h=size*.085
+   g.fillStyle='#100e0e';g.fillRect(-w/2,2,w,h)
+   g.fillStyle=['#746250','#948675','#574a42','#4e4740'][j%4]
+   g.fillRect(-w/2,0,w,h)
+   g.fillStyle='#c3ae9288';g.fillRect(-w/2,0,w,1)
+   g.restore()
+  }
+  if(age<.75){
+   g.globalAlpha=.46*(1-age/.75)
+   for(let j=0;j<9;j++){
+    const a=TAU*j/9
+    disc(cos(a)*size*fall,sin(a)*size*.72*fall,size*(.22+.18*fall),'#bba58c')
+   }
+   g.globalAlpha=1
+  }
+ }
  const heat=clip(1-age/6,0,1)
  if(heat>0){
   g.globalAlpha=heat

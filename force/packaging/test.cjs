@@ -143,19 +143,19 @@ server.listen(0,'127.0.0.1',async()=>{
    manual=true;step(35)
    if(roofs.some(b=>b.hits))throw Error('Unprompted damage')
    manual=false;step(180);render()
-   if(!roofs.some(b=>b.hits===3)||score||destroyed)throw Error('Scenery damage')
+   if(!roofs.some(b=>b.hits===4)||score||destroyed)throw Error('Scenery damage')
   })
   await p.screenshot({path:'build/ruins'+width+'.jpg',scale:'css',quality:94})
   await p.evaluate(()=>{
-   const damaged=roofs.find(b=>b.hits===3)
+   const damaged=roofs.find(b=>b.hits===4)
    const start=damaged.base+mapY
    step(90)
-   if(damaged.hits!==3||damaged.base+mapY<=start)throw Error('Map anchoring')
+   if(damaged.hits!==4||damaged.base+mapY<=start)throw Error('Map anchoring')
    deploy()
    if(roofs.some(b=>b.hits))throw Error('Scenery reset')
    const roof=roofs[0]
    damageRoofs(roof.x+60,roof.base+mapY,105)
-   if(roof.hits!==2)throw Error('Blast damage')
+   if(roof.hits!==4)throw Error('Blast damage')
    difficulty(2)
    for(stage=0;stage<10;stage++){
     deploy();events=[];surface=[];fortress()

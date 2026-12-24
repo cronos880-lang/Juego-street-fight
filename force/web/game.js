@@ -126,7 +126,7 @@ function note(from,to,len,vol,kind='sine',at=0){
 function boom(x,y,size){
  fx('blast',min(.79,.24+size/188),clip(1.58-size*.008,.68,1.38)*random(.92,1.07),x)
  if(size>65)fx('impact',.42,.65,x,.08)
- effects.push({x,y,life:.36,ttl:.36,vx:0,vy:40,r:size,ring:true})
+ effects.push({x,y,life:.67,ttl:.67,vx:0,vy:31,r:size,burst:true})
  for(let i=0;i<min(size,45);i++){
   const a=random(0,TAU),v=random(25,175+size*2),life=random(.16,.76)
   effects.push({x,y,vx:cos(a)*v,vy:sin(a)*v+40,r:random(2,size*.24),life,ttl:life,smoke:i%4===0})
@@ -296,6 +296,12 @@ function drawRaider(e,w){
  if(e.model===1||e.model===5){
   for(const sign of [-1,1])glow(w*sign*.09,-h*.23,w*.085,'#ff8735bb')
  }
+ if(e.hp<e.max*.45){
+  for(let n=0;n<4;n++){
+   const k=(t*1.35+n/4)%1
+   puff(2,w*(.12+.05*sin(n*14)), -h*(.2+.65*k),w*(.18+.16*k),.65*(1-k),n)
+  }
+ }
  if(e.hit)glow(0,0,w*.21,'#ffd47277')
  g.restore()
 }
@@ -464,7 +470,7 @@ function drawSurface(){
    glow(0,0,45,'#13181ae5')
    for(let j=0;j<6;j++){
     const a=(t+j/6)%1
-    g.globalAlpha=1-a;disc(a*17*sin(j),-a*49,9+a*12,'#272729')
+    puff(2,a*26*sin(j),-a*76,40+a*41,(1-a)*.64,j)
    }
    g.restore();continue
   }
@@ -677,13 +683,11 @@ function render(){
  g.save();g.beginPath();g.rect(0,-topY/scale,W,H+2*topY/scale);g.clip()
  if(deck){showDeck();g.restore();return}
  const p=plane
+ sunlight()
  drawRoofs()
  drawSurface()
- shadow(p.x,p.y,85,p.vx*.00022)
- for(const e of enemies){
-  if(e.big){if(e.model.type==='air')shadow(e.x,e.y,e.model.size,PI)}
-  else shadow(e.x,e.y,wingspan(e)*.9,PI+e.bank*.46)
- }
+ pilotShadow(p.x,p.y,91,-p.vx*.0005,p.roll/.85)
+ for(const e of enemies)hostileShadow(e)
  weather()
  if(winTimer>0)drawBoss(boss)
  for(const e of enemies){
@@ -695,16 +699,7 @@ function render(){
    g.fillStyle='#ff5026';g.fillRect(e.x-w*.24,e.y+w*.045,w*.48*max(0,e.hp/e.max),2.5)
   }
  }
- for(const s of shots){
-  if(s.mark){
-   g.save();g.translate(s.x,s.y);g.rotate(Math.atan2(s.mark.x-s.x,s.y-s.mark.y))
-   g.fillStyle='#083343';g.fillRect(-4,0,8,24)
-   g.fillStyle='#52faff';g.fillRect(-2.5,0,5,21);g.fillStyle='#fff';g.fillRect(-1,0,2,15)
-   g.restore();continue
-  }
-  g.fillStyle='#ffe74766';g.fillRect(s.x-3,s.y,6,24)
-  g.fillStyle='#fff9ab';g.fillRect(s.x-1.6,s.y,3.2,17)
- }
+ for(const s of shots)tracer(s)
  for(const d of drops){
   const c=d.type==='P'?'#ffcd55':d.type==='B'?'#ffa77c':'#67ffe3'
   glow(d.x,d.y,39,c+'99');disc(d.x,d.y,18,c);disc(d.x,d.y,15,'#0c2940')
@@ -713,11 +708,16 @@ function render(){
  for(const f of effects){
   const u=f.life/f.ttl
   g.globalAlpha=min(1,u*2)
+  if(f.burst){drawBurst(f,u);continue}
   if(f.ring){
    g.strokeStyle='#fff4a8aa';g.lineWidth=u*4;g.beginPath();g.arc(f.x,f.y,(1-u)*f.r*1.24,0,TAU);g.stroke()
    glow(f.x,f.y,f.r*(1.15-u*.48),'#ffc54ace')
-  }else if(f.smoke)disc(f.x,f.y,(2-u)*f.r,'#352f36ad')
-  else disc(f.x,f.y,f.r*u,u>.68?'#fffbd9':u>.35?'#ffb329':'#fb5618')
+  }else if(f.smoke)puff(2,f.x,f.y,(2-u)*f.r*3,.52,f.r)
+  else{
+   g.lineWidth=min(3,f.r*.58)*u;g.strokeStyle=u>.67?'#fff8bc':u>.36?'#ffb343':'#ff6523'
+   g.beginPath();g.moveTo(f.x,f.y);g.lineTo(f.x-f.vx*.045*u,f.y-f.vy*.045*u);g.stroke()
+   disc(f.x,f.y,min(3,f.r*.48)*u,'#fff2b7')
+  }
  }
  g.globalAlpha=1
  if(p.roll||p.inv>0){
@@ -726,13 +726,12 @@ function render(){
   g.strokeStyle='#93faffbd';g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,R,t*6,t*6+5.25);g.stroke()
  }
  for(let j=0;j<p.wing;j++)aircraft(0,p.x+(j?64:-64),p.y+35,47,-p.vx*.0004,p.roll/.85)
- for(let s of [-1,1]){
-  const a=g.createLinearGradient(0,p.y,0,p.y+84);a.addColorStop(0,'#cdfbffb5');a.addColorStop(1,'#cdfbff00')
-  g.fillStyle=a;g.fillRect(p.x+s*(fighter?15:24)-1.3,p.y,2.6,84)
- }
+ trails(p)
  playerAircraft(p.x,p.y,91,-p.vx*.0005,p.roll/.85)
  disc(p.x,p.y,5,'#001c35');disc(p.x,p.y,3.1,'#78fff4')
  for(const b of hazards){
+  g.strokeStyle='#ff402082';g.lineWidth=5
+  g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-b.vx*.052,b.y-b.vy*.052);g.stroke()
   disc(b.x,b.y,8.3,'#391320');disc(b.x,b.y,7,'#ff3e1a');disc(b.x,b.y,4.4,'#ffdc45');disc(b.x-1,b.y-1,2.8,'#fffbea')
  }
  g.restore()
@@ -861,7 +860,7 @@ document.onvisibilitychange=()=>{if(document.hidden)pause()}
 for(const [i,el] of [...$('levels').children].entries())el.onclick=()=>difficulty(i)
 difficulty(level)
 $('play').disabled=true;soundLabel();home()
-Promise.all([finaleArt.decode(),twinArt.decode(),reinforcements.decode(),fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
- ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
+Promise.all([plumeArt.decode(),finaleArt.decode(),twinArt.decode(),reinforcements.decode(),fleet.decode(),bossArt.decode(),targetArt.decode(),carrier.decode(),...scenery.map(img=>img.decode()),sprites.decode(),sea.decode(),document.fonts.ready]).then(()=>{
+ prepareVisuals();ready=true;$('play').disabled=false;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame));else requestAnimationFrame(frame)
 }).catch(()=>write('play','ERROR AL CARGAR · REABRE EL JUEGO'))
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})

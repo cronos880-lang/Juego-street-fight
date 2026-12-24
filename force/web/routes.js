@@ -76,13 +76,7 @@ function moveTarget(u){
 function drawTarget(u){
  if(u.ship){
   g.rotate(u.dir)
-  for(const sign of [-1,1]){
-   for(let j=0;j<20;j++){
-    const d=(j/20+t*.54)%1
-    g.fillStyle='rgba(185,245,249,'+(.56*(1-d))+')'
-    g.fillRect(sign*(8+23*d+3*sin(j*12))+1,58+99*d,3+d*6,7)
-   }
-  }
+  wake(stage===9?39:16,stage===9?117:84)
   glow(0,0,80,'#001321aa')
   if(stage===9){
    g.drawImage(carrier,-39,-117,78,234)
@@ -171,14 +165,10 @@ function weather(){
  for(let n=0;n<6;n++){
   const y=((t*(n%2?115:67)+n*239)%1450)-270
   const x=(n%2?545:38)+105*sin(n*14+t*.29)
-  for(let k=0;k<6;k++)glow(x+53*sin(3*k+n),y+46*cos(k),65+11*k,stage===3?'#71849146':'#e5f4ff27')
+  const width=210+70*sin(n*17)
+  puff(3,x+27,y+37,width*1.06,.08,n)
+  puff(3,x,y,width,stage===8||stage===13?.14:.29,n+t*.012)
  }
-}
-function shadow(x,y,w,angle){
- g.save();g.translate(x+17,y+27);g.rotate(angle);g.scale(w,w)
- g.fillStyle='#00102666';g.beginPath()
- for(const [x,y] of [[0,-.39],[.085,-.14],[.48,-.06],[.49,.05],[.06,.08],[.03,.29],[.19,.33],[.18,.4],[-.18,.4],[-.19,.33],[-.03,.29],[-.06,.08],[-.49,.05],[-.48,-.06],[-.085,-.14]])g.lineTo(x,y)
- g.fill();g.restore()
 }
 // The carrier sequence is outside the combat clock and can be skipped.
 let deck=0,returning=false
@@ -203,7 +193,7 @@ function showDeck(){
  const h=sea.height*W/sea.width,offset=(q*520)%h
  for(let j=-1;j<2;j++)g.drawImage(sea,0,offset+j*h,W,h+1)
  g.drawImage(carrier,160,y-420,280,840)
- shadow(300+drift,py,size,0);playerAircraft(300+drift,py,size)
+ pilotShadow(300+drift,py,size);playerAircraft(300+drift,py,size)
  g.fillStyle='#02172cce';g.fillRect(0,0,W,107)
  g.textAlign='center';g.fillStyle='#ffcb62';g.font='23px Radio'
  g.fillText('MISIÓN '+missionNo()+'   /   '+missions[stage].toUpperCase(),300,36)
@@ -321,18 +311,15 @@ function drawRuin(x,y,r,damage,age){
  if(heat>0){
   g.globalAlpha=heat
   glow(0,0,size*1.3,'#ff6303b0')
-  for(let n=0;n<5;n++){
-   const k=(age*1.9+n*.4+x*.03)%1
-   const dx=sin(n*8)*size*.48,dy=-k*size*.86
-   disc(dx,dy,1+size*.22*(1-k),'#ff7014')
-   disc(dx,dy+1,1+size*.12*(1-k),'#ffda77')
-  }
+  puff(1,0,0,size*1.65,.95,x)
+  puff(0,0,-size*.12,size*(1+.09*sin(age*11+x)),.67,x+.08*sin(age*6))
  }
- for(let n=0;n<9;n++){
-  const k=(age*.53+n/9)%1
-  if(k>age*.53)continue
-  g.globalAlpha=(1-k)*.64*clip(1-age/12,0,1)
-  disc(k*size*(.83+.32*sin(x+n)), -k*size*3.1, size*(.2+.65*k),'#302d2e')
+ g.globalAlpha=1
+ if(age<12)for(let n=0;n<5;n++){
+  const k=(age*.48+n/5)%1
+  if(k>age*.48)continue
+  puff(2,k*size*(.84+.24*sin(x+n)),-k*size*3.1,size*(.85+1.6*k),
+   (1-k)*.78*clip(1-age/12,0,1),n+k*.3)
  }
  g.restore()
 }

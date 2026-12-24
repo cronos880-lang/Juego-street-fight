@@ -4,6 +4,14 @@
 
 Arcade aéreo vertical original. Catorce misiones, oleadas de cazas y bombarderos, catorce jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
+## Versión 8.1
+
+Cada avión proyecta su propia silueta. Las estelas de las alas se curvan al girar y los aviones dañados dejan un rastro de humo. El oleaje refleja la luz y los barcos abren una estela de espuma. Las explosiones pasan del fuego al humo y dejan chispas. El fuego enemigo se dibuja por encima de los efectos para mantenerlo visible.
+
+La comparativa muestra el mismo instante en Atolón Turquesa. A la izquierda está la versión 8.0 y a la derecha la 8.1.
+
+![Comparación de gráficos en Atolón Turquesa](force/captures/comparativa81.jpg)
+
 ## Versión 8.0
 
 **Experto** empieza con tres vidas y dos bombas. Frente a Difícil, los proyectiles enemigos viajan un 9 % más rápido y la frecuencia de disparo aumenta un 11 % aproximadamente. Los enemigos tienen más resistencia. Se conservan las señales antes de las salvas y el cañón triple mínimo ante los jefes. El récord de Experto se guarda por separado.

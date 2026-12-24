@@ -55,12 +55,22 @@ onresize=resize;resize()
 let ac,master,noise
 const twinArt=imageFile('rayo.png')
 let fighter=read('fighter',0)===1?1:0
-function chooseFighter(index){
+function chooseFighter(index,focusLaunch=true){
  fighter=index;save('fighter',fighter)
+ write('launchLabel',fighter?'DESPEGAR · RAYO':'DESPEGAR · HALCÓN')
+ // Enter should launch the selected plane, never click the previous selection.
+ if(focusLaunch)$('play').focus({preventScroll:true})
  for(const [i,b] of [...$('hangar').children].entries())b.setAttribute('aria-pressed',String(i===fighter))
 }
 for(const [i,b] of [...$('hangar').children].entries())b.onclick=()=>chooseFighter(i)
-chooseFighter(fighter)
+const entryURL=new URL(location.href)
+const requestedPlane=entryURL.searchParams.get('avion')
+if(['halcon','rayo'].includes(requestedPlane)){
+ fighter=Number(requestedPlane==='rayo')
+ entryURL.searchParams.delete('avion')
+ try{history.replaceState(null,'',entryURL.href)}catch{}
+}
+chooseFighter(fighter,false)
 const fleet=imageFile('fleet.png')
 let reports=[],shotIndex=0
 function cannonBuffer(ctx,variant){
@@ -173,7 +183,7 @@ function panel(mode,tag,title,copy,button){
 }
 function guide(){
  panel('guide','MANUAL DE VUELO','A LOS MANDOS',
- '<p>Elige Halcón o Rayo en portada con ← o la cruceta izquierda.</p><p><b>Disparo.</b> Elige Manual o Automático en portada o pausa. Con mando pulsa abajo en esos menús. En vuelo pulsa C o toca AUTO / MANUAL. En manual mantén Z, R2 o FUEGO. Las trazadoras azules atacan los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
+ '<p>Elige tu avión en portada. Pulsa 1 para Halcón o 2 para Rayo. Con el mando pulsa izquierda en la cruceta.</p><p><b>Disparo.</b> Elige Manual o Automático en portada o pausa. Con mando pulsa abajo en esos menús. En vuelo pulsa C o toca AUTO / MANUAL. En manual mantén Z, R2 o FUEGO. Las trazadoras azules atacan los blancos de superficie que tengas delante. Alinea también las amarillas para destruirlos antes. Vuela con las flechas, WASD, el stick o arrastrando el dedo. También puedes arrastrar el ratón.</p><p><b>Tonel</b> · Espacio o botón inferior. Esquiva durante 0,85 s. Se recarga en 4 s.</p><p><b>Bomba</b> · X o botón derecho. Destruye el barco, la batería, el convoy o el hangar con la mira amarilla y limpia las balas cercanas. Muévete para cambiar de blanco.</p><p>Recoge <b>P</b> para mejorar el arma. <b>✦</b> añade escoltas, <b>+</b> repara y <b>B</b> da una bomba. Encadena bajas para multiplicar los puntos.</p><p>Pausa con P, Esc o Start. Jefes · Alinea el cañón con los círculos dorados para hacer doble daño. Usa bombas contra jefes terrestres y navales.</p>','DESPEGAR')
 }
 function pause(){
  if(state!=='play')return
@@ -820,6 +830,10 @@ onkeydown=e=>{
   }
   return
  }
+ if(state==='home'&&['Digit1','Digit2','Numpad1','Numpad2'].includes(k)){
+  e.preventDefault();chooseFighter(Number(k.endsWith('2')));return
+ }
+ if(state==='home'&&e.target.closest?.('#hangar')&&['Space','Enter'].includes(k))return
  if(state==='home'&&k==='Enter'&&e.target.tagName==='BUTTON'&&!e.target.dataset.fire)return
  if(!['KeyZ','KeyC','Space','KeyX','KeyP','Escape','Enter','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyM','KeyF'].includes(k))return
  e.preventDefault();if(e.repeat)return

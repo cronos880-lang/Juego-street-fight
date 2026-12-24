@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const server=http.createServer((req,res)=>{
- const f=req.url==='/'?'index.html':path.basename(req.url)
+ const pathname=req.url.split('?')[0],f=pathname==='/'?'index.html':path.basename(pathname)
  if(!fs.existsSync('web/'+f)){res.writeHead(404);res.end();return}
  res.setHeader('content-type',({'js':'text/javascript','png':'image/png','html':'text/html','css':'text/css','webmanifest':'application/manifest+json'})[f.split('.').pop()]||'application/octet-stream')
  fs.createReadStream('web/'+f).pipe(res)
@@ -17,7 +17,16 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.goto(url);await p.waitForFunction(()=>ready)
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   await p.screenshot({path:'build/menu'+width+'.jpg',scale:'css',quality:92})
+  await p.click('#hangar button:last-child')
+  await p.keyboard.press('ArrowLeft')
+  assert(await p.evaluate(()=>fighter===0&&document.activeElement===$('play')))
+  await p.keyboard.press('Enter')
+  assert(await p.evaluate(()=>{const ok=state==='play'&&fighter===0;home();return ok}))
+  await p.keyboard.press('2');assert(await p.evaluate(()=>fighter===1))
+  await p.keyboard.press('1');assert(await p.evaluate(()=>fighter===0))
   await p.tap('#hangar button:last-child')
+  assert(await p.evaluate(()=>fighter===1&&$('launchLabel').textContent.includes('RAYO')))
+  await p.screenshot({path:'build/rayo'+width+'.jpg',scale:'css',quality:92})
   await p.reload();await p.waitForFunction(()=>ready)
   assert(await p.evaluate(()=>fighter===1))
   await p.keyboard.press('ArrowLeft');assert(await p.evaluate(()=>fighter===0))
@@ -278,7 +287,12 @@ server.listen(0,'127.0.0.1',async()=>{
    const pad={index:1,id:'DualShock 3',connected:true,axes:[0,0],buttons:Array.from({length:18},()=>({pressed:false}))}
    let connected=[pad]
    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>connected})
-   gamepad();openPads();$('binds').children[4].click()
+   gamepad()
+   const first=fighter
+   pad.buttons[14].pressed=true;gamepad();gamepad()
+   if(first===fighter)return false
+   pad.buttons[14].pressed=false;gamepad();chooseFighter(first)
+   openPads();$('binds').children[4].click()
    pad.buttons[8].pressed=true;gamepad()
    if(buttonsMap[4]!=='B8')return false
    pad.buttons[8].pressed=false;gamepad();settings.close();deploy()
@@ -308,6 +322,10 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.evaluate(()=>{save('stage',9);save('victory',1)})
   await p.reload();await p.waitForFunction(()=>ready)
   assert(await p.evaluate(()=>openStage===10&&stage===10&&!finished))
+  await p.goto(url+'?avion=halcon');await p.waitForFunction(()=>ready)
+  assert(await p.evaluate(()=>fighter===0))
+  await p.goto(url+'?avion=rayo');await p.waitForFunction(()=>ready)
+  assert(await p.evaluate(()=>fighter===1&&!location.search))
   await p.close()
  }
  assert.deepEqual(errors,[])

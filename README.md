@@ -4,6 +4,10 @@
 
 Arcade aéreo vertical original. Doce misiones, oleadas de cazas y bombarderos, doce jefes distintos y mejoras que se recogen en vuelo. El progreso se comparte entre dificultades y el récord se guarda por separado en cada dispositivo con almacenamiento local.
 
+## Versión 7.9
+
+La portada muestra **Elige tu avión**. Pulsa **1** para Halcón o **2** para Rayo, o selecciona su imagen. El botón Despegar muestra el nombre elegido. Intro despega con esa selección. Con mando usa la cruceta izquierda para cambiar y el botón inferior para despegar.
+
 ## Versión 7.8
 
 Elige **Halcón** (original) o **Rayo** (bimotor) en la portada, con un toque, un clic, la flecha izquierda o la cruceta izquierda. El juego recuerda tu elección. Ambos conservan la misma potencia, velocidad y zona de impacto. La selección se aplica al despegue, al combate y al aterrizaje.
@@ -123,7 +127,7 @@ El punto azul del centro de la cabina indica la zona vulnerable al fuego enemigo
 | --- | --- | --- | --- |
 | Cambiar modo de disparo | C | Cruceta abajo en portada o pausa | Manual o Automático |
 | Disparar en manual | Z | R2 | Fuego |
-| Cambiar avión | ← en portada | Izquierda en la cruceta | Halcón o Rayo |
+| Cambiar avión | 1, 2 o ← en portada | Izquierda en la cruceta | Halcón o Rayo |
 | Cambiar dificultad | ↑ en el menú | Arriba en la cruceta | Seleccionar nivel |
 | Despegar | Intro | Botón inferior | Despegar |
 | Volar | Flechas o WASD | Stick izquierdo o cruceta | Arrastrar |

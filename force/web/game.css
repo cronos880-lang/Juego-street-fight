@@ -135,12 +135,17 @@ article{font-size:min(1.63vw,2.29vh)}
 #actions #trigger{background:#ffbf46;color:#042032;border:1px solid #fff3cc;touch-action:none}
 #actions #trigger:active{background:#fff3cb}
 @media(min-aspect-ratio:1/1){article{font-size:min(1.59vw,2.13vh)}}
+.hangarTitle{font-size:.77em;color:var(--gold);letter-spacing:.18em;text-shadow:0 1px 3px #011321}
+#launchLabel{font-weight:normal}
 #hangar{display:grid;grid-template-columns:1fr 1fr;gap:.3em}
-#hangar button{display:flex;align-items:center;justify-content:center;gap:.75em;padding:.22em;font-size:.85em;background:#08243aea}
-#hangar [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#173a4b;box-shadow:inset 0 -2px var(--gold)}
-#hangar img,#hangar i{width:3.1em;height:2.5em;object-fit:contain;filter:drop-shadow(0 2px 2px #01101e)}
+#hangar button{transition:transform .12s;display:flex;align-items:center;justify-content:center;gap:.52em;padding:.24em .12em;font-size:.95em;background:#08243afa;min-height:3.4em;touch-action:manipulation}
+#hangar [aria-pressed=true]{border-color:var(--gold);color:#082239;background:#ffdd91;box-shadow:inset 0 -3px #e89a28}
+#hangar button:after{content:"";width:.9em}
+#hangar [aria-pressed=true]:after{content:"✓";font:bold 1em Arial}
+#hangar button:focus-visible{outline:2px solid white;outline-offset:1px}
+#hangar img,#hangar i{pointer-events:none;width:3.5em;height:2.5em;object-fit:contain;filter:drop-shadow(0 2px 2px #01101e)}
 #hangar i{width:2.75em;background:url(planes.png) 1% 5.5%/202% auto no-repeat}
-@media(min-aspect-ratio:1/1){article{font-size:min(1.63vw,2.25vh)}.sub{margin-bottom:1em}}
+@media(min-aspect-ratio:1/1){article{font-size:min(1.63vw,2.13vh)}.sub{margin-bottom:.8em}}
 #grid{--columns:3;grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
 #grid button{min-height:clamp(64px,14vh,124px);padding:.38em .6em}
 @media(max-width:700px) and (orientation:portrait){
@@ -164,3 +169,6 @@ article{font-size:min(1.63vw,2.29vh)}
  #grid b{font-size:1.15em}
 }
 @media(max-width:360px) and (orientation:portrait){#grid button{min-height:10vh}}
+
+@media(max-aspect-ratio:1/1){.sub{margin-bottom:.8em}#hangar button{min-height:max(42px,3.2em)}}
+@media(max-height:500px) and (orientation:landscape){#hangar button{min-height:32px;font-size:1.13em}h1{font-size:8em}}
